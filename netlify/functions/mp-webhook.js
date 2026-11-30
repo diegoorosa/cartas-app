@@ -200,8 +200,8 @@ exports.handler = async (event) => {
 
     for (let i = 1; i <= 3; i++) {
       const elapsed = Date.now() - startTime;
-      // Timeout reduzido para 6s total (deixa 4s de margem pro retorno 10s Netlify)
-      if (elapsed > 6000) break;
+      // Timeout 9s total (deixa 1s de margem pro retorno 10s Netlify)
+      if (elapsed > 9000) break;
 
       try {
         console.log(`Tentativa ${i} de gerar documento...`);
@@ -266,7 +266,7 @@ exports.handler = async (event) => {
     return { statusCode: 200, body: JSON.stringify({ ok: true, cached: false }) };
 
   } catch (e) {
-    console.error('Webhook Fatal:', e);
+    console.error('Webhook Fatal:', e.message, e.stack);
     return { statusCode: 500, body: 'Internal Error' };
   }
 };
