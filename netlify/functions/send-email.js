@@ -207,7 +207,7 @@ exports.handler = async (event) => {
 
       subject = `Seu documento está pronto: ${docTitle}`;
 
-      textBody = `Olá!\n\nSeu documento "${docTitle}" está pronto.\n\nBaixe agora no link: ${recoveryLink}\n\nAVISO IMPORTANTE: este é um modelo de documento gerado automaticamente. O CartasApp não presta assessoria jurídica individual e não garante que o modelo será aceito por órgãos públicos, cartórios, empresas ou autoridades. Revise com atenção se todos os dados estão corretos antes de assinar ou enviar, e confirme com a instituição responsável se o modelo atende às exigências do seu caso.\n`;
+      textBody = `Olá!\n\nSeu documento "${docTitle}" está pronto.\n\nBaixe agora no link: ${recoveryLink}\n\n✏️ PRECISA CORRIGIR ALGUM DADO? No site você baixa o Word (.doc), edita o que precisar (nomes, datas, CPFs), salva como PDF e leva ao cartório para reconhecer firma. O Word agora tem o mesmo layout do PDF (título, bordas, rodapé).\n\nAVISO IMPORTANTE: este é um modelo de documento gerado automaticamente. O CartasApp não presta assessoria jurídica individual e não garante que o modelo será aceito por órgãos públicos, cartórios, empresas ou autoridades. Revise com atenção se todos os dados estão corretos antes de assinar ou enviar, e confirme com a instituição responsável se o modelo atende às exigências do seu caso.\n`;
 
       htmlBody = `
         <div style="font-family: sans-serif; color: #333; max-width: 600px; margin: 0 auto;">
@@ -223,6 +223,11 @@ exports.handler = async (event) => {
               📄 Baixar Documento (PDF/DOC)
             </a>
             <p style="font-size: 12px; color: #888; margin: 10px 0 0;">O PDF não vai anexado a este e-mail — clique no botão para baixar no site.</p>
+          </div>
+
+          <div style="background: #e0f2fe; border: 1px solid #bae6fd; padding: 16px 20px; border-radius: 8px; margin: 20px 0;">
+            <p style="font-size: 13px; color: #0369a1; margin: 0 0 8px;"><strong>✏️ Precisa corrigir algum dado?</strong></p>
+            <p style="font-size: 13px; color: #0369a1; margin: 0;">No site, você baixa o <strong>Word (.doc)</strong>, edita o que precisar (nomes, datas, CPFs), salva como PDF e leva ao cartório para reconhecer firma. O Word agora tem o mesmo layout do PDF (título, bordas, rodapé).</p>
           </div>
 
           <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 16px 20px; border-radius: 8px; margin: 20px 0;">

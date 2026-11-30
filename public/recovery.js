@@ -9,7 +9,37 @@
     
     function ensureHtml2pdf() { return new Promise(function (res) { if (window.html2pdf) { res(); return; } if (document.getElementById('lm-html2pdf')) { var i = setInterval(function () { if (window.html2pdf) { clearInterval(i); res(); } }, 50); return; } var sc = document.createElement('script'); sc.id = 'lm-html2pdf'; sc.src = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'; sc.onload = function () { res(); }; document.head.appendChild(sc); }); }
     
-    function downloadDocFromHtml(html, filename) { var full = '<html><head><meta charset="utf-8"><style>body{background:#fff;color:#000;font:12pt "Times New Roman",Times,Georgia,serif;line-height:1.6;margin:0;padding:18mm;box-sizing:border-box}p{margin:0 0 12pt 0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}</style></head><body>' + html + '</body></html>'; var blob = new Blob(['\ufeff', full], { type: 'application/msword' }); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = (filename || 'documento') + '.doc'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+    function downloadDocFromHtml(html, filename) {
+        // Usa o MESMO conteúdo visual do PDF (título, bordas, subtítulo, rodapé)
+        var tituloViagem = "MODELO DE DOCUMENTO";
+        var htmlLower = html.toLowerCase();
+        if (htmlLower.includes("auto de infração") || htmlLower.includes("autuação de trânsito") || htmlLower.includes("cnh nº")) {
+            tituloViagem = "RECURSO DE MULTA";
+        } else if (htmlLower.includes("viagem internacional")) {
+            tituloViagem = "AUTORIZAÇÃO DE VIAGEM INTERNACIONAL";
+        } else if (htmlLower.includes("viagem nacional")) {
+            tituloViagem = "AUTORIZAÇÃO DE VIAGEM NACIONAL";
+        } else if (htmlLower.includes("menor") || htmlLower.includes("responsáve")) {
+            tituloViagem = "AUTORIZAÇÃO DE VIAGEM";
+        } else if (htmlLower.includes("reembolso")) {
+            tituloViagem = "SOLICITAÇÃO DE REEMBOLSO";
+        } else if (htmlLower.includes("bagagem")) {
+            tituloViagem = "RECLAMAÇÃO DE BAGAGEM";
+        } else if (htmlLower.includes("notificação extrajudicial") || htmlLower.includes("notificante (credor)") || htmlLower.includes("artigo 389") || htmlLower.includes("artigo 395") || htmlLower.includes("chave pix para quitação")) {
+            tituloViagem = "NOTIFICAÇÃO EXTRAJUDICIAL";
+        }
+
+        var full = '<html><head><meta charset="utf-8"><style>body{background:#fff;color:#000;font:12pt "Times New Roman",Times,Georgia,serif;line-height:1.6;margin:0;padding:18mm;box-sizing:border-box}@page{margin:18mm}div.doc-page{position:relative;padding:8mm 8mm 10mm;border:2px solid #000}div.doc-page::before{content:"";position:absolute;top:4mm;left:4mm;right:4mm;bottom:4mm;border:1px solid #000;pointer-events:none}.doc-header{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}.doc-header h1{font-size:16pt;margin:0;text-transform:uppercase;letter-spacing:1px;font-weight:bold}.doc-header p{font-size:8pt;margin:1px 0 0;font-style:italic}.doc-body{text-align:justify}.doc-body p{margin:0 0 12pt;text-indent:1.25cm}.doc-body p:first-child{text-indent:0}.doc-footer{margin-top:14px;border-top:1px dashed #666;padding-top:3px;text-align:center;font-size:8pt;color:#444}</style></head><body><div class="doc-page"><div class="doc-header"><div style="font-size:24px;line-height:1;margin-bottom:2px;">⚖️</div><h1>' + tituloViagem + '</h1>' + (tituloViagem.indexOf('AUTORIZAÇÃO DE VIAGEM') === 0 ? '<p>Conforme Resolução CNJ nº 295/2019</p>' : '') + '</div><div class="doc-body">' + html + '</div><div class="doc-footer">Este documento foi gerado digitalmente através da plataforma <strong>CartasApp.com.br</strong>.<br>Para validade legal, é necessário o reconhecimento de firma em cartório presencial.</div></div></body></html>';
+        var blob = new Blob(['\ufeff', full], { type: 'application/msword' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = (filename || 'documento') + '.doc';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
 
     function downloadPdfFromHtml(html, filename) {
         ensureHtml2pdf().then(function () {
