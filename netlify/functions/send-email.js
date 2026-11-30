@@ -67,6 +67,8 @@ exports.handler = async (event) => {
 
       if (intent?.payload?.email) {
         originalEmail = normalizeEmail(intent.payload.email);
+      } else if (intent?.payload?.email_cliente) {
+        originalEmail = normalizeEmail(intent.payload.email_cliente);
       } else {
         // Fallback: busca no generations
         const { data: gen } = await supabase
@@ -76,6 +78,9 @@ exports.handler = async (event) => {
           .maybeSingle();
         if (gen?.input_json?.email) {
           originalEmail = normalizeEmail(gen.input_json.email);
+        } else if (gen?.input_json?.email_cliente) {
+          // Alguns payloads usam email_cliente (ex: viagem)
+          originalEmail = normalizeEmail(gen.input_json.email_cliente);
         }
       }
 
