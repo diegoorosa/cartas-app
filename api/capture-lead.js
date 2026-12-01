@@ -30,3 +30,14 @@ exports.handler = async (event) => {
         return { statusCode: 200, body: 'error handled' };
     }
 };
+
+
+// --- Vercel compatibility wrapper ---
+{
+  const _netlifyHandler = module.exports && module.exports.handler;
+  if (typeof _netlifyHandler === 'function') {
+    const _wrapped = require('./_adapter')(_netlifyHandler);
+    _wrapped.handler = _netlifyHandler;
+    module.exports = _wrapped;
+  }
+}

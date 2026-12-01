@@ -25,3 +25,14 @@ exports.handler = async (event) => {
     body: JSON.stringify({ public_key: publicKey, country: 'BR' })
   };
 };
+
+
+// --- Vercel compatibility wrapper ---
+{
+  const _netlifyHandler = module.exports && module.exports.handler;
+  if (typeof _netlifyHandler === 'function') {
+    const _wrapped = require('./_adapter')(_netlifyHandler);
+    _wrapped.handler = _netlifyHandler;
+    module.exports = _wrapped;
+  }
+}
