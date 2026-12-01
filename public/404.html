@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <title>Página não encontrada | CartasApp</title>
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="description" content="A página que você procura não existe ou mudou de endereço. Veja os documentos disponíveis no CartasApp." />
+</head>
+
+<body>
+    <nav class="navbar" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <div class="container">
+            <div class="navbar-content" style="display: flex; justify-content: space-between; align-items: center; height: 60px;">
+                <a href="/" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                    <picture><source srcset="/logo.avif" type="image/avif"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="CartasApp" style="height: 42px; width: auto;"></picture>
+                    <span style="font-weight: 800; font-size: 20px; color: var(--text-primary); letter-spacing: -0.5px;">CartasApp</span>
+                </a>
+                <div class="nav-actions">
+                    <button class="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema"
+                        style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;">
+                        🌙
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section style="padding: 40px 0;">
+        <div class="container">
+            <div class="card" style="max-width: 680px; margin: 0 auto; text-align: center;">
+                <div style="font-size: 56px; line-height: 1; margin-bottom: 8px;">🔎</div>
+                <h1 style="margin-bottom: 8px;">Página não encontrada</h1>
+                <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                    O endereço que você acessou não existe ou foi alterado. Confira abaixo os caminhos mais procurados.
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
+                    <a href="/" class="btn btn-primary" style="width: 100%; text-align: center;">Ir para a página inicial</a>
+                    <a href="/viagem" class="btn btn-outline" style="width: 100%; text-align: center;">Autorização de Viagem para Menor</a>
+                    <a href="/multa" class="btn btn-outline" style="width: 100%; text-align: center;">Recurso de Multa de Trânsito</a>
+                    <a href="/academia" class="btn btn-outline" style="width: 100%; text-align: center;">Cancelamento de Academia</a>
+                    <a href="/blog" class="btn btn-outline" style="width: 100%; text-align: center;">Central de Ajuda</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="padding: 24px 0; text-align: center;">
+        <div class="container">
+            <p class="small" style="color: var(--text-secondary);">
+                CartasApp &copy; 2026 &middot;
+                <a href="/termos" class="footer-link">Termos de Uso</a> &middot;
+                <a href="/privacidade" class="footer-link">Política de Privacidade</a> &middot;
+                <a href="/sobre" class="footer-link">Sobre</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="/utm.js"></script>
+</body>
+
+</html>

@@ -6,6 +6,9 @@
       "maxDuration": 30
     }
   },
+  "crons": [
+    { "path": "/api/cron-abandoned-cart", "schedule": "0 12 * * *" }
+  ],
   "redirects": [
     { "source": "/guia-completo-autorizacao-viagem", "destination": "/guia-definitivo-viagem-menor.html", "permanent": true },
     { "source": "/guia-completo-autorizacao-viagem.html", "destination": "/guia-definitivo-viagem-menor.html", "permanent": true },

@@ -17,12 +17,16 @@ const RECOVERY_COUPON = 'VOLTA10';
 const MIN_CREATED_AT = '2026-07-15T00:00:00Z';
 
 exports.handler = async (event) => {
-  // Permite execução agendada (sem header) OU manual com secret
+  // Permite execução agendada (Vercel Cron) OU manual com secret.
+  // Se CRON_SECRET estiver configurado, a Vercel envia "Authorization: Bearer <CRON_SECRET>"
+  // automaticamente e chamadas anônimas passam a ser recusadas.
   const authHeader = event.headers['x-internal-secret'] || event.headers['authorization'];
+  const CRON_SECRET = process.env.CRON_SECRET;
   const isManualCall = authHeader === INTERNAL_SECRET || authHeader === `Bearer ${INTERNAL_SECRET}`;
-  const isScheduledRun = !event.headers['x-internal-secret'] && !event.headers['authorization'];
-  
-  if (!isManualCall && !isScheduledRun) {
+  const isVercelCron = !!CRON_SECRET && authHeader === `Bearer ${CRON_SECRET}`;
+  const isScheduledRun = !CRON_SECRET && !event.headers['x-internal-secret'] && !event.headers['authorization'];
+
+  if (!isManualCall && !isVercelCron && !isScheduledRun) {
     console.warn('Tentativa de acesso não autorizado ao cron-abandoned-cart');
     return { statusCode: 401, body: 'Unauthorized' };
   }
