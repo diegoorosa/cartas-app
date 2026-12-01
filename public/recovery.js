@@ -9,8 +9,34 @@
     
     function ensureHtml2pdf() { return new Promise(function (res) { if (window.html2pdf) { res(); return; } if (document.getElementById('lm-html2pdf')) { var i = setInterval(function () { if (window.html2pdf) { clearInterval(i); res(); } }, 50); return; } var sc = document.createElement('script'); sc.id = 'lm-html2pdf'; sc.src = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'; sc.onload = function () { res(); }; document.head.appendChild(sc); }); }
     
+    // O corpo do documento é justificado (text-align:justify). Quando a linha de
+    // assinatura é curta (ex.: "Diego Rosa" / "CPF: 009.714.039-29"), o Word e o
+    // PDF esticam o texto até as duas margens. Esta função marca o parágrafo da
+    // assinatura (o que tem a linha de underscores "____") para ficar alinhado à
+    // esquerda, sem recuo de primeira linha — o resto do texto continua justificado.
+    function leftAlignSignatureBlocks(html) {
+        try {
+            if (!html || typeof document === 'undefined') return html;
+            var wrap = document.createElement('div');
+            wrap.innerHTML = html;
+            var paras = wrap.querySelectorAll('p');
+            for (var i = 0; i < paras.length; i++) {
+                var p = paras[i];
+                if (/_{5,}/.test(p.textContent || '')) {
+                    var prev = p.getAttribute('style') || '';
+                    if (prev && prev.charAt(prev.length - 1) !== ';') prev += ';';
+                    p.setAttribute('style', prev + 'text-align:left;text-indent:0;');
+                }
+            }
+            return wrap.innerHTML;
+        } catch (e) {
+            return html;
+        }
+    }
+
     function downloadDocFromHtml(html, filename) {
         // Usa o MESMO conteúdo visual do PDF (título, bordas, subtítulo, rodapé)
+        html = leftAlignSignatureBlocks(html);
         var tituloViagem = "MODELO DE DOCUMENTO";
         var htmlLower = html.toLowerCase();
         if (htmlLower.includes("auto de infração") || htmlLower.includes("autuação de trânsito") || htmlLower.includes("cnh nº")) {
@@ -42,6 +68,7 @@
     }
 
     function downloadPdfFromHtml(html, filename) {
+        html = leftAlignSignatureBlocks(html);
         ensureHtml2pdf().then(function () {
             // DETECTA SE É CELULAR (Android, iOS ou tela pequena)
             var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 800;
