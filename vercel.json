@@ -5,5 +5,42 @@
     "api/*.js": {
       "maxDuration": 30
     }
-  }
+  },
+  "redirects": [
+    { "source": "/guia-completo-autorizacao-viagem", "destination": "/guia-definitivo-viagem-menor.html", "permanent": true },
+    { "source": "/guia-completo-autorizacao-viagem.html", "destination": "/guia-definitivo-viagem-menor.html", "permanent": true },
+    { "source": "/viagem-internacional", "destination": "/guia-viagem-internacional-menor.html", "permanent": true },
+    { "source": "/viagem-internacional.html", "destination": "/guia-viagem-internacional-menor.html", "permanent": true },
+    { "source": "/regras-idade-viagem", "destination": "/guia-idade-viagem-menor.html", "permanent": true },
+    { "source": "/regras-idade-viagem.html", "destination": "/guia-idade-viagem-menor.html", "permanent": true },
+    { "source": "/modelo-autorizacao-viagem-para-imprimir", "destination": "/modelo-word-pdf-autorizacao-viagem.html", "permanent": true },
+    { "source": "/modelo-autorizacao-viagem-para-imprimir.html", "destination": "/modelo-word-pdf-autorizacao-viagem.html", "permanent": true },
+    { "source": "/guia-cancelar-smart-fit-sem-ir-loja", "destination": "/cancelar-smart-fit-guia-completo.html", "permanent": true },
+    { "source": "/guia-cancelar-smart-fit-sem-ir-loja.html", "destination": "/cancelar-smart-fit-guia-completo.html", "permanent": true },
+    { "source": "/bagagem-extraviada-latam", "destination": "/bagagem-extraviada.html", "permanent": true },
+    { "source": "/bagagem-extraviada-latam.html", "destination": "/bagagem-extraviada.html", "permanent": true },
+    { "source": "/bagagem-extraviada-gol", "destination": "/bagagem-extraviada.html", "permanent": true },
+    { "source": "/bagagem-extraviada-gol.html", "destination": "/bagagem-extraviada.html", "permanent": true },
+    { "source": "/bagagem-extraviada-azul", "destination": "/bagagem-extraviada.html", "permanent": true },
+    { "source": "/bagagem-extraviada-azul.html", "destination": "/bagagem-extraviada.html", "permanent": true },
+    { "source": "/bagagem-danificada-latam", "destination": "/bagagem-danificada.html", "permanent": true },
+    { "source": "/bagagem-danificada-latam.html", "destination": "/bagagem-danificada.html", "permanent": true },
+    { "source": "/bagagem-danificada-gol", "destination": "/bagagem-danificada.html", "permanent": true },
+    { "source": "/bagagem-danificada-gol.html", "destination": "/bagagem-danificada.html", "permanent": true },
+    { "source": "/bagagem-danificada-azul", "destination": "/bagagem-danificada.html", "permanent": true },
+    { "source": "/bagagem-danificada-azul.html", "destination": "/bagagem-danificada.html", "permanent": true },
+    { "source": "/reembolso-atraso-voo-gol", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
+    { "source": "/reembolso-atraso-voo-gol.html", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
+    { "source": "/reembolso-atraso-voo-latam", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
+    { "source": "/reembolso-atraso-voo-latam.html", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
+    { "source": "/reembolso-atraso-voo-azul", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
+    { "source": "/reembolso-atraso-voo-azul.html", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/doc/:slug", "destination": "/doc/:slug.html" },
+    { "source": "/checkout/sucesso", "destination": "/success.html" },
+    { "source": "/checkout/pending", "destination": "/pending.html" },
+    { "source": "/checkout/falha", "destination": "/failure.html" },
+    { "source": "/:slug", "destination": "/:slug.html" }
+  ]
 }
