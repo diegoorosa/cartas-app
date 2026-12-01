@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <title>Teste Word - CartasApp</title>
+    <script src="/recovery.js"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .btn { display: inline-block; padding: 12px 24px; background: #10b981; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 8px; text-decoration: none; }
+        .btn:hover { background: #059669; }
+        pre { background: #f3f4f6; padding: 16px; border-radius: 8px; overflow: auto; font-size: 13px; }
+        .doc-preview { border: 1px solid #ccc; padding: 20px; margin: 20px 0; background: #fafafa; min-height: 200px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Teste Local: Download Word (recovery.js)</h1>
+    <p>Clique no botão abaixo para testar o <strong>download do .doc</strong> com o novo layout (título, bordas, rodapé).</p>
+    
+    <button class="btn" onclick="testarDownloadDOC()">📥 Baixar DOC (teste)</button>
+    <button class="btn" onclick="testarDownloadPDF()">📄 Baixar PDF (teste)</button>
+    
+    <hr style="margin: 30px 0;">
+    <h2>HTML que será usado no Word/PDF:</h2>
+    <div class="doc-preview" id="preview"></div>
+    <pre id="htmlRaw"></pre>
+
+    <script>
+        // HTML simulado do documento gerado (autorização de viagem nacional)
+        const htmlDoc = `
+            <p>Eu, <strong>Rosane dos</strong>, portador(a) do CPF nº <strong>078.616.459-08</strong>, na qualidade de pais/responsáveis legais do(a) menor <strong>Victor Hugo dos Santos Dare</strong>, nascido(a) em <strong>26/04/2011</strong>, portador(a) do documento nº <strong>12024731996</strong>, AUTORIZO(AMOS) EXPRESSAMENTE a referida criança/adolescente a realizar viagem nacional, conforme as especificações descritas nesta autorização.</p>
+            <p>A presente autorização é válida exclusivamente para a viagem com destino a <strong>Cascavel</strong>, com partida em <strong>10/12/2026</strong> e retorno previsto para <strong>10/12/2028</strong>. Qualquer alteração nas datas ou destino requer uma nova autorização formal.</p>
+            <p>O(A) menor viajará desacompanhado(a), sob os cuidados e responsabilidade da companhia de transporte, conforme as normas vigentes.</p>
+            <p>Ressalto que esta autorização é concedida em caráter específico para o trajeto e período supramencionados, não conferindo poderes gerais ou irrestritos, devendo ser apresentada às autoridades competentes sempre que solicitada.</p>
+        `;
+
+        // Mostra preview
+        document.getElementById('preview').innerHTML = htmlDoc;
+        document.getElementById('htmlRaw').textContent = htmlDoc;
+
+        function testarDownloadDOC() {
+            if (window.LMRecovery && window.LMRecovery.doc) {
+                window.LMRecovery.doc(htmlDoc, 'Autorizacao-Viagem-Teste');
+                console.log('Download DOC iniciado');
+            } else {
+                alert('LMRecovery não carregado. Verifique se recovery.js carregou.');
+            }
+        }
+
+        function testarDownloadPDF() {
+            if (window.LMRecovery && window.LMRecovery.pdf) {
+                window.LMRecovery.pdf(htmlDoc, 'Autorizacao-Viagem-Teste');
+                console.log('Download PDF iniciado');
+            } else {
+                alert('LMRecovery não carregado. Verifique se recovery.js carregou.');
+            }
+        }
+
+        // Teste automático ao carregar
+        window.addEventListener('load', () => {
+            console.log('recovery.js carregado:', !!window.LMRecovery);
+            console.log('LMRecovery.doc:', typeof window.LMRecovery?.doc);
+            console.log('LMRecovery.pdf:', typeof window.LMRecovery?.pdf);
+        });
+    </script>
+</body>
+</html>

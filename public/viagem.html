@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-br">
 
 <head>
@@ -2561,7 +2561,7 @@
         }
 
         function captureLead(p) {
-            fetch('/.netlify/functions/capture-lead', {
+            fetch('/api/capture-lead', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -2734,7 +2734,7 @@
                 var coupon = new URL(location.href).searchParams.get('coupon');
                 var body = { slug: slugStr, payload: payload, utm: (window.LMUTM ? LMUTM.get() : {}) };
                 if (coupon) body.coupon = coupon;
-                var r = await fetch('/.netlify/functions/mp-checkout', {
+                var r = await fetch('/api/mp-checkout', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body)
@@ -2770,7 +2770,7 @@
         // ========== AVALIAÇÕES REAIS (busca no Supabase) ==========
         async function carregarAvaliacoes() {
             try {
-                const resp = await fetch('/.netlify/functions/reviews');
+                const resp = await fetch('/api/reviews');
                 const data = await resp.json();
                 const container = document.getElementById('reviewsContainer');
                 if (!container || !data.reviews || data.reviews.length === 0) {

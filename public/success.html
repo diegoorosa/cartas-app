@@ -1091,7 +1091,7 @@
         var emailButton = document.getElementById('email-button');
         var emailStatus = document.getElementById('email-status');
 
-        function getOrderStatus() { return fetch('/.netlify/functions/order-status?o=' + encodeURIComponent(orderId)).then(function (r) { return r.ok ? r.json() : null; }); }
+        function getOrderStatus() { return fetch('/api/order-status?o=' + encodeURIComponent(orderId)).then(function (r) { return r.ok ? r.json() : null; }); }
 
         // --- LÓGICA DE ROTEAMENTO CORRIGIDA (BTN VOLTAR) ---
         function getPageUrl(slugStr) {
@@ -1112,7 +1112,7 @@
             location.href = getPageUrl(slug);
         };
 
-        btnPay.onclick = async function () { var payloadStr = localStorage.getItem('pendingPayload'); if (!payloadStr) { btnBack.onclick(); return; } try { var p = JSON.parse(payloadStr); var r = await fetch('/.netlify/functions/mp-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: p.slug || slug || 'documento', utm: p.utm || {} }) }); var data = await r.json(); if (r.ok && data.init_point) location.href = data.init_point; } catch (e) { } };
+        btnPay.onclick = async function () { var payloadStr = localStorage.getItem('pendingPayload'); if (!payloadStr) { btnBack.onclick(); return; } try { var p = JSON.parse(payloadStr); var r = await fetch('/api/mp-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: p.slug || slug || 'documento', utm: p.utm || {} }) }); var data = await r.json(); if (r.ok && data.init_point) location.href = data.init_point; } catch (e) { } };
 
         function renderDocText(out) { var partes = []; if (out.saudacao) partes.push(out.saudacao); var body = out.corpo_paragrafos || []; for (var i = 0; i < body.length; i++) partes.push(body[i]); if (out.fechamento) partes.push(out.fechamento); return partes.join('\n\n'); }
         function htmlBodyFromText(t) { return t.split('\n\n').map(function (p) { return '<p>' + p.replace(/\n/g, '<br/>') + '</p>'; }).join(''); }
@@ -1437,7 +1437,7 @@
                 emailStatus.style.color = 'var(--text-muted)';
 
                 try {
-                    var rs = await fetch('/.netlify/functions/send-email', {
+                    var rs = await fetch('/api/send-email', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -1555,7 +1555,7 @@
 
                 for (var i = 0; i < 3; i++) {
                     try {
-                        var rs = await fetch('/.netlify/functions/generate-doc', {
+                        var rs = await fetch('/api/generate-doc', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
@@ -1718,7 +1718,7 @@
                 var phase = phases[phaseIdx];
                 for (var i = 0; i < phase.count; i++) {
                     try {
-                        var rs = await fetch('/.netlify/functions/generate-doc', {
+                        var rs = await fetch('/api/generate-doc', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
@@ -1962,3 +1962,4 @@
 </body>
 
 </html>
+

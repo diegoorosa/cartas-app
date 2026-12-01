@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-br">
 
 <head>
@@ -367,7 +367,7 @@
             msgErro.style.display = 'none';
 
             try {
-                const resposta = await fetch('/.netlify/functions/submit-review', {
+                const resposta = await fetch('/api/submit-review', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -401,3 +401,4 @@
 </body>
 
 </html>
+

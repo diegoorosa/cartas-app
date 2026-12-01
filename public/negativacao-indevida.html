@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-br">
 
 <head>
@@ -692,7 +692,7 @@
         showStep(1);
 
         function captureLead(p) {
-            fetch('/.netlify/functions/capture-lead', {
+            fetch('/api/capture-lead', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -741,7 +741,7 @@
                         captureLead(payload);
                     }
 
-                    var r = await fetch('/.netlify/functions/generate-doc', {
+                    var r = await fetch('/api/generate-doc', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ payload: payload, preview: true })
@@ -852,7 +852,7 @@
                 payload.terms_version = document.getElementById('terms_version') ? document.getElementById('terms_version').value : '2026-09';
                 payload.accepted_at = new Date().toISOString();
 
-                var r = await fetch('/.netlify/functions/mp-checkout', {
+                var r = await fetch('/api/mp-checkout', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ slug: slugStr, payload: payload, utm: (window.LMUTM ? LMUTM.get() : {}) })
                 });
@@ -886,3 +886,4 @@
 </body>
 
 </html>
+

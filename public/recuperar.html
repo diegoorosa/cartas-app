@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-br">
 
 <head>
@@ -152,7 +152,7 @@
       var attempts = 0;
       while (attempts < 10) {
         try {
-          var rs = await fetch('/.netlify/functions/generate-doc', {
+          var rs = await fetch('/api/generate-doc', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ payload: { order_id: orderId }, preview: false })

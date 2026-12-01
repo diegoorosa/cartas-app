@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-br">
 
 <head>
@@ -697,7 +697,7 @@
         // Captura lead (recuperação)
         function captureLead(p) {
             if (!p.email && !p.telefone) return;
-            fetch('/.netlify/functions/capture-lead', {
+            fetch('/api/capture-lead', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -734,7 +734,7 @@
 
                     if (tentativa === 1) captureLead(p);
 
-                    var r = await fetch('/.netlify/functions/generate-doc', {
+                    var r = await fetch('/api/generate-doc', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ payload: p, preview: true })
@@ -835,7 +835,7 @@
                 var body = { slug: 'recurso-multa-transito', payload: p, utm: (window.LMUTM ? LMUTM.get() : {}) };
                 if (coupon) body.coupon = coupon;
 
-                var r = await fetch('/.netlify/functions/mp-checkout', {
+                var r = await fetch('/api/mp-checkout', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body)
@@ -874,3 +874,4 @@
 </body>
 
 </html>
+
