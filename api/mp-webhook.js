@@ -24,7 +24,15 @@ exports.handler = async (event) => {
     }
 
     const MP_TOKEN = process.env.MP_ACCESS_TOKEN;
-    const BASE_URL = process.env.SITE_URL || 'https://www.cartasapp.com.br';
+    // Usa o host de onde o webhook chegou (será o mesmo domínio onde a compra
+    // foi feita, pois o mp-checkout grava notification_url nesse host). Assim as
+    // chamadas internas (generate-doc / send-email) vão para um domínio ativo,
+    // não para um domínio que ainda aponta para o Netlify pausado.
+    const _h = event.headers || {};
+    const _host = _h['x-forwarded-host'] || _h['host'] || '';
+    const _proto = _h['x-forwarded-proto'] || 'https';
+    const _reqOrigin = _host ? `${_proto}://${_host}` : '';
+    const BASE_URL = _reqOrigin || process.env.SITE_URL || 'https://www.cartasapp.com.br';
     const body = JSON.parse(event.body || '{}');
     console.log(`[mp-webhook] Body recebido:`, JSON.stringify(body).substring(0, 500));
 

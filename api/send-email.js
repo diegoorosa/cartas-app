@@ -8,6 +8,16 @@ function normalizeEmail(v) {
   return String(v).trim().toLowerCase();
 }
 
+// Deriva a origem (protocolo + host) a partir dos headers da requisição.
+// Garante que links de e-mail apontem para o domínio que está realmente
+// no ar (ex.: vercel.app durante a migração, cartasapp.com.br depois do DNS).
+function reqOriginFromHeaders(event) {
+  const h = (event && event.headers) || {};
+  const host = h['x-forwarded-host'] || h['host'] || '';
+  const proto = h['x-forwarded-proto'] || 'https';
+  return host ? `${proto}://${host}` : '';
+}
+
 // Slugs "produto principal" que não passam pelo catálogo genérico de slugs.js
 const TOP_LEVEL_TITLES = {
   'autorizacao-viagem-menor': 'Autorização de Viagem para Menor',
@@ -93,7 +103,7 @@ exports.handler = async (event) => {
 
       console.log('[send-email] Validação de email OK para frontend:', requestedEmail);
     }
-    const BASE_URL = process.env.SITE_URL || 'https://www.cartasapp.com.br';
+    const BASE_URL = reqOriginFromHeaders(event) || process.env.SITE_URL || 'https://www.cartasapp.com.br';
     const logoUrl = `${BASE_URL}/logo.png`;
 
     let subject, textBody, htmlBody;

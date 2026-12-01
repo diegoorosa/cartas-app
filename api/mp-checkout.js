@@ -123,7 +123,15 @@ exports.handler = async (event) => {
 
         const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
         const MP_TOKEN = process.env.MP_ACCESS_TOKEN;
-        const BASE_URL = process.env.SITE_URL || 'https://www.cartasapp.com.br';
+        // Usa o domínio de onde a compra foi feita (host da requisição) para montar
+        // back_urls e a URL do webhook. Isso evita mandar o cliente/webhook para um
+        // domínio que ainda não aponta para o Vercel (ex.: Netlify pausado). Se não
+        // houver host, cai no SITE_URL configurado.
+        const _h = event.headers || {};
+        const _host = _h['x-forwarded-host'] || _h['host'] || '';
+        const _proto = _h['x-forwarded-proto'] || 'https';
+        const _reqOrigin = _host ? `${_proto}://${_host}` : '';
+        const BASE_URL = _reqOrigin || process.env.SITE_URL || 'https://www.cartasapp.com.br';
         const orderId = crypto.randomUUID();
         console.log('[mp-checkout] order_id gerado:', orderId);
 
