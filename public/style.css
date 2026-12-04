@@ -2587,3 +2587,125 @@ html[data-theme="dark"] .input-error {
     padding: 20px 16px;
   }
 }
+
+/* ==========================================================================
+   FIX BOTÃO MOBILE + REFORÇO DO POLIMENTO — guias (dez/2026)
+   Regras ADITIVAS no fim do arquivo: nada acima foi editado ou removido.
+   Motivo: o .btn global tinha white-space: nowrap e os botões de CTA
+   ("Gerar Autorização Agora (R$ 39,90)") vazavam para fora da caixa em
+   telas de 360-390px. Botão agora quebra o texto em 2 linhas dentro da
+   caixa, com largura máxima de 100%. O !important existe porque 5 botões
+   tinham white-space:nowrap inline no HTML (removido também nas páginas)
+   e o estilo inline venceria a folha sem ele.
+   ========================================================================== */
+
+/* --- Botões: quebrar o texto dentro da caixa, nunca vazar --- */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-outline {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 48px;
+  line-height: 1.35;
+  text-align: center;
+}
+.article-cta .btn,
+.article-cta-urgent .btn,
+.article-cta-secondary .btn {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  height: auto;
+  line-height: 1.35;
+}
+
+/* --- CTA do artigo: alinhado à esquerda, como cartão editorial --- */
+.article-cta,
+.article-cta-urgent {
+  text-align: left;
+  border-top: 4px solid var(--accent-primary);
+}
+.article-cta::before,
+.article-cta-urgent::before {
+  display: none;
+}
+.article-cta h3,
+.article-cta-urgent h3 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.article-cta p,
+.article-cta-urgent p {
+  text-align: left;
+}
+.article-cta .btn,
+.article-cta-urgent .btn {
+  margin-left: 0;
+}
+
+/* --- Hierarquia visível entre seções (divisor editorial) --- */
+.article-body h2 {
+  font-size: clamp(22px, 3vw, 28px);
+  border-top: 1px solid var(--border);
+  padding-top: 1.4em;
+  margin-top: 2.4em;
+}
+.article-body h3 {
+  font-size: clamp(18px, 2.2vw, 21px);
+}
+.article-meta {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* --- Mobile: botão em largura total, texto menor, hero compacto --- */
+@media (max-width: 768px) {
+  .article-hero {
+    padding: 32px 0 24px;
+  }
+  .article-title {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  .article-lede {
+    font-size: 18px;
+  }
+  .article-container {
+    padding: 0 20px;
+  }
+  .btn {
+    font-size: 15px;
+    padding: 14px 16px;
+  }
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+  .article-cta,
+  .article-cta-urgent {
+    padding: 24px 20px;
+    text-align: left;
+  }
+  .article-cta .btn,
+  .article-cta-urgent .btn,
+  .article-cta-secondary .btn {
+    max-width: none;
+    font-size: 15px;
+    padding: 14px 16px;
+  }
+}
+@media (max-width: 400px) {
+  .article-cta .btn,
+  .article-cta-urgent .btn {
+    font-size: 15px;
+    padding: 14px 12px;
+  }
+  .article-container {
+    padding: 0 16px;
+  }
+}
