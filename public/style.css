@@ -2267,3 +2267,323 @@ html[data-theme="dark"] .input-error {
     padding: 8px 12px;
   }
 }
+
+/* ==========================================================================
+   POLIMENTO PROFISSIONAL — GUIAS (dez/2026)
+   Regras ADITIVAS: nada acima foi editado ou removido. Estas regras apenas
+   padronizam os guias de viagem (tipografia, caixas, tabelas, meta e mobile)
+   e dão casa no CSS compartilhado a estilos que antes viviam soltos dentro
+   de cada página (guia, modelo e quanto-custa tinham <style> próprio).
+   ========================================================================== */
+
+/* --- Hero do guia definitivo: mesma estrutura dos demais artigos --- */
+.article-hero {
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  padding: 64px 0 48px;
+}
+.article-lede {
+  font-size: 20px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 0 0 8px;
+}
+.article-byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.article-byline img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.article-byline-name {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.article-byline-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.article-hero-meta {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.article-disclaimer {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+/* --- Assinatura do autor no fim do guia --- */
+.article-author {
+  margin: 48px 0 0;
+  padding: 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.article-author-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.article-author-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.article-author-text {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* --- Nota pequena (ex.: rodapé de custo) e caixa informativa --- */
+.article-note {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 1.5em;
+}
+.callout {
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--accent-primary);
+  padding: 20px;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1.5em;
+}
+.callout p {
+  margin: 0;
+}
+.callout--info {
+  border-left-color: #0ea5e9;
+}
+
+/* --- Caixas de destaque unificadas (antes: estilos soltos por página) ---
+   Fundos neutros do tema: funcionam no claro e no escuro. */
+.box-law {
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--text-muted);
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 0 8px 8px 0;
+}
+.box-alert,
+.alert-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 4px solid #ef4444;
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+.box-success,
+.success-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 4px solid #22c55e;
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+.box-tip {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 12px;
+  position: relative;
+}
+.box-tip::before {
+  content: 'Dica';
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  background: var(--accent-primary);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* --- Checklist do modelo --- */
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.checklist-icon {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+/* --- Tabelas comparativas / de preço (antes: <style> próprio por página) --- */
+.comparison-table,
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2em 0;
+  font-size: 15px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+.comparison-table th,
+.price-table th {
+  background: #1e293b;
+  color: #fff;
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 700;
+}
+.comparison-table td,
+.price-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card-bg);
+}
+.comparison-table tr:last-child td,
+.price-table tr:last-child td {
+  border-bottom: none;
+}
+.table-wrap > .comparison-table,
+.table-wrap > .price-table {
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.highlight-row {
+  background: rgba(16, 185, 129, 0.08);
+}
+.highlight-row td {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* --- Índice e breadcrumb do guia (antes: <style> próprio da página) --- */
+.toc {
+  background: var(--bg-secondary);
+  padding: 28px;
+  border-radius: 16px;
+  margin-bottom: 2.5em;
+}
+.toc-title {
+  font-weight: 800;
+  margin-bottom: 16px;
+  font-size: 19px;
+  color: var(--text-primary);
+}
+.toc ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.toc li a {
+  text-decoration: none;
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+.toc li a:hover {
+  text-decoration: underline;
+  color: var(--text-primary);
+}
+.breadcrumb {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.faq-list dt {
+  font-weight: 600;
+  margin-top: 20px;
+}
+.faq-list dd {
+  margin-left: 0;
+  margin-bottom: 12px;
+}
+
+/* --- Mitos x Verdades (guia): grade com rótulos discretos --- */
+.verdict-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 30px;
+}
+.verdict-myth,
+.verdict-fact {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 8px;
+}
+.verdict-myth {
+  border-top: 3px solid #dc2626;
+}
+.verdict-fact {
+  border-top: 3px solid #0d9488;
+}
+.verdict-myth h4 {
+  color: #dc2626;
+  margin-top: 0;
+}
+.verdict-fact h4 {
+  color: #0f766e;
+  margin-top: 0;
+}
+.verdict-myth p,
+.verdict-fact p {
+  font-size: 15px;
+}
+
+/* --- Âncoras não ficam escondidas atrás da navbar fixa --- */
+.article-body h2[id],
+.article-body h3[id] {
+  scroll-margin-top: 84px;
+}
+.article-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Mobile: hero e índice mais compactos, mitos em 1 coluna --- */
+@media (max-width: 768px) {
+  .article-hero {
+    padding: 40px 0 32px;
+  }
+  .article-lede {
+    font-size: 18px;
+  }
+  .toc {
+    padding: 20px 16px;
+  }
+  .verdict-grid {
+    grid-template-columns: 1fr;
+  }
+  .article-author {
+    padding: 20px 16px;
+  }
+}
