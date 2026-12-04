@@ -2709,3 +2709,279 @@ html[data-theme="dark"] .input-error {
     padding: 0 16px;
   }
 }
+
+/* ==========================================================================
+   IDENTIDADE EDITORIAL — guias + viagem (dez/2026)
+   Regras ADITIVAS no fim do arquivo: nada acima foi editado ou removido.
+   Motivo: o visual anterior (botões em gradiente azul->ciano, caixas
+   coloridas, texto centralizado, tudo em sans) parecia template gerado por
+   IA. Nova identidade: publicação editorial séria — botões em azul-marinho
+   sólido (#14213D, o mesmo já usado no botão fixo de viagem.html), títulos
+   em serifa (Georgia/Times, sem carregar fonte externa), texto alinhado à
+   esquerda, caixas discretas com borda lateral fina. Preço, links, datas e
+   o fix de quebra de botão do commit 5b973395 foram preservados.
+   ========================================================================== */
+:root {
+  --navy: #14213d;
+  --navy-hover: #1d3057;
+  --gold: #b45309;
+  --ink: #1e293b;
+  --serif: Georgia, 'Times New Roman', 'Liberation Serif', serif;
+}
+
+/* --- Logotipo: azul-marinho sólido, sem gradiente --- */
+.logo {
+  background: none;
+  background-image: none;
+  -webkit-text-fill-color: var(--navy);
+  color: var(--navy);
+}
+
+/* --- Botão primário: marinho sólido, 8px, sem brilho azul --- */
+.btn {
+  border-radius: 8px;
+}
+.btn-primary {
+  background: var(--navy);
+  background-image: none;
+  background-color: var(--navy);
+  border-color: var(--navy);
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--navy-hover);
+  background-image: none;
+  border-color: var(--navy-hover);
+  box-shadow: none;
+  transform: none;
+}
+.btn-primary:active:not(:disabled) {
+  background: var(--navy-hover);
+}
+.btn-primary:disabled {
+  background: var(--navy);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* Botão invertido: branco sobre fundo marinho (caixa final do guia) */
+.btn-inverted {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #ffffff !important;
+  color: var(--navy) !important;
+}
+.btn-inverted:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+  border-color: #f1f5f9 !important;
+}
+/* Caixa escura (marinho): títulos em branco */
+.dark-cta h2,
+.dark-cta h3 {
+  color: #ffffff;
+}
+
+/* --- Tipografia editorial: serifa nos títulos, sans no corpo --- */
+.article-title {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(28px, 4.5vw, 40px);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+.article-body h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.25;
+}
+.article-body h3,
+.article-body h4 {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+.article-cta h3,
+.article-cta-urgent h3,
+.article-cta-secondary h3,
+.toc-title {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+/* --- Corpo do artigo: texto escuro, coluna estreita, à esquerda --- */
+.article-container {
+  max-width: 720px;
+}
+.article-body {
+  color: var(--ink);
+  line-height: 1.8;
+  text-align: left;
+}
+.article-body p,
+.article-body li {
+  text-align: left;
+}
+html:not([data-theme="dark"]) .article-body a {
+  color: var(--navy);
+}
+html:not([data-theme="dark"]) .article-body li::marker,
+html:not([data-theme="dark"]) .checklist-icon {
+  color: var(--navy);
+}
+html:not([data-theme="dark"]) .article-back-link {
+  color: var(--navy);
+}
+html:not([data-theme="dark"]) .toc li a {
+  color: var(--navy);
+}
+
+/* --- Hero editorial: compacto, com rótulo de seção e divisor --- */
+.article-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 12px;
+}
+.article-header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.article-hero {
+  background: none;
+  background-image: none;
+  padding: 48px 0 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.article-lede {
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.6;
+}
+.article-hero .article-title {
+  margin-bottom: 16px;
+}
+
+/* --- Caixas de CTA: cartão neutro, borda lateral marinho, à esquerda --- */
+.article-cta,
+.article-cta-secondary {
+  background: var(--bg-secondary);
+  background-image: none;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy);
+  border-radius: 8px;
+  text-align: left;
+  padding: 28px;
+}
+.article-cta::before,
+.article-cta-urgent::before {
+  display: none;
+}
+.article-cta-urgent {
+  background: var(--bg-secondary);
+  background-image: none;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  text-align: left;
+  padding: 28px;
+}
+.article-cta .btn,
+.article-cta-urgent .btn,
+.article-cta-secondary .btn {
+  text-align: center;
+  justify-content: center;
+}
+@media (min-width: 769px) {
+  .article-cta .btn,
+  .article-cta-urgent .btn,
+  .article-cta-secondary .btn {
+    width: auto;
+    min-width: 280px;
+  }
+}
+
+/* --- Caixas informativas: um só estilo discreto, sem cores vivas --- */
+.callout,
+.callout--info {
+  border-left-color: var(--navy);
+}
+.box-alert,
+.alert-box {
+  border-left-color: var(--navy);
+}
+.box-success,
+.success-box {
+  border-left-color: var(--navy);
+}
+.box-tip {
+  border-radius: 8px;
+}
+.box-tip::before {
+  background: var(--navy);
+  border-radius: 4px;
+}
+.verdict-myth,
+.verdict-fact {
+  border-top-color: var(--navy);
+}
+.verdict-myth h4,
+.verdict-fact h4 {
+  color: var(--text-primary);
+}
+.article-author-avatar {
+  background: var(--navy);
+}
+.highlight-row {
+  background: rgba(20, 33, 61, 0.05);
+}
+.toc {
+  border-radius: 8px;
+}
+
+/* --- Modo escuro: marinho mais claro para manter contraste --- */
+html[data-theme="dark"] .btn-primary {
+  background: #33507e;
+  background-image: none;
+  border-color: #33507e;
+}
+html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: #3d5f94;
+  border-color: #3d5f94;
+}
+html[data-theme="dark"] .logo {
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+}
+html[data-theme="dark"] .article-eyebrow {
+  color: #f59e0b;
+}
+html[data-theme="dark"] .btn-inverted {
+  background: #ffffff !important;
+  color: #14213d !important;
+}
+
+/* --- Mobile: título serifado menor, rótulo discreto --- */
+@media (max-width: 768px) {
+  .article-title {
+    font-size: 27px;
+    line-height: 1.2;
+  }
+  .article-eyebrow {
+    font-size: 11px;
+  }
+  .article-hero {
+    padding: 32px 0 8px;
+  }
+  .article-cta,
+  .article-cta-urgent,
+  .article-cta-secondary {
+    padding: 24px 20px;
+  }
+}
