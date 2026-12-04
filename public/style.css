@@ -2985,3 +2985,68 @@ html[data-theme="dark"] .btn-inverted {
     padding: 24px 20px;
   }
 }
+
+/* --- Correções da auditoria visual (dez/2026) --- */
+/* P1 — texto legível dentro de caixas escuras: o .article-body strong
+   (marinho #0f172a) era invisível sobre o fundo marinho. */
+.article-body .dark-cta strong,
+.article-body .dark-cta b {
+  color: #ffffff;
+}
+.article-body .dark-cta p,
+.article-body .dark-cta li,
+.article-body .dark-cta span {
+  color: #f1f5f9;
+}
+.article-body .dark-cta a {
+  color: #93c5fd;
+}
+.article-body .dark-cta a.btn-inverted {
+  color: var(--navy) !important;
+}
+/* P2 — botões nunca sublinhados: .article-body a (0,1,1) vencia .btn (0,1,0). */
+.article-body a.btn,
+.article-body a.btn-primary,
+.article-body a.btn-inverted,
+.article-cta a.btn,
+.article-cta-urgent a.btn,
+.article-cta-secondary a.btn,
+a.btn,
+a.btn-primary {
+  text-decoration: none !important;
+}
+.article-body a.btn:hover,
+a.btn:hover {
+  text-decoration: none !important;
+}
+/* P3 — marcador de lista colado no texto: o "•" custom (1.2em) não deixava
+   espaço. Reduz o marcador e dá respiro entre marcador e texto. */
+.article-body ul li::marker {
+  content: "\2022";
+  font-size: 1em;
+}
+.article-body ul li {
+  padding-left: 0.4em;
+}
+/* P4 — Mito/Verdade distinguíveis sem voltar às cores vivas: borda lateral
+   discreta (bordô contido / verde-azulado contido) + título na mesma cor. */
+.verdict-myth {
+  border-top-color: var(--navy);
+  border-left: 3px solid #8c2f39;
+}
+.verdict-myth h4 {
+  color: #8c2f39;
+}
+.verdict-fact {
+  border-top-color: var(--navy);
+  border-left: 3px solid #0f766e;
+}
+.verdict-fact h4 {
+  color: #0f766e;
+}
+html[data-theme="dark"] .verdict-myth h4 {
+  color: #e8a0a6;
+}
+html[data-theme="dark"] .verdict-fact h4 {
+  color: #5ec4b0;
+}
