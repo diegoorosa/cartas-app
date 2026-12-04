@@ -2267,3 +2267,786 @@ html[data-theme="dark"] .input-error {
     padding: 8px 12px;
   }
 }
+
+/* ==========================================================================
+   POLIMENTO PROFISSIONAL — GUIAS (dez/2026)
+   Regras ADITIVAS: nada acima foi editado ou removido. Estas regras apenas
+   padronizam os guias de viagem (tipografia, caixas, tabelas, meta e mobile)
+   e dão casa no CSS compartilhado a estilos que antes viviam soltos dentro
+   de cada página (guia, modelo e quanto-custa tinham <style> próprio).
+   ========================================================================== */
+
+/* --- Hero do guia definitivo: mesma estrutura dos demais artigos --- */
+.article-hero {
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  padding: 64px 0 48px;
+}
+.article-lede {
+  font-size: 20px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 0 0 8px;
+}
+.article-byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.article-byline img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.article-byline-name {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.article-byline-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.article-hero-meta {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.article-disclaimer {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+/* --- Assinatura do autor no fim do guia --- */
+.article-author {
+  margin: 48px 0 0;
+  padding: 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.article-author-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.article-author-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.article-author-text {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* --- Nota pequena (ex.: rodapé de custo) e caixa informativa --- */
+.article-note {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 1.5em;
+}
+.callout {
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--accent-primary);
+  padding: 20px;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1.5em;
+}
+.callout p {
+  margin: 0;
+}
+.callout--info {
+  border-left-color: #0ea5e9;
+}
+
+/* --- Caixas de destaque unificadas (antes: estilos soltos por página) ---
+   Fundos neutros do tema: funcionam no claro e no escuro. */
+.box-law {
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--text-muted);
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 0 8px 8px 0;
+}
+.box-alert,
+.alert-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 4px solid #ef4444;
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+.box-success,
+.success-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 4px solid #22c55e;
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+.box-tip {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 24px;
+  margin: 2em 0;
+  border-radius: 12px;
+  position: relative;
+}
+.box-tip::before {
+  content: 'Dica';
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  background: var(--accent-primary);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* --- Checklist do modelo --- */
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.checklist-icon {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+/* --- Tabelas comparativas / de preço (antes: <style> próprio por página) --- */
+.comparison-table,
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2em 0;
+  font-size: 15px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+.comparison-table th,
+.price-table th {
+  background: #1e293b;
+  color: #fff;
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 700;
+}
+.comparison-table td,
+.price-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card-bg);
+}
+.comparison-table tr:last-child td,
+.price-table tr:last-child td {
+  border-bottom: none;
+}
+.table-wrap > .comparison-table,
+.table-wrap > .price-table {
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.highlight-row {
+  background: rgba(16, 185, 129, 0.08);
+}
+.highlight-row td {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* --- Índice e breadcrumb do guia (antes: <style> próprio da página) --- */
+.toc {
+  background: var(--bg-secondary);
+  padding: 28px;
+  border-radius: 16px;
+  margin-bottom: 2.5em;
+}
+.toc-title {
+  font-weight: 800;
+  margin-bottom: 16px;
+  font-size: 19px;
+  color: var(--text-primary);
+}
+.toc ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.toc li a {
+  text-decoration: none;
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+.toc li a:hover {
+  text-decoration: underline;
+  color: var(--text-primary);
+}
+.breadcrumb {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.faq-list dt {
+  font-weight: 600;
+  margin-top: 20px;
+}
+.faq-list dd {
+  margin-left: 0;
+  margin-bottom: 12px;
+}
+
+/* --- Mitos x Verdades (guia): grade com rótulos discretos --- */
+.verdict-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 30px;
+}
+.verdict-myth,
+.verdict-fact {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 8px;
+}
+.verdict-myth {
+  border-top: 3px solid #dc2626;
+}
+.verdict-fact {
+  border-top: 3px solid #0d9488;
+}
+.verdict-myth h4 {
+  color: #dc2626;
+  margin-top: 0;
+}
+.verdict-fact h4 {
+  color: #0f766e;
+  margin-top: 0;
+}
+.verdict-myth p,
+.verdict-fact p {
+  font-size: 15px;
+}
+
+/* --- Âncoras não ficam escondidas atrás da navbar fixa --- */
+.article-body h2[id],
+.article-body h3[id] {
+  scroll-margin-top: 84px;
+}
+.article-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Mobile: hero e índice mais compactos, mitos em 1 coluna --- */
+@media (max-width: 768px) {
+  .article-hero {
+    padding: 40px 0 32px;
+  }
+  .article-lede {
+    font-size: 18px;
+  }
+  .toc {
+    padding: 20px 16px;
+  }
+  .verdict-grid {
+    grid-template-columns: 1fr;
+  }
+  .article-author {
+    padding: 20px 16px;
+  }
+}
+
+/* ==========================================================================
+   FIX BOTÃO MOBILE + REFORÇO DO POLIMENTO — guias (dez/2026)
+   Regras ADITIVAS no fim do arquivo: nada acima foi editado ou removido.
+   Motivo: o .btn global tinha white-space: nowrap e os botões de CTA
+   ("Gerar Autorização Agora (R$ 39,90)") vazavam para fora da caixa em
+   telas de 360-390px. Botão agora quebra o texto em 2 linhas dentro da
+   caixa, com largura máxima de 100%. O !important existe porque 5 botões
+   tinham white-space:nowrap inline no HTML (removido também nas páginas)
+   e o estilo inline venceria a folha sem ele.
+   ========================================================================== */
+
+/* --- Botões: quebrar o texto dentro da caixa, nunca vazar --- */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-outline {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 48px;
+  line-height: 1.35;
+  text-align: center;
+}
+.article-cta .btn,
+.article-cta-urgent .btn,
+.article-cta-secondary .btn {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  height: auto;
+  line-height: 1.35;
+}
+
+/* --- CTA do artigo: alinhado à esquerda, como cartão editorial --- */
+.article-cta,
+.article-cta-urgent {
+  text-align: left;
+  border-top: 4px solid var(--accent-primary);
+}
+.article-cta::before,
+.article-cta-urgent::before {
+  display: none;
+}
+.article-cta h3,
+.article-cta-urgent h3 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.article-cta p,
+.article-cta-urgent p {
+  text-align: left;
+}
+.article-cta .btn,
+.article-cta-urgent .btn {
+  margin-left: 0;
+}
+
+/* --- Hierarquia visível entre seções (divisor editorial) --- */
+.article-body h2 {
+  font-size: clamp(22px, 3vw, 28px);
+  border-top: 1px solid var(--border);
+  padding-top: 1.4em;
+  margin-top: 2.4em;
+}
+.article-body h3 {
+  font-size: clamp(18px, 2.2vw, 21px);
+}
+.article-meta {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* --- Mobile: botão em largura total, texto menor, hero compacto --- */
+@media (max-width: 768px) {
+  .article-hero {
+    padding: 32px 0 24px;
+  }
+  .article-title {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  .article-lede {
+    font-size: 18px;
+  }
+  .article-container {
+    padding: 0 20px;
+  }
+  .btn {
+    font-size: 15px;
+    padding: 14px 16px;
+  }
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+  .article-cta,
+  .article-cta-urgent {
+    padding: 24px 20px;
+    text-align: left;
+  }
+  .article-cta .btn,
+  .article-cta-urgent .btn,
+  .article-cta-secondary .btn {
+    max-width: none;
+    font-size: 15px;
+    padding: 14px 16px;
+  }
+}
+@media (max-width: 400px) {
+  .article-cta .btn,
+  .article-cta-urgent .btn {
+    font-size: 15px;
+    padding: 14px 12px;
+  }
+  .article-container {
+    padding: 0 16px;
+  }
+}
+
+/* ==========================================================================
+   IDENTIDADE EDITORIAL — guias + viagem (dez/2026)
+   Regras ADITIVAS no fim do arquivo: nada acima foi editado ou removido.
+   Motivo: o visual anterior (botões em gradiente azul->ciano, caixas
+   coloridas, texto centralizado, tudo em sans) parecia template gerado por
+   IA. Nova identidade: publicação editorial séria — botões em azul-marinho
+   sólido (#14213D, o mesmo já usado no botão fixo de viagem.html), títulos
+   em serifa (Georgia/Times, sem carregar fonte externa), texto alinhado à
+   esquerda, caixas discretas com borda lateral fina. Preço, links, datas e
+   o fix de quebra de botão do commit 5b973395 foram preservados.
+   ========================================================================== */
+:root {
+  --navy: #14213d;
+  --navy-hover: #1d3057;
+  --gold: #b45309;
+  --ink: #1e293b;
+  --serif: Georgia, 'Times New Roman', 'Liberation Serif', serif;
+}
+
+/* --- Logotipo: azul-marinho sólido, sem gradiente --- */
+.logo {
+  background: none;
+  background-image: none;
+  -webkit-text-fill-color: var(--navy);
+  color: var(--navy);
+}
+
+/* --- Botão primário: marinho sólido, 8px, sem brilho azul --- */
+.btn {
+  border-radius: 8px;
+}
+.btn-primary {
+  background: var(--navy);
+  background-image: none;
+  background-color: var(--navy);
+  border-color: var(--navy);
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--navy-hover);
+  background-image: none;
+  border-color: var(--navy-hover);
+  box-shadow: none;
+  transform: none;
+}
+.btn-primary:active:not(:disabled) {
+  background: var(--navy-hover);
+}
+.btn-primary:disabled {
+  background: var(--navy);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* Botão invertido: branco sobre fundo marinho (caixa final do guia) */
+.btn-inverted {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #ffffff !important;
+  color: var(--navy) !important;
+}
+.btn-inverted:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+  border-color: #f1f5f9 !important;
+}
+/* Caixa escura (marinho): títulos em branco */
+.dark-cta h2,
+.dark-cta h3 {
+  color: #ffffff;
+}
+
+/* --- Tipografia editorial: serifa nos títulos, sans no corpo --- */
+.article-title {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(28px, 4.5vw, 40px);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+.article-body h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.25;
+}
+.article-body h3,
+.article-body h4 {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+.article-cta h3,
+.article-cta-urgent h3,
+.article-cta-secondary h3,
+.toc-title {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+/* --- Corpo do artigo: texto escuro, coluna estreita, à esquerda --- */
+.article-container {
+  max-width: 720px;
+}
+.article-body {
+  color: var(--ink);
+  line-height: 1.8;
+  text-align: left;
+}
+.article-body p,
+.article-body li {
+  text-align: left;
+}
+html:not([data-theme="dark"]) .article-body a {
+  color: var(--navy);
+}
+html:not([data-theme="dark"]) .article-body li::marker,
+html:not([data-theme="dark"]) .checklist-icon {
+  color: var(--navy);
+}
+html:not([data-theme="dark"]) .article-back-link {
+  color: var(--navy);
+}
+html:not([data-theme="dark"]) .toc li a {
+  color: var(--navy);
+}
+
+/* --- Hero editorial: compacto, com rótulo de seção e divisor --- */
+.article-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 12px;
+}
+.article-header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.article-hero {
+  background: none;
+  background-image: none;
+  padding: 48px 0 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.article-lede {
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.6;
+}
+.article-hero .article-title {
+  margin-bottom: 16px;
+}
+
+/* --- Caixas de CTA: cartão neutro, borda lateral marinho, à esquerda --- */
+.article-cta,
+.article-cta-secondary {
+  background: var(--bg-secondary);
+  background-image: none;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy);
+  border-radius: 8px;
+  text-align: left;
+  padding: 28px;
+}
+.article-cta::before,
+.article-cta-urgent::before {
+  display: none;
+}
+.article-cta-urgent {
+  background: var(--bg-secondary);
+  background-image: none;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  text-align: left;
+  padding: 28px;
+}
+.article-cta .btn,
+.article-cta-urgent .btn,
+.article-cta-secondary .btn {
+  text-align: center;
+  justify-content: center;
+}
+@media (min-width: 769px) {
+  .article-cta .btn,
+  .article-cta-urgent .btn,
+  .article-cta-secondary .btn {
+    width: auto;
+    min-width: 280px;
+  }
+}
+
+/* --- Caixas informativas: um só estilo discreto, sem cores vivas --- */
+.callout,
+.callout--info {
+  border-left-color: var(--navy);
+}
+.box-alert,
+.alert-box {
+  border-left-color: var(--navy);
+}
+.box-success,
+.success-box {
+  border-left-color: var(--navy);
+}
+.box-tip {
+  border-radius: 8px;
+}
+.box-tip::before {
+  background: var(--navy);
+  border-radius: 4px;
+}
+.verdict-myth,
+.verdict-fact {
+  border-top-color: var(--navy);
+}
+.verdict-myth h4,
+.verdict-fact h4 {
+  color: var(--text-primary);
+}
+.article-author-avatar {
+  background: var(--navy);
+}
+.highlight-row {
+  background: rgba(20, 33, 61, 0.05);
+}
+.toc {
+  border-radius: 8px;
+}
+
+/* --- Modo escuro: marinho mais claro para manter contraste --- */
+html[data-theme="dark"] .btn-primary {
+  background: #33507e;
+  background-image: none;
+  border-color: #33507e;
+}
+html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: #3d5f94;
+  border-color: #3d5f94;
+}
+html[data-theme="dark"] .logo {
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+}
+html[data-theme="dark"] .article-eyebrow {
+  color: #f59e0b;
+}
+html[data-theme="dark"] .btn-inverted {
+  background: #ffffff !important;
+  color: #14213d !important;
+}
+
+/* --- Mobile: título serifado menor, rótulo discreto --- */
+@media (max-width: 768px) {
+  .article-title {
+    font-size: 27px;
+    line-height: 1.2;
+  }
+  .article-eyebrow {
+    font-size: 11px;
+  }
+  .article-hero {
+    padding: 32px 0 8px;
+  }
+  .article-cta,
+  .article-cta-urgent,
+  .article-cta-secondary {
+    padding: 24px 20px;
+  }
+}
+
+/* --- Correções da auditoria visual (dez/2026) --- */
+/* P1 — texto legível dentro de caixas escuras: o .article-body strong
+   (marinho #0f172a) era invisível sobre o fundo marinho. */
+.article-body .dark-cta strong,
+.article-body .dark-cta b {
+  color: #ffffff;
+}
+.article-body .dark-cta p,
+.article-body .dark-cta li,
+.article-body .dark-cta span {
+  color: #f1f5f9;
+}
+.article-body .dark-cta a {
+  color: #93c5fd;
+}
+.article-body .dark-cta a.btn-inverted {
+  color: var(--navy) !important;
+}
+/* P2 — botões nunca sublinhados: .article-body a (0,1,1) vencia .btn (0,1,0). */
+.article-body a.btn,
+.article-body a.btn-primary,
+.article-body a.btn-inverted,
+.article-cta a.btn,
+.article-cta-urgent a.btn,
+.article-cta-secondary a.btn,
+a.btn,
+a.btn-primary {
+  text-decoration: none !important;
+}
+.article-body a.btn:hover,
+a.btn:hover {
+  text-decoration: none !important;
+}
+/* P3 — marcador de lista colado no texto: o "•" custom (1.2em) não deixava
+   espaço. Reduz o marcador e dá respiro entre marcador e texto. */
+.article-body ul li::marker {
+  content: "\2022";
+  font-size: 1em;
+}
+.article-body ul li {
+  padding-left: 0.4em;
+}
+/* P4 — Mito/Verdade distinguíveis sem voltar às cores vivas: borda lateral
+   discreta (bordô contido / verde-azulado contido) + título na mesma cor. */
+.verdict-myth {
+  border-top-color: var(--navy);
+  border-left: 3px solid #8c2f39;
+}
+.verdict-myth h4 {
+  color: #8c2f39;
+}
+.verdict-fact {
+  border-top-color: var(--navy);
+  border-left: 3px solid #0f766e;
+}
+.verdict-fact h4 {
+  color: #0f766e;
+}
+html[data-theme="dark"] .verdict-myth h4 {
+  color: #e8a0a6;
+}
+html[data-theme="dark"] .verdict-fact h4 {
+  color: #5ec4b0;
+}

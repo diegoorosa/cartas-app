@@ -155,180 +155,7 @@
     }
     </script>
 
-    <style>
-        /* Estilos de Blog de Alta Performance */
-        .article-container {
-            max-width: 850px;
-            margin: 0 auto;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        .content-body p {
-            font-size: 1.1rem;
-            line-height: 1.8;
-            color: var(--text-primary);
-            margin-bottom: 24px;
-        }
-
-        .content-body h2 {
-            font-size: 2rem;
-            margin-top: 60px;
-            margin-bottom: 24px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            border-bottom: 2px solid var(--border);
-            padding-bottom: 10px;
-        }
-
-        .content-body h3 {
-            font-size: 1.5rem;
-            margin-top: 40px;
-            margin-bottom: 16px;
-            font-weight: 700;
-            color: var(--accent-primary);
-        }
-
-        .content-body h4 {
-            font-size: 1.25rem;
-            margin-top: 30px;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        /* Caixas de Destaque */
-        .box-law {
-            background-color: #f8fafc;
-            border-left: 4px solid #475569;
-            padding: 24px;
-            margin: 32px 0;
-            border-radius: 0 8px 8px 0;
-        }
-
-        .box-alert {
-            background-color: #fef2f2;
-            border: 1px solid #fee2e2;
-            border-left: 4px solid #ef4444;
-            padding: 24px;
-            margin: 32px 0;
-            border-radius: 8px;
-            color: #7f1d1d;
-        }
-
-        .box-success {
-            background-color: #f0fdf4;
-            border: 1px solid #dcfce7;
-            border-left: 4px solid #22c55e;
-            padding: 24px;
-            margin: 32px 0;
-            border-radius: 8px;
-            color: #14532d;
-        }
-
-        .box-tip {
-            background-color: #eff6ff;
-            border: 1px solid #dbeafe;
-            padding: 24px;
-            margin: 32px 0;
-            border-radius: 12px;
-            position: relative;
-        }
-
-        .box-tip::before {
-            content: '💡 DICA PRO';
-            position: absolute;
-            top: -12px;
-            left: 24px;
-            background: #3b82f6;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        /* Tabela Bonita */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 40px 0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .comparison-table th {
-            background: #1e293b;
-            color: white;
-            padding: 16px;
-            text-align: left;
-        }
-
-        .comparison-table td {
-            padding: 16px;
-            border-bottom: 1px solid var(--border);
-            background: var(--card-bg);
-        }
-
-        .comparison-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* Índice de Conteúdo */
-        .toc {
-            background: var(--bg-secondary);
-            padding: 32px;
-            border-radius: 16px;
-            margin-bottom: 50px;
-        }
-
-        .toc-title {
-            font-weight: 800;
-            margin-bottom: 16px;
-            font-size: 1.2rem;
-        }
-
-        .toc ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: grid;
-            gap: 10px;
-        }
-
-        .toc li a {
-            text-decoration: none;
-            color: var(--accent-primary);
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-
-        .toc li a:hover {
-            text-decoration: underline;
-            color: var(--text-primary);
-        }
-
-        /* Breadcrumb */
-        .breadcrumb {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-        }
-
-        .breadcrumb a {
-            color: var(--text-muted);
-            text-decoration: none;
-        }
-
-        .faq-list dt {
-            font-weight: 600;
-            margin-top: 20px;
-        }
-
-        .faq-list dd {
-            margin-left: 0;
-            margin-bottom: 12px;
-        }
-    </style>
+    
 </head>
 
 <body>
@@ -350,36 +177,36 @@
         </div>
     </nav>
 
-    <header
-        style="background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%); padding: 80px 0 60px;">
+    <header class="article-hero">
         <div class="container article-container">
             <div class="breadcrumb">
                 <a href="/">Início</a> > <a href="/blog.html">Blog</a> > Dossiê Viagem de Menor
             </div>
-            <h1 style="font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1.1; margin-bottom: 24px; font-weight: 900;">
+            <p class="article-eyebrow">Guia · Autorização de viagem de menor</p>
+<h1 class="article-title">
                 O Guia Definitivo da Autorização de Viagem para Menor (Atualizado 2026)
             </h1>
-            <p style="font-size: 1.25rem; color: var(--text-secondary); line-height: 1.6;">
+            <p class="article-lede">
                 Não é apenas um "papel". É a segurança jurídica da sua família. Entenda cada vírgula da lei, evite o
                 barramento na Polícia Federal e organize a documentação certa para o seu caso.
             </p>
-            <div style="margin-top: 30px; display: flex; align-items: center; gap: 12px;">
-                <picture><source srcset="/logo.avif" type="image/avif"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" style="width: 40px; height: 40px; border-radius: 50%;" alt="Editor"></picture>
+            <div class="article-byline">
+                <picture><source srcset="/logo.avif" type="image/avif"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="Equipe CartasApp"></picture>
                 <div>
-                    <div style="font-weight: 700;">Conteúdo produzido pela Equipe CartasApp</div>
-                    <div style="font-size: 14px; color: var(--text-muted);">Leitura de ~15 minutos • Baseado na
-                        Resolução CNJ 295/2019, ECA e normas da Polícia Federal</div>
+                    <div class="article-byline-name">Conteúdo produzido pela Equipe CartasApp</div>
+                    <div class="article-byline-sub">Atualizado em 8 de setembro de 2026 • Leitura de ~15 minutos • Baseado na Resolução CNJ 295/2019, ECA e normas da Polícia Federal</div>
                 </div>
             </div>
-            <p class="small" style="margin-top:16px;color:var(--text-muted);max-width:720px;">
+            <p class="article-disclaimer">
                 Este guia tem caráter informativo e não substitui consulta com advogado ou a leitura direta das normas
                 oficiais. Cada caso pode ter peculiaridades (guarda, processos, decisões judiciais).
             </p>
         </div>
     </header>
 
-    <section class="section">
-        <div class="container article-container content-body">
+    <section class="article-page">
+        <div class="article-container">
+            <div class="article-body">
 
             <div class="toc">
                 <div class="toc-title">Neste dossiê completo você vai ver:</div>
@@ -403,13 +230,13 @@
                 </ul>
             </div>
 
-            <div style="border:2px solid #16a34a;border-radius:12px;padding:20px;margin:24px 0;background:#f0fdf4;">
-                <strong>Vai viajar em dezembro? Gere sua autorização agora</strong>
+            <div class="article-cta">
+                <h3>Vai viajar em dezembro? Gere sua autorização agora</h3>
                 <p>Não deixe para a última hora: entre 20 e 31/12 muitos cartórios atendem em horário reduzido.</p>
                 <p>Modelo alinhado à Polícia Federal e à Resolução CNJ 295/2019, para viagens nacionais e internacionais, com 2 vias.</p>
                 <p>Prévia grátis antes de pagar • Pronto em 3 minutos • <strong>R$ 39,90</strong></p>
                 <p>Pix ou cartão via Mercado Pago • Garantia de 7 dias</p>
-                <a href="/viagem.html" style="display:inline-block;background:#16a34a;color:#fff;padding:14px 22px;border-radius:8px;font-weight:bold;text-decoration:none;">Gerar autorização agora — R$ 39,90</a>
+                <a href="/viagem.html" class="btn btn-primary">Gerar autorização — R$ 39,90 →</a>
             </div>
             <h2 id="o-que-e">1. O que é Autorização de Viagem para Menor?</h2>
 
@@ -498,7 +325,7 @@
             </ul>
 
             <h3>Resumo por companhia (nacional)</h3>
-            <table class="comparison-table">
+            <div class="table-wrap"><table class="comparison-table">
                 <thead>
                     <tr>
                         <th>Cenário (viagem dentro do Brasil)</th>
@@ -530,7 +357,7 @@
                             internos rígidos para esse caso.</td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
 
             <h3>Resumo por companhia (internacional)</h3>
             <p>Para viagens internacionais, o entendimento é mais rígido:</p>
@@ -548,13 +375,13 @@
                     (salvo situações especiais legais ou judiciais).</li>
             </ul>
 
-            <div style="border:2px solid #16a34a;border-radius:12px;padding:20px;margin:24px 0;background:#f0fdf4;">
-                <strong>Já sabe que precisa da autorização? Gere agora</strong>
+            <div class="article-cta">
+                <h3>Já sabe que precisa da autorização? Gere agora</h3>
                 <p>Não deixe para a última hora: entre 20 e 31/12 muitos cartórios atendem em horário reduzido.</p>
                 <p>Modelo alinhado à Polícia Federal e à Resolução CNJ 295/2019, para viagens nacionais e internacionais, com 2 vias.</p>
                 <p>Prévia grátis antes de pagar • Pronto em 3 minutos • <strong>R$ 39,90</strong></p>
                 <p>Pix ou cartão via Mercado Pago • Garantia de 7 dias</p>
-                <a href="/viagem.html" style="display:inline-block;background:#16a34a;color:#fff;padding:14px 22px;border-radius:8px;font-weight:bold;text-decoration:none;">Gerar autorização agora — R$ 39,90</a>
+                <a href="/viagem.html" class="btn btn-primary">Gerar autorização — R$ 39,90 →</a>
             </div>
             <h2 id="documentos">4. Documentos Exigidos na Prática</h2>
 
@@ -612,7 +439,7 @@
             <div class="box-tip">
                 <p><strong>A Exceção dos Parentes:</strong><br>
                     Se a criança (menor de 16) viajar com avós, bisavós, tios ou irmãos (maiores de 18 anos), a
-                    autorização escrita pode ser dispensada pela lei. <strong>MAS ATENÇÃO:</strong> você precisa provar
+                    autorização escrita pode ser dispensada pela lei. <strong>Mas atenção:</strong> você precisa provar
                     o parentesco com
                     documentos originais. </p>
                 <p><em>Exemplo:</em> Para provar que é avó, a criança apresenta a Certidão de Nascimento (onde consta o
@@ -633,7 +460,7 @@
             <p>Para um menor sair do Brasil, o Estado entende que Pai e Mãe (ou ambos os responsáveis legais) devem
                 concordar.</p>
 
-            <table class="comparison-table">
+            <div class="table-wrap"><table class="comparison-table">
                 <thead>
                     <tr>
                         <th>Cenário</th>
@@ -662,7 +489,7 @@
                             salvo exceções judiciais.</td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
 
             <h3>Autorização no Passaporte</h3>
             <p>Desde as resoluções do CNJ, é possível que os pais autorizem, no momento de emitir o passaporte do
@@ -678,8 +505,8 @@
                 por cautela. Sempre confira com a Polícia Federal e o consulado do país de destino.</p>
 
             <div class="box-alert">
-                <strong>🚨 O Pulo do Gato Internacional:</strong><br>
-                A autorização deve ser feita sempre em <strong>DUAS VIAS ORIGINAIS</strong>. Uma via fica retida na
+                <strong>Viagem internacional: o ponto de atenção:</strong><br>
+                A autorização deve ser feita sempre em <strong>duas vias originais</strong>. Uma via fica retida na
                 Polícia Federal no aeroporto de saída. A outra via deve permanecer com o menor (pois pode ser exigida na
                 imigração do país de destino ou na volta). Em alguns casos, é prudente ter uma <strong>terceira
                     via</strong>
@@ -702,7 +529,7 @@
 
             <div class="box-success">
                 <strong>Recomendação prática:</strong> Para <strong>viagens internacionais</strong>, a Polícia Federal
-                e muitos cartórios orientam ou preferem o reconhecimento por <strong>AUTENTICIDADE</strong>. É mais caro
+                e muitos cartórios orientam ou preferem o reconhecimento por <strong>autenticidade</strong>. É mais caro
                 e
                 trabalhoso, mas reduz muito o risco de questionamento. Para viagens nacionais, a semelhança costuma
                 bastar,
@@ -736,7 +563,7 @@
 
             <h2 id="transportes">9. Peculiaridades dos Transportes</h2>
 
-            <h3>✈️ Avião (ANAC e Companhias Aéreas)</h3>
+            <h3>Avião (ANAC e companhias aéreas)</h3>
             <p>As companhias aéreas seguem o ECA e as normas da ANAC, mas cada empresa pode ter
                 <strong>procedimentos internos</strong> para embarque de menores. Em geral:
             </p>
@@ -749,19 +576,19 @@
                 <li>Algumas companhias não aceitam menor desacompanhado em certos voos ou horários.</li>
             </ul>
 
-            <h3>🚌 Ônibus (ANTT)</h3>
+            <h3>Ônibus (ANTT)</h3>
             <p>Para viagens interestaduais, a fiscalização ocorre no embarque ou em paradas na estrada (Polícia
                 Rodoviária Federal). Eles aceitam Certidão de Nascimento até 12 anos, e a autorização é cobrada com
                 rigor
                 quando há desacompanhados ou terceiros.</p>
 
-            <h3>🚢 Cruzeiros Marítimos</h3>
+            <h3>Cruzeiros marítimos</h3>
             <p>Cuidado! Cruzeiros que navegam pela costa brasileira (cabotagem) seguem regras nacionais. Mas se o navio
                 entrar em águas internacionais ou atracar em outro país (ex.: Uruguai, Argentina), aplicam-se as regras
                 de <strong>Viagem Internacional</strong> (Passaporte + Autorização de ambos os pais, quando exigida).
                 Empresas de cruzeiro costumam ter políticas próprias bem detalhadas.</p>
 
-            <h3>🏨 Hospedagem (Hotéis/Pousadas)</h3>
+            <h3>Hospedagem (hotéis e pousadas)</h3>
             <p>Você conseguiu viajar, mas chegou no hotel e não deixaram entrar? O ECA (Art. 82) proíbe hospedagem de
                 menor desacompanhado ou com terceiros sem autorização. Muitas vezes, a mesma autorização de viagem
                 serve,
@@ -822,28 +649,28 @@
 
             <h2 id="mitos">12. Mitos e Verdades da Internet</h2>
 
-            <div style="display: grid; gap: 20px; grid-template-columns: 1fr 1fr; margin-top: 30px;">
-                <div style="background: #fff5f5; padding: 20px; border-radius: 8px;">
-                    <h4 style="color: #c53030; margin-top: 0;">❌ MITO</h4>
-                    <p style="font-size: 0.95rem;">"Posso escrever a autorização à mão numa folha de caderno que vale."
+            <div class="verdict-grid">
+                <div class="verdict-myth">
+                    <h4>Mito</h4>
+                    <p>"Posso escrever a autorização à mão numa folha de caderno que vale."
                     </p>
                     <hr>
-                    <p style="font-size: 0.95rem;">"Se meu filho tem passaporte, nunca precisa de autorização." (Só é
+                    <p>"Se meu filho tem passaporte, nunca precisa de autorização." (Só é
                         verdade quando a autorização de saída está impressa nas observações do passaporte e o caso se
                         encaixa exatamente naquele modelo.)</p>
                     <hr>
-                    <p style="font-size: 0.95rem;">"Tenho guarda unilateral, então não preciso da assinatura do outro
+                    <p>"Tenho guarda unilateral, então não preciso da assinatura do outro
                         genitor para viajar para o exterior."</p>
                 </div>
-                <div style="background: #f0fdfa; padding: 20px; border-radius: 8px;">
-                    <h4 style="color: #0d9488; margin-top: 0;">✅ VERDADE</h4>
-                    <p style="font-size: 0.95rem;">A autorização pode ter validade de até 2 anos se não for limitada a
+                <div class="verdict-fact">
+                    <h4>Verdade</h4>
+                    <p>A autorização pode ter validade de até 2 anos se não for limitada a
                         um período específico, conforme modelos do CNJ.</p>
                     <hr>
-                    <p style="font-size: 0.95rem;">Irmão maior de idade (18+) conta como responsável, e em muitos casos
+                    <p>Irmão maior de idade (18+) conta como responsável, e em muitos casos
                         dispensa autorização em viagens nacionais, desde que o parentesco seja comprovado.</p>
                     <hr>
-                    <p style="font-size: 0.95rem;">Cartórios podem recusar reconhecer firma se o documento tiver rasuras
+                    <p>Cartórios podem recusar reconhecer firma se o documento tiver rasuras
                         ou estiver em língua que eles não compreendem.</p>
                 </div>
             </div>
@@ -871,13 +698,7 @@
                     passaporte/RG e vistos.</li>
             </ol>
 
-            <div style="background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
-           color: #f9fafb;
-           padding: 40px;
-           border-radius: 16px;
-           text-align: center;
-           margin-top: 60px;
-           box-shadow: 0 18px 40px rgba(15,23,42,0.7);">
+            <div class="dark-cta" style="background: #14213d; color: #f9fafb; padding: 32px; border-radius: 8px; text-align: left; margin-top: 60px;">
                 <h3 style="color: #ffffff; font-size: 2rem; margin-top: 0; margin-bottom: 16px;">
                     Gere sua Autorização em poucos minutos
                 </h3>
@@ -886,10 +707,7 @@
                     e nas orientações da Polícia Federal. PDF e Word prontos para imprimir, assinar e
                     reconhecer firma em cartório.
                 </p>
-                <a href="/viagem.html" class="btn btn-primary btn-lg"
-                    style="background: #3b82f6; border: none; font-size: 1.2rem; padding: 15px 40px;">
-                    Gerar Autorização Agora
-                </a>
+                <a href="/viagem.html" class="btn btn-primary btn-lg btn-inverted">Gerar autorização — R$ 39,90 →</a>
                 <p style="font-size: 0.95rem; margin-top: 18px; color: #cbd5f5;">
                     Milhares de autorizações já foram geradas por pais e responsáveis em todo o Brasil.
                     A aceitação final do documento depende sempre das autoridades e das empresas de transporte.
@@ -973,15 +791,16 @@
                         viajar com criança: o que levar (avião e ônibus)</a></li>
             </ul>
 
-            <div style="margin: 48px 0 0; padding: 24px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; display: flex; gap: 16px; align-items: flex-start;">
-                <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--accent-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; flex-shrink: 0;">DR</div>
+            <div class="article-author">
+                <div class="article-author-avatar">DR</div>
                 <div>
-                    <p style="margin: 0 0 4px; font-weight: 700; color: var(--text-primary);">Sobre o autor: Diego Rosa</p>
-                    <p style="margin: 0; font-size: 0.95rem; color: var(--text-muted);">Criador do CartasApp, plataforma que gera autorizações de viagem para menores. Este guia foi escrito com base na
+                    <p class="article-author-title">Sobre o autor: Diego Rosa</p>
+                    <p class="article-author-text">Criador do CartasApp, plataforma que gera autorizações de viagem para menores. Este guia foi escrito com base na
                         <a href="https://atos.cnj.jus.br/atos/detalhar/3015" target="_blank" rel="noopener">Resolução CNJ nº 295/2019</a>, a norma oficial que regula o tema.</p>
                 </div>
             </div>
 
+            </div>
         </div>
     </section>
 
