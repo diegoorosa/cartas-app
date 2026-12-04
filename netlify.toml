@@ -140,3 +140,27 @@ status = 200
   from = "/reembolso-atraso-voo-azul.html"
   to = "/direitos-viajante-problemas-voo.html"
   status = 301
+# 301: URLs fantasmas do GSC (404) -> paginas reais (dez/2026)
+[[redirects]]
+  from = "/cancelar-bluefit.html"
+  to = "/cancelar-bluefit-guia-completo.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/cancelar-bluefit"
+  to = "/cancelar-bluefit-guia-completo.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/pai-falecido-ou-ausente.html"
+  to = "/pai-falecido-ou-ausente-viagem-menor.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/pai-falecido-ou-ausente"
+  to = "/pai-falecido-ou-ausente-viagem-menor.html"
+  status = 301
+  force = true

@@ -37,7 +37,11 @@
     { "source": "/reembolso-atraso-voo-latam", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
     { "source": "/reembolso-atraso-voo-latam.html", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
     { "source": "/reembolso-atraso-voo-azul", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
-    { "source": "/reembolso-atraso-voo-azul.html", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true }
+    { "source": "/reembolso-atraso-voo-azul.html", "destination": "/direitos-viajante-problemas-voo.html", "permanent": true },
+    { "source": "/cancelar-bluefit", "destination": "/cancelar-bluefit-guia-completo.html", "permanent": true },
+    { "source": "/cancelar-bluefit.html", "destination": "/cancelar-bluefit-guia-completo.html", "permanent": true },
+    { "source": "/pai-falecido-ou-ausente", "destination": "/pai-falecido-ou-ausente-viagem-menor.html", "permanent": true },
+    { "source": "/pai-falecido-ou-ausente.html", "destination": "/pai-falecido-ou-ausente-viagem-menor.html", "permanent": true }
   ],
   "rewrites": [
     { "source": "/doc/:slug", "destination": "/doc/:slug.html" },

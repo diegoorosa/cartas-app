@@ -824,18 +824,9 @@
                         Advogado: R$ 250+ · Escritura em cartório: R$ 150+ · Modelo grátis: risco de erro · <strong
                             style="color: var(--text-primary);">Aqui: R$ 39,90</strong>
                     </div>
-
-                    <div style="text-align: center; margin-bottom: 16px;">
-                        <div
-                            style="display: inline-flex; align-items: center; gap: 6px; background: rgba(31,111,74,0.1); border: 1px solid rgba(31,111,74,0.25); border-radius: 8px; padding: 8px 16px; font-size: 13px; color: #065f46; font-weight: 600;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                <polyline points="22 4 12 14.01 9 11.01" />
-                            </svg>
-                            Centenas de embarques aprovados — nenhuma recusa reportada por clientes
-                        </div>
-                    </div>
+                    <p style="text-align: center; margin: 0 0 16px; font-size: 12px; color: var(--text-secondary);">
+                        Além dos R$ 39,90, o cartório cobra o reconhecimento de firma: de R$ 8 a R$ 30 por assinatura (varia por estado). No total, geralmente de R$ 30 a R$ 112, conforme o número de assinaturas e vias.
+                    </p>
 
                     <div class="hero-actions" style="display: flex; flex-direction: column; align-items: center;">
                         <p style="margin: 0 0 8px; text-align: center; font-size: 12px; color: #64748b;">
@@ -944,11 +935,8 @@
                                 </div>
                                 <p
                                     style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; margin-top: 0;">
-                                    Utilizado com sucesso por centenas de famílias em viagens nacionais e
-                                    internacionais.
-                                    <br><span style="font-size: 11px; opacity: 0.8;">(Nenhuma recusa reportada por
-                                        clientes
-                                        até hoje)</span>
+                                    Modelo alinhado à Resolução CNJ 295/2019 e às orientações da Polícia Federal,
+                                    para viagens nacionais e internacionais.
                                 </p>
                                 <div
                                     style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; opacity: 0.9;">
@@ -980,6 +968,10 @@
                                 </div>
                                 <div class="step-item" data-step="3"><span class="step-label">3. Responsáveis e
                                         contato</span></div>
+                            </div>
+
+                            <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+                                <button type="button" class="btn btn-secondary" style="font-size:12px; padding:8px 14px;" onclick="if(confirm('Apagar todos os dados preenchidos e começar do zero?')){try{localStorage.removeItem('viagem_form_v4');localStorage.removeItem('pendingPayload');localStorage.removeItem('lastOrderId');}catch(e){}location.reload();}">Limpar formulário</button>
                             </div>
 
                             <div class="form-step" data-step="1" id="step-1">
@@ -1364,7 +1356,7 @@
                                 </div>
 
                                 <div id="paySection" style="display:none;">
-                                    <input type="hidden" id="terms_version" value="viagem-2025-02-v1">
+                                    <input type="hidden" id="terms_version" value="viagem-2025-11-v1">
 
                                     <div class="pay-box">
                                         <h3 style="margin: 0 0 5px 0; font-size: 18px; color: var(--text-primary);">
@@ -1567,8 +1559,7 @@
                                     style="padding: 10px 14px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; background: var(--card-bg);">
                                     Sim. O texto segue a <strong>Resolução CNJ nº 295/2019</strong> e as orientações da
                                     Polícia Federal. É o mesmo padrão utilizado por cartórios e advogados. Basta
-                                    apresentar impresso, em duas vias e com firmas reconhecidas — <strong>nenhuma recusa
-                                        registrada até hoje</strong>.
+                                    apresentar impresso, em duas vias e com firmas reconhecidas.
                                 </div>
                             </details>
                         </div>
@@ -1590,7 +1581,7 @@
                                     <div>
                                         <div
                                             style="font-size: 12px; font-weight: bold; color: var(--text-primary); display:flex; align-items:center; gap:2px;">
-                                            Sueli <span class="verified-badge">✓ Compra verificada</span>
+                                            Sueli
                                         </div>
                                         <div style="font-size: 10px; color: var(--text-muted);">Viajou para Argentina
                                             🇦🇷</div>
@@ -1611,7 +1602,7 @@
                                     <div>
                                         <div
                                             style="font-size: 12px; font-weight: bold; color: var(--text-primary); display:flex; align-items:center; gap:2px;">
-                                            Erika A. <span class="verified-badge">✓ Compra verificada</span>
+                                            Erika A.
                                         </div>
                                         <div style="font-size: 10px; color: var(--text-muted);">Viajou para Rio de
                                             Janeiro/RJ</div>
@@ -1632,7 +1623,7 @@
                                     <div>
                                         <div
                                             style="font-size: 12px; font-weight: bold; color: var(--text-primary); display:flex; align-items:center; gap:2px;">
-                                            João P. <span class="verified-badge">✓ Compra verificada</span>
+                                            João P.
                                         </div>
                                         <div style="font-size: 10px; color: var(--text-muted);">Viajou para
                                             Imperatriz/MA</div>
@@ -1999,6 +1990,7 @@
                             target="_blank" style="color:#9C7A35; text-decoration:underline;">Termos de Uso</a>.
                     </span>
                 </label>
+                <p class="small" style="margin:8px 0 0;color:var(--text-muted);">O aceite é registrado com data, hora e IP para segurança, conforme a Política de Privacidade.</p>
                 <div id="err_aceite_termos" class="small" style="display:none;color:#fca5a5;margin-top:6px;">Marque a
                     caixa acima para continuar.</div>
                 <div style="display:flex; gap:10px; margin-top:20px;">
@@ -2775,7 +2767,8 @@
                 const data = await resp.json();
                 const container = document.getElementById('reviewsContainer');
                 if (!container || !data.reviews || data.reviews.length === 0) {
-                    if (container) container.innerHTML = '<div style="grid-column: 1 / -1; text-align:center; color: var(--text-secondary); padding: 32px;">Ainda não há avaliações publicadas. Seja o primeiro a avaliar após sua compra!</div>';
+                    const bloco = document.querySelector('.reviews-reais');
+                    if (bloco) bloco.style.display = 'none';
                     return;
                 }
                 container.innerHTML = data.reviews.map(r => {
