@@ -54,7 +54,7 @@ exports.handler = async (event) => {
 
   try {
     const body = JSON.parse(event.body);
-    const { order_id, email_to, recovery_mode, reminder_mode, coupon, final_price, checkout_url, slug } = body;
+    const { order_id, email_to, recovery_mode, reminder_mode, coupon, final_price, checkout_url, slug, partial_recovery_mode } = body;
 
     console.log(`[send-email] Modo: ${recovery_mode ? 'recuperação' : 'transacional'} | Email: ${email_to} | Order: ${order_id} | Internal: ${isInternal}`);
 
@@ -108,7 +108,46 @@ exports.handler = async (event) => {
 
     let subject, textBody, htmlBody;
 
-    if (recovery_mode) {
+    if (partial_recovery_mode) {
+      // ========== EMAIL DE LEMBRETE PARCIAL (lead captado só no passo 1) ==========
+      // NUNCA menciona prévia nem manda link de checkout: o documento ainda não existe.
+      // O link volta ao formulário; no mesmo aparelho/navegador os dados já digitados
+      // são restaurados pelo autosave (localStorage).
+      const formLink = `${BASE_URL}/viagem.html?utm_source=email&utm_medium=recovery&utm_campaign=abandoned_cart_partial`;
+      const docTitlePartial = slug ? friendlyTitle(slug) : 'Autorização de Viagem para Menor';
+
+      subject = `Você começou sua "${docTitlePartial}" — continue de onde parou`;
+
+      textBody = `Olá!\n\nVocê começou a preencher os dados para "${docTitlePartial}" no CartasApp, mas não concluiu.\n\nVolte ao formulário para continuar de onde parou: ${formLink}\n\nNo mesmo aparelho e navegador, os dados que você já digitou aparecem preenchidos de novo. Depois de concluir, você vê a prévia do documento antes de pagar (R$ 39,90, Pix ou cartão, garantia de 7 dias).\n\n---\nAVISO: este é um modelo de documento gerado automaticamente. O CartasApp não presta assessoria jurídica e não garante aceitação por órgãos públicos, cartórios ou empresas. Revise os dados antes de assinar.\n`;
+
+      htmlBody = `
+        <div style="font-family: sans-serif; color: #333; max-width: 600px; margin: 0 auto;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <img src="${logoUrl}" alt="CartasApp" style="height: 72px; width: auto;" />
+          </div>
+          <h2 style="color: #3b82f6; text-align: center; margin-bottom: 16px;">Continue sua autorização: <strong>${docTitlePartial}</strong></h2>
+          <p>Olá! Você começou a preencher os dados, mas não concluiu.</p>
+          <p>Volte ao formulário para continuar de onde parou — no mesmo aparelho e navegador, os dados já digitados aparecem preenchidos de novo.</p>
+          <div style="background: #f3f4f6; padding: 24px; border-radius: 8px; text-align: center; margin: 24px 0;">
+            <a href="${formLink}" style="background-color: #14213D; color: white; padding: 16px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 18px; display: inline-block;">
+              Continuar preenchendo →
+            </a>
+          </div>
+          <p style="font-size: 14px; color: #666;">Depois de concluir, você vê a prévia do documento antes de pagar (R$ 39,90, Pix ou cartão, garantia de 7 dias).</p>
+          <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 14px 16px; border-radius: 8px; margin: 20px 0;">
+            <p style="font-size: 13px; color: #92400e; margin: 0;">
+            <strong>⚠️ Aviso importante:</strong> este é um <strong>modelo de documento</strong> gerado automaticamente. O CartasApp não presta assessoria jurídica individual e <strong>não garante que o modelo será aceito</strong> por órgãos públicos, cartórios, empresas ou autoridades. <strong>Revise com atenção todos os dados antes de assinar ou enviar</strong>, e confirme com a instituição responsável se o modelo atende às exigências do seu caso.
+            </p>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #eee; margin: 24px 0;">
+          <p style="font-size: 12px; color: #888;">
+            Precisa de ajuda? Responda este e-mail.<br>
+            Link direto: ${formLink}
+          </p>
+        </div>
+      `;
+
+    } else if (recovery_mode) {
       // ========== EMAIL DE RECUPERAÇÃO DE ABANDONO ==========
       const discountPercent = coupon === 'VOLTA10' ? '10%' : 
                               coupon === 'BEMVINDO15' ? '15%' : 
