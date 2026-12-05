@@ -1092,6 +1092,13 @@
                                     </div>
                                 </div>
 
+                                <label class="label" for="email_passo1">Seu e-mail (opcional)</label>
+                                <input class="input input-icon input-icon-email" id="email_passo1" type="email"
+                                    placeholder="Para receber o documento e um lembrete, caso não conclua"
+                                    autocomplete="email" />
+                                <p class="small" style="margin-top:6px;">Opcional — usamos seu e-mail só para enviar
+                                    o documento e lembrar você caso não conclua a compra. Sem spam, sem newsletter.</p>
+
                                 <div class="form-navigation">
                                     <button type="button" class="btn btn-primary" id="nextStep1" style="width:100%;">
                                         Continuar para o Acompanhante →
@@ -2068,7 +2075,7 @@
         }
 
         // ========== AUTOSAVE E RESTORE ==========
-        var ids = ['menor_nome', 'menor_nascimento', 'menor_doc', 'viagem_tipo', 'destino', 'data_ida', 'data_volta', 'acompanhante_tipo', 'acomp_nome', 'acomp_cpf', 'acomp_parentesco', 'resp1_nome', 'resp1_cpf', 'resp1_parentesco', 'dois_resps', 'resp2_nome', 'resp2_cpf', 'resp2_parentesco', 'cidade_uf_emissao', 'email', 'telefone'];
+        var ids = ['menor_nome', 'menor_nascimento', 'menor_doc', 'viagem_tipo', 'destino', 'data_ida', 'data_volta', 'acompanhante_tipo', 'acomp_nome', 'acomp_cpf', 'acomp_parentesco', 'resp1_nome', 'resp1_cpf', 'resp1_parentesco', 'dois_resps', 'resp2_nome', 'resp2_cpf', 'resp2_parentesco', 'cidade_uf_emissao', 'email', 'telefone', 'email_passo1'];
         var SAVE_KEY = 'viagem_form_v4';
 
         function saveForm() {
@@ -2365,7 +2372,21 @@
             }
         }
 
-        document.getElementById('nextStep1').onclick = function () { clearStepError(); if (validateStep(1)) showStep(2); };
+        var lastCapturedStep1Email = '';
+        function captureLeadPasso1() {
+            try {
+                var el = document.getElementById('email_passo1');
+                if (!el) return;
+                var email = (el.value || '').trim();
+                if (!email || email.indexOf('@') < 1 || email === lastCapturedStep1Email) return;
+                lastCapturedStep1Email = email; // dispara no máximo 1x por e-mail digitado
+                var p = getPayload();
+                p.email = email; // getPayload lê #email (vazio no passo 1); sobrescreve
+                p.captura_passo1 = true; // marca lead parcial: nunca receber checkout direto
+                captureLead(p);  // função existente: POST /api/capture-lead, .catch silencioso
+            } catch (e) { /* nunca travar o formulário */ }
+        }
+        document.getElementById('nextStep1').onclick = function () { clearStepError(); if (validateStep(1)) { var e1 = document.getElementById('email_passo1'); var e3 = document.getElementById('email'); if (e1 && e3 && !e3.value && e1.value) e3.value = e1.value; captureLeadPasso1(); showStep(2); } };
         document.getElementById('nextStep2').onclick = function () { clearStepError(); if (validateStep(2)) showStep(3); };
         document.getElementById('prevStep2').onclick = function () { clearStepError(); showStep(1); if (previewWrap.style.display !== 'none') editarDados(); };
         document.getElementById('prevStep3').onclick = function () { clearStepError(); showStep(2); if (previewWrap.style.display !== 'none') editarDados(); };

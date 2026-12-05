@@ -50,7 +50,7 @@ exports.handler = async (event) => {
       .gte('created_at', MIN_CREATED_AT)  // trava de segurança: nunca processar leads antigos
       .gte('created_at', todayStart)       // apenas leads de HOJE
       .lt('created_at', oneHourAgo)        // há mais de 1h
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
       .limit(3); // Processa no máx 3 por execução (evita timeout 30s)
 
     if (leadsError) {
@@ -65,7 +65,7 @@ exports.handler = async (event) => {
           .not('email', 'is', null)
           .gte('created_at', todayStart)
           .lt('created_at', oneHourAgo)
-          .order('created_at', { ascending: true })
+          .order('created_at', { ascending: false })
           .limit(3);
         if (leadsError2) {
           console.error('[cron-abandoned-cart] Erro ao buscar leads (fallback):', leadsError2);
@@ -118,6 +118,41 @@ exports.handler = async (event) => {
         if (recentRecovery && recentRecovery.length > 0) {
           await supabase.from('leads').update({ status: 'recovery_skipped' }).eq('id', lead.id);
           console.log(`[cron-abandoned-cart] Lead ${lead.id} pulado - email ${lead.email} já recebeu recovery nas últimas 24h`);
+          continue;
+        }
+
+        // 2c. Lead PARCIAL (capturado só no passo 1): NUNCA criar checkout direto —
+        // o payload não tem acompanhante/responsáveis e o documento sairia em branco.
+        // Envia só um lembrete com link de volta ao formulário.
+        if (lead.payload && lead.payload.captura_passo1) {
+          let partialSent = false;
+          for (let pa = 0; pa < 3 && !partialSent; pa++) {
+            try {
+              const pResp = await fetch(`${SITE_URL}/api/send-email`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Internal-Secret': INTERNAL_SECRET },
+                body: JSON.stringify({
+                  order_id: 'partial-' + lead.id,
+                  email_to: lead.email,
+                  partial_recovery_mode: true,
+                  slug: lead.slug
+                }),
+                signal: AbortSignal.timeout(8000)
+              });
+              if (pResp.ok) partialSent = true;
+            } catch (e) {
+              if (pa >= 2) throw e;
+              await new Promise(r => setTimeout(r, 2000));
+            }
+          }
+          if (!partialSent) throw new Error('Falha ao enviar lembrete parcial');
+          await supabase.from('leads').update({
+            status: 'recovery_sent',
+            recovery_sent_at: new Date().toISOString(),
+            recovery_reminded_at: new Date().toISOString()
+          }).eq('id', lead.id);
+          processed++;
+          console.log(`[cron-abandoned-cart] Lembrete parcial enviado para lead ${lead.id} (email: ${lead.email})`);
           continue;
         }
 
