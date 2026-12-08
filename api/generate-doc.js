@@ -250,8 +250,8 @@ function gerarReembolsoPassagem(p) {
 }
 
 async function gerarConsumoGenerico(p, tipo, slug) {
-    // Prioridade: entidade (vem do frontend via slugs.js brand) > empresa > loja > slug
-    let empresa = (p.entidade || p.empresa || p.loja || '').trim();
+    // Prioridade: nome da academia digitado > entidade (vem do frontend via slugs.js brand) > empresa > loja > slug
+    let empresa = (p.nome_academia || p.entidade || p.empresa || p.loja || '').trim();
     if (!empresa) {
         const raw = '-' + String(slug || '').toLowerCase() + '-';
         const BRANDS = [
@@ -274,14 +274,14 @@ async function gerarConsumoGenerico(p, tipo, slug) {
     };
     const categoria = MOTIVO_LABEL[(p.motivo || '').trim()] || (p.motivo || '').trim();
     const relato = [p.itens, p.descricao, p.observacoes].map(x => (x || '').trim()).filter(Boolean).join(' ') || categoria;
-    const fallbackMotivo = `O motivo desta notificação se dá pela seguinte situação: ${relato || '________________________________________'}.`;
+    const fallbackMotivo = `Venho expor a seguinte situação: ${relato || '________________________________________'}.`;
 
     let paragrafoMotivo = fallbackMotivo;
     let aiOk = !relato;
     if (relato) {
         const systemPrompt = `Você é advogado especialista em direito do consumidor brasileiro (Código de Defesa do Consumidor - CDC). O consumidor descreve um problema com as próprias palavras, podendo conter erros de português ou linguagem informal.
 Sua tarefa: INTERPRETAR o relato e REDIGIR DO ZERO um único parágrafo formal em português jurídico, com as SUAS palavras — NÃO copie nem parafraseie o texto do consumidor literalmente; corrija a linguagem e organize os fatos.
-REGRAS OBRIGATÓRIAS: (1) Baseie-se EXCLUSIVAMENTE nos fatos relatados; NÃO invente fatos, datas, valores, produtos, números ou circunstâncias que não foram informados. (2) Só cite número de artigo do CDC se tiver certeza de que existe e se aplica; na dúvida, refira-se de forma genérica ("conforme o Código de Defesa do Consumidor", "boa-fé objetiva e direito à informação") SEM inventar número. (3) Se o relato pedir cancelamento/rescisão/estorno/correção, DECLARE esse pedido de forma clara e direta (ex.: "solicito o cancelamento/rescisão imediata do contrato e a cessação de cobranças futuras") — isso é diferente de "prometer resultado": você NÃO deve afirmar que a empresa vai aceitar ou que o resultado é garantido, só formalizar a exigência do consumidor com clareza, sem linguagem vaga como "requer-se a análise/avaliação de condições". (4) Se o relato for vago, fundamente de forma conservadora sem fabricar detalhes. (5) Refira-se ao fornecedor pelo nome APENAS se informado; se constar "não informado", use termos genéricos ("o fornecedor", "a empresa") e NÃO invente nem repita um nome. Devolva só o parágrafo, sem saudação nem frases de abertura/encerramento. Tom formal, técnico, jurídico.`;
+REGRAS OBRIGATÓRIAS: (1) Baseie-se EXCLUSIVAMENTE nos fatos relatados; NÃO invente fatos, datas, valores, produtos, números ou circunstâncias que não foram informados. (2) Só cite número de artigo do CDC se tiver certeza de que existe e se aplica; na dúvida, refira-se de forma genérica ("conforme o Código de Defesa do Consumidor", "boa-fé objetiva e direito à informação") SEM inventar número. (3) Se o relato pedir cancelamento/rescisão/estorno/correção, DECLARE esse pedido de forma clara e direta (ex.: "solicito o cancelamento/rescisão imediata do contrato e a cessação de cobranças futuras") — isso é diferente de "prometer resultado": você NÃO deve afirmar que a empresa vai aceitar ou que o resultado é garantido, só formalizar a exigência do consumidor com clareza, sem linguagem vaga como "requer-se a análise/avaliação de condições". (4) Se o relato for vago, fundamente de forma conservadora sem fabricar detalhes. (5) Refira-se ao fornecedor pelo nome APENAS se informado; se constar "não informado", use termos genéricos ("o fornecedor", "a empresa") e NÃO invente nem repita um nome. (6) Escreva SEMPRE em primeira pessoa, como se fosse o próprio consumidor falando (ex.: "Eu solicito...", "Venho requerer..."); NUNCA se refira ao consumidor em terceira pessoa — nunca escreva "o consumidor requer/solicita/descreve". Devolva só o parágrafo, sem saudação nem frases de abertura/encerramento. Tom formal, técnico, jurídico.`;
         const userPrompt = `Empresa/fornecedor: ${temEmpresa ? empresa : 'não informado'}\nCategoria da reclamação: ${categoria || 'reclamação de consumo'}\nRelato do consumidor (interprete e reescreva formalmente, NÃO copie): "${relato}"\nContrato/pedido: ${p.contrato || p.pedido || 'não informado'}`;
         const r = await gerarTextoIA(systemPrompt, userPrompt, fallbackMotivo);
         paragrafoMotivo = r.text;
@@ -308,10 +308,16 @@ REGRAS OBRIGATÓRIAS: (1) Baseie-se EXCLUSIVAMENTE nos fatos relatados; NÃO inv
     // Parágrafo 4: Pedido final mais direto e assertivo
     paragrafos.push(`Com base no exposto e amparado pelo Código de Defesa do Consumidor (Lei 8.078/1990), exijo a resolução imediata desta solicitação. Caso não haja solução pacífica no prazo razoável, adotarei as medidas cabíveis, incluindo reclamação junto aos órgãos de defesa do consumidor (PROCON, Consumidor.gov) e o ajuizamento de ação judicial para reparação de danos.`);
 
+    // Saudação: com unidade informada (Bluefit), endereça a unidade específica
+    const unidade = (p.unidade || '').trim();
+    const saudacaoEmpresa = (unidade && empresa.toLowerCase() === 'bluefit')
+        ? `À empresa ${empresa} — Unidade ${unidade}`
+        : (temEmpresa ? `À empresa ${empresa}` : 'Ao Fornecedor');
+
     return {
         aiOk: aiOk,
         doc: {
-            saudacao: `${temEmpresa ? `À empresa ${empresa}` : 'Ao Fornecedor'} - A/C Setor de Atendimento ao Cliente e Jurídico`,
+            saudacao: `${saudacaoEmpresa} - A/C Setor de Atendimento ao Cliente e Jurídico`,
             corpo_paragrafos: paragrafos
         }
     };
