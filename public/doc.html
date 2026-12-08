@@ -696,6 +696,7 @@
 
                     previewBox.textContent = partes.join('\n\n');
                     previewWrap.style.display = 'block';
+                    setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 
                     paySection.style.display = 'block';
                     document.getElementById('previewBtnArea').style.display = 'none';
