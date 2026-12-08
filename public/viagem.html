@@ -2386,7 +2386,7 @@
                 captureLead(p);  // função existente: POST /api/capture-lead, .catch silencioso
             } catch (e) { /* nunca travar o formulário */ }
         }
-        document.getElementById('nextStep1').onclick = function () { clearStepError(); if (validateStep(1)) { var e1 = document.getElementById('email_passo1'); var e3 = document.getElementById('email'); if (e1 && e3 && !e3.value && e1.value) e3.value = e1.value; captureLeadPasso1(); showStep(2); } };
+        document.getElementById('nextStep1').onclick = function () { clearStepError(); if (validateStep(1)) { var e1 = document.getElementById('email_passo1'); var e3 = document.getElementById('email'); if (e1 && e3 && e1.value) e3.value = e1.value; captureLeadPasso1(); showStep(2); } };
         document.getElementById('nextStep2').onclick = function () { clearStepError(); if (validateStep(2)) showStep(3); };
         document.getElementById('prevStep2').onclick = function () { clearStepError(); showStep(1); if (previewWrap.style.display !== 'none') editarDados(); };
         document.getElementById('prevStep3').onclick = function () { clearStepError(); showStep(2); if (previewWrap.style.display !== 'none') editarDados(); };
