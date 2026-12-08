@@ -196,7 +196,7 @@
                             <div>
                                 <label class="label">E-mail <span class="required-star">*</span></label>
                                 <input class="input" id="email" placeholder="seu@email.com" required autocomplete="email" />
-                                <p class="small" style="margin-top:4px; color:var(--text-muted);">Enviamos sua prévia e link de pagamento por e-mail</p>
+                                <p class="small" style="margin-top:4px; color:var(--text-muted);">Você verá a prévia aqui na página. Após o pagamento, enviamos o link para baixar o documento por e-mail.</p>
                             </div>
                             <div>
                                 <label class="label">Telefone (opcional)</label>
@@ -208,6 +208,16 @@
                             Cidade/UF <span class="required-star">*</span>
                         </label>
                         <input class="input" id="cidade" placeholder="Ex.: São Paulo/SP" />
+
+                        <div id="unidadeField" style="display:none; margin-top:16px;">
+                            <label class="label">Unidade Bluefit (opcional)</label>
+                            <input class="input" id="unidade" placeholder="Ex.: Bluefit Blumenau" />
+                        </div>
+
+                        <div id="nomeAcademiaField" style="display:none; margin-top:16px;">
+                            <label class="label">Nome da academia (opcional)</label>
+                            <input class="input" id="nome_academia" placeholder="Ex.: Academia Corpo em Forma" />
+                        </div>
 
 
                         <label class="label">Motivo ou resumo do caso <span class="required-star">*</span></label>
@@ -407,6 +417,14 @@
             if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalUrl);
         }
 
+        // Campos extras por produto (cancelamento): unidade Bluefit / nome da academia
+        (function () {
+            var unidadeField = document.getElementById('unidadeField');
+            var nomeAcademiaField = document.getElementById('nomeAcademiaField');
+            if (slug === 'carta-cancelamento-bluefit' && unidadeField) unidadeField.style.display = '';
+            if (cfg && cfg.brand === 'Academia' && nomeAcademiaField) nomeAcademiaField.style.display = '';
+        })();
+
         var price = (cfg && typeof cfg.price === 'number') ? cfg.price : 9.90;
         var priceStr = 'R$ ' + price.toFixed(2).replace('.', ',');
         var payBtnLabel = 'Gerar documento completo (' + priceStr + ')';
@@ -555,6 +573,8 @@
                 email: document.getElementById('email').value.trim(),
                 telefone: document.getElementById('telefone').value.trim(),
                 cidade_uf: cidadeInput.value.trim(),
+                unidade: (document.getElementById('unidade') ? document.getElementById('unidade').value.trim() : ''),
+                nome_academia: (document.getElementById('nome_academia') ? document.getElementById('nome_academia').value.trim() : ''),
                 motivo: motivoInput.value.trim(),
                 utm: window.LMUTM ? LMUTM.get() : {}
             };
