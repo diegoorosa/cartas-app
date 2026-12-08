@@ -759,6 +759,7 @@
 
                     previewBox.textContent = finalPreview;
                     previewWrap.style.display = 'block';
+                    setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
                     paySection.style.display = 'block';
                     btnPreview.style.display = 'none';
 

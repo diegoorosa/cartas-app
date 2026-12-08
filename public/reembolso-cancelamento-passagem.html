@@ -594,6 +594,7 @@
 
                     previewBox.textContent = (out.saudacao || '') + '\n\n' + parcial;
                     previewWrap.style.display = 'block';
+                    setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 
                     // Mostra pagamento e esconde botão de prévia
                     paySection.style.display = 'block';

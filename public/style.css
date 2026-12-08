@@ -3050,3 +3050,11 @@ html[data-theme="dark"] .verdict-myth h4 {
 html[data-theme="dark"] .verdict-fact h4 {
   color: #5ec4b0;
 }
+
+/* --- Prévia não fica escondida atrás da navbar fixa ao rolar até ela ---
+   Mesma folga (84px) já usada nas âncoras de guia (.article-body h2[id]).
+   A navbar tem 60px (desktop) / 64px (mobile); a regra vale para #previewWrap
+   em todas as páginas que carregam esta folha (doc.html, viagem.html e cópias). */
+#previewWrap {
+  scroll-margin-top: 84px;
+}
