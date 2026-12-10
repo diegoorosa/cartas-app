@@ -369,8 +369,27 @@
                         <div class="form-step" data-step="3" id="step-3">
                             <h2 class="section-title" style="font-size: 24px; margin-bottom: 16px;">Sua Defesa</h2>
                             <p class="small" style="margin-top:-8px; margin-bottom:12px;">
-                                A IA vai transformar sua explicação em termos jurídicos formais, citando o CTB quando
-                                for adequado.
+                                Escolha a situação que mais se parece com o seu caso: o recurso inclui a
+                                fundamentação legal correspondente (artigos do CTB). Depois descreva o que
+                                aconteceu — a IA transforma sua explicação em termos jurídicos formais.
+                            </p>
+
+                            <label class="label">Qual situação mais se parece com a sua?
+                                <span class="required-star">*</span>
+                            </label>
+                            <select class="input" id="situacao">
+                                <option value="">Selecione a situação...</option>
+                                <option value="radar_sem_sinalizacao">Multa de radar (velocidade) sem sinalização adequada</option>
+                                <option value="prazo_30_dias">Notificação da autuação chegou depois de 30 dias da infração</option>
+                                <option value="veiculo_vendido">Veículo já tinha sido vendido quando a multa ocorreu</option>
+                                <option value="auto_inconsistente">Auto de infração com erro ou dados inconsistentes</option>
+                                <option value="sinalizacao_deficiente">Sinalização inexistente, apagada ou incorreta no local</option>
+                                <option value="outra">Outra situação (nenhuma das acima)</option>
+                            </select>
+                            <p class="small" style="margin-top:4px; margin-bottom:20px;">
+                                A situação escolhida adiciona ao recurso a argumentação legal daquele caso.
+                                Se escolheu "veículo vendido", anexe o comprovante de venda ao protocolar.
+                                O prazo de 30 dias vale quando não houve abordagem do condutor no local.
                             </p>
 
                             <label class="label">O que aconteceu? (seus argumentos)
@@ -462,8 +481,8 @@
                         </p>
                         <p class="small" style="margin-top:8px;">
                             <strong>Posso usar para qualquer tipo de infração?</strong><br>
-                            Em geral, sim. Basta explicar detalhadamente o que aconteceu no campo “O que
-                            aconteceu?” que o sistema adapta a argumentação. Em casos muito específicos ou
+                            Em geral, sim. Escolha a situação que mais se parece com o seu caso e
+                            explique detalhadamente o que aconteceu no campo “O que aconteceu?” que o sistema adapta a argumentação. Em casos muito específicos ou
                             complexos, é recomendável procurar um advogado.
                         </p>
                         <p class="small" style="margin-top:8px;">
@@ -588,6 +607,7 @@
                 data_multa: document.getElementById('data_multa').value.trim(),
 
                 motivo: document.getElementById('motivo').value.trim(),
+                situacao: document.getElementById('situacao').value,
                 cidade_uf: document.getElementById('cidade_uf').value.trim(),
                 utm: (window.LMUTM ? LMUTM.get() : {})
             };
@@ -596,7 +616,7 @@
         function validateAll(p) {
             var ok = true;
             var cpfErr = document.getElementById('err_cpf');
-            if (!p.nome || !p.cpf || !p.email || !p.placa || !p.orgao || !p.motivo || !p.cidade_uf) ok = false;
+            if (!p.nome || !p.cpf || !p.email || !p.placa || !p.orgao || !p.motivo || !p.situacao || !p.cidade_uf) ok = false;
 
             if (!p.cpf || !isValidCPF(p.cpf)) {
                 ok = false;
@@ -645,8 +665,8 @@
                     msg = 'Informe pelo menos a placa e o órgão autuador.';
                 }
             } else if (step === 3) {
-                if (!p.motivo || !p.cidade_uf) {
-                    msg = 'Explique o que aconteceu e informe a cidade/UF.';
+                if (!p.situacao || !p.motivo || !p.cidade_uf) {
+                    msg = 'Escolha a situação, explique o que aconteceu e informe a cidade/UF.';
                 }
             }
 

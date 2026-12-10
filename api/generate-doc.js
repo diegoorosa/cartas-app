@@ -324,9 +324,40 @@ function gerarViagem(p) {
     return { saudacao: "", corpo_paragrafos: paragrafos };
 }
 
+// --- RECURSO DE MULTA: ARGUMENTAÇÃO POR SITUAÇÃO (template determinístico, sem IA) ---
+// Fundamentação verificada no CTB (Lei 9.503/1997) e na Res. CONTRAN 798/2020.
+// O parágrafo da situação é fixo e entra no documento antes do parágrafo da IA,
+// que continua transformando o relato livre do condutor em linguagem formal.
+// 'outra' (ou ausência de situação) mantém o comportamento anterior: sem parágrafo extra.
+const ARGUMENTOS_MULTA = {
+    radar_sem_sinalizacao: {
+        titulo: 'Multa de radar (velocidade) sem sinalização adequada',
+        paragrafo: `No que se refere à fiscalização eletrônica de velocidade, a Resolução CONTRAN nº 798/2020 exige que os locais de fiscalização sejam precedidos de sinalização com placa R-19, que indica o limite máximo de velocidade permitido no trecho, e que o medidor de velocidade do tipo fixo não seja instalado de modo velado ou não ostensivo. Some-se a isso o art. 90 do Código de Trânsito Brasileiro, segundo o qual não serão aplicadas as sanções previstas no Código por inobservância à sinalização quando esta for insuficiente ou incorreta, cabendo ao órgão de trânsito a sua implantação. No caso em tela, a sinalização regulamentadora de velocidade no local da autuação era inexistente, insuficiente ou incorreta, de modo que o condutor não tinha como conhecer o limite aplicável ao trecho, o que vicia a autuação e impõe o seu cancelamento.`
+    },
+    prazo_30_dias: {
+        titulo: 'Notificação da autuação fora do prazo de 30 dias',
+        paragrafo: `O art. 281, parágrafo único, inciso II, do Código de Trânsito Brasileiro determina que o auto de infração será arquivado e seu registro julgado insubsistente se, no prazo máximo de trinta dias contados da data do cometimento da infração, não for expedida a notificação da autuação. Conforme a data de expedição constante da própria notificação, o prazo legal foi ultrapassado no presente caso, operando-se a decadência do direito de punir, sem possibilidade de reinício do procedimento administrativo. Diante disso, impõe-se o arquivamento do auto de infração e o cancelamento da penalidade.`
+    },
+    veiculo_vendido: {
+        titulo: 'Veículo já vendido quando a multa ocorreu',
+        paragrafo: `O veículo objeto da autuação já havia sido vendido antes da data da infração, conforme comprovante de transferência em anexo. O art. 134 do Código de Trânsito Brasileiro trata da comunicação da venda ao órgão de trânsito, e a jurisprudência do Superior Tribunal de Justiça mitiga a responsabilidade solidária do antigo proprietário quando comprovada a efetiva transferência do veículo (tradição), afastando a sua responsabilidade por infrações cometidas após a alienação. Assim, não pode o requerente responder por penalidade relativa a infração cometida quando já não era mais o proprietário do veículo, devendo o auto de infração ser cancelado em relação a ele.`
+    },
+    auto_inconsistente: {
+        titulo: 'Auto de infração com erro ou dados inconsistentes',
+        paragrafo: `O art. 280 do Código de Trânsito Brasileiro exige que do auto de infração constem, entre outros elementos, a tipificação da infração, o local, a data e a hora do seu cometimento, os caracteres da placa de identificação do veículo, sua marca e espécie, e a identificação do órgão ou entidade e da autoridade ou agente autuador. O auto de infração em questão apresenta erro ou inconsistência em seus dados essenciais, conforme detalhado pelo requerente no relato abaixo, o que o torna inconsistente ou irregular. Nessa hipótese, o art. 281, parágrafo único, inciso I, do mesmo Código determina o arquivamento do auto de infração e que seu registro seja julgado insubsistente, impondo-se o cancelamento da penalidade.`
+    },
+    sinalizacao_deficiente: {
+        titulo: 'Sinalização inexistente, apagada ou incorreta no local',
+        paragrafo: `O art. 90 do Código de Trânsito Brasileiro dispõe que não serão aplicadas as sanções previstas no Código por inobservância à sinalização quando esta for insuficiente ou incorreta, sendo o órgão ou entidade de trânsito com circunscrição sobre a via o responsável pela sua implantação, respondendo pela sua falta, insuficiência ou incorreta colocação (art. 90, § 1º). No local da autuação, a sinalização era inexistente, apagada, insuficiente ou incorreta, de modo que não se podia exigir do condutor o cumprimento de uma determinação que não lhe foi adequadamente comunicada, o que vicia a autuação e impõe o seu cancelamento.`
+    }
+};
+
 async function gerarMulta(p) {
     const motivoBruto = (p.motivo || '').trim();
     const fallbackParagrafo = `No entanto, a referida autuação não merece prosperar pelos seguintes motivos: ${motivoBruto || '________________________________________'}. Diante dos fatos narrados, restam evidentes as falhas e inconsistências que justificam a anulação da penalidade, em respeito aos princípios constitucionais da ampla defesa e do contraditório, bem como às normas do Código de Trânsito Brasileiro.`;
+
+    // Situação escolhida no formulário: argumentação pronta (template em código).
+    const situacaoEscolhida = ARGUMENTOS_MULTA[(p.situacao || '').trim()] || null;
 
     let argumentoParagrafo = fallbackParagrafo;
     let aiOk = !motivoBruto;
@@ -334,22 +365,28 @@ async function gerarMulta(p) {
         const systemPrompt = `Você é especialista em defesa de autuações de trânsito no Brasil (Código de Trânsito Brasileiro - CTB). Escreva APENAS UM parágrafo de argumentação jurídica formal em português para um recurso/defesa prévia de multa de trânsito.
 INTERPRETE o relato do condutor (que pode ter erros de português ou linguagem informal) e redija DO ZERO com as SUAS palavras, corrigindo a linguagem e organizando os fatos.
 REGRAS OBRIGATÓRIAS: (1) Use exclusivamente os fatos descritos pelo condutor; NÃO invente fatos, datas, valores, locais ou circunstâncias que não foram informados. (2) Só cite número de artigo do CTB se tiver certeza de que ele existe e se aplica ao caso; na dúvida, refira-se de forma genérica ("conforme o Código de Trânsito Brasileiro", "princípios do devido processo legal, do contraditório e da ampla defesa") SEM inventar número. (3) NÃO prometa nem garanta resultado (cancelamento certo, absolvição); use linguagem de pedido e argumentação. (4) Se os fatos relatados forem vagos ou insuficientes, argumente de forma conservadora com base em vícios formais genéricos do auto de infração, sem fabricar detalhes. Não use saudação nem frases de abertura/encerramento — devolva só o parágrafo. Tom formal, técnico, objetivo.`;
-        const userPrompt = `Situação relatada pelo condutor: "${motivoBruto}"\nAuto de Infração: ${p.auto_infracao || 'não informado'}\nData da autuação: ${p.data_multa || 'não informada'}\nVeículo: ${p.modelo || 'não informado'}, placa ${p.placa || 'não informada'}`;
+        const situacaoLinha = situacaoEscolhida ? `Situação selecionada pelo condutor: ${situacaoEscolhida.titulo}\n` : '';
+        const userPrompt = `${situacaoLinha}Situação relatada pelo condutor: "${motivoBruto}"\nAuto de Infração: ${p.auto_infracao || 'não informado'}\nData da autuação: ${p.data_multa || 'não informada'}\nVeículo: ${p.modelo || 'não informado'}, placa ${p.placa || 'não informada'}`;
         const r = await gerarTextoIA(systemPrompt, userPrompt, fallbackParagrafo);
         argumentoParagrafo = r.text;
         aiOk = r.ok;
     }
 
+    const paragrafosMulta = [
+        `Eu, ${p.nome || '____________________'}, inscrito(a) no CPF sob o nº ${p.cpf || '___________'}, portador(a) da CNH nº ${p.cnh || '___________'}, residente e domiciliado(a) em ${p.endereco || '____________________'}, ${p.cidade_uf || ''}, na qualidade de proprietário/condutor do veículo modelo ${p.modelo || '___________'}, Placa ${p.placa || '___________'}, venho, respeitosamente, à presença de Vossa Senhoria, interpor RECURSO / DEFESA PRÉVIA contra a autuação de trânsito em epígrafe.`,
+        `O requerente foi notificado da suposta infração registrada no Auto de Infração nº ${p.auto_infracao || '___________'}, que teria ocorrido na data de ${p.data_multa || '___/___/____'}.                    `
+    ];
+    if (situacaoEscolhida) paragrafosMulta.push(situacaoEscolhida.paragrafo);
+    paragrafosMulta.push(
+        argumentoParagrafo,
+        `Diante do exposto, REQUER-SE o recebimento desta defesa, com o consequente DEFERIMENTO do pedido, determinando-se o cancelamento do Auto de Infração e a anulação de qualquer pontuação imposta ao prontuário do condutor.                `
+    );
+
     return {
         aiOk: aiOk,
         doc: {
             saudacao: `Ao Ilmo. Sr. Diretor do ${p.orgao || 'Órgão de Trânsito'} ou Presidente da JARI`,
-            corpo_paragrafos: [
-                `Eu, ${p.nome || '____________________'}, inscrito(a) no CPF sob o nº ${p.cpf || '___________'}, portador(a) da CNH nº ${p.cnh || '___________'}, residente e domiciliado(a) em ${p.endereco || '____________________'}, ${p.cidade_uf || ''}, na qualidade de proprietário/condutor do veículo modelo ${p.modelo || '___________'}, Placa ${p.placa || '___________'}, venho, respeitosamente, à presença de Vossa Senhoria, interpor RECURSO / DEFESA PRÉVIA contra a autuação de trânsito em epígrafe.`,
-                `O requerente foi notificado da suposta infração registrada no Auto de Infração nº ${p.auto_infracao || '___________'}, que teria ocorrido na data de ${p.data_multa || '___/___/____'}.                    `,
-                argumentoParagrafo,
-                `Diante do exposto, REQUER-SE o recebimento desta defesa, com o consequente DEFERIMENTO do pedido, determinando-se o cancelamento do Auto de Infração e a anulação de qualquer pontuação imposta ao prontuário do condutor.                `
-            ]
+            corpo_paragrafos: paragrafosMulta
         }
     };
 }
