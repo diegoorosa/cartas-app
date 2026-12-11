@@ -2411,12 +2411,24 @@
             var inputDataVolta = document.getElementById('data_volta');
             var errDataVolta = document.getElementById('err_data_volta');
 
-            // Validação só com datas completas: roda no evento 'change' (data
-            // confirmada) e na validação do passo — nunca durante a digitação,
-            // para não travar o ano digitado manualmente.
+            // Validação só com datas completas: roda no evento 'change' e na
+            // validação do passo — nunca com o ano ainda incompleto, para não
+            // travar nem piscar o erro enquanto o ano é digitado manualmente.
             function checkDatesRealtime() {
                 if (!inputDataIda || !inputDataVolta) return;
                 if (inputDataIda.value && inputDataVolta.value) {
+                    // No Chrome o 'change' do input type=date dispara a cada tecla
+                    // e o campo completa o ano com zeros à esquerda (0002, 0020,
+                    // 0202...). Anos < 1000 são só estados intermediários da
+                    // digitação: esconder o erro até o ano ter 4 dígitos reais.
+                    // A validação do passo continua pegando o caso final.
+                    var anoIda = parseInt(inputDataIda.value.slice(0, 4), 10);
+                    var anoVolta = parseInt(inputDataVolta.value.slice(0, 4), 10);
+                    if (anoIda < 1000 || anoVolta < 1000) {
+                        inputDataVolta.classList.remove('input-error');
+                        if (errDataVolta) errDataVolta.style.display = 'none';
+                        return;
+                    }
                     if (inputDataVolta.value < inputDataIda.value) {
                         inputDataVolta.classList.add('input-error');
                         if (errDataVolta) {
@@ -2433,9 +2445,9 @@
 
             if (inputDataIda) inputDataIda.addEventListener('change', checkDatesRealtime);
             if (inputDataVolta) {
-                // Só 'change': 'input' dispara a cada tecla e, com o min nativo,
-                // bagunçava a digitação manual do ano. O 'change' só dispara com
-                // a data completa (calendário ou digitação confirmada).
+                // Só 'change': 'input' dispara a cada tecla. O 'change' também
+                // dispara durante a digitação no Chrome, por isso o ano
+                // incompleto é filtrado dentro de checkDatesRealtime.
                 inputDataVolta.addEventListener('change', checkDatesRealtime);
             }
 
