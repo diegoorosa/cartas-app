@@ -14,14 +14,18 @@ const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-2.5-flash-lite,gemin
 // --- RATE LIMIT DA PRÉVIA GRATUITA (dez/2026) ---
 // A prévia (preview=true) é gratuita e chama o Gemini (multa e cartas de
 // consumo). O cooldown de 30s existe só no navegador (localStorage) e é
-// burlável por chamada direta ao endpoint. Mesmo padrão em memória do
-// mp-checkout.js (10 req/min/IP), mais restritivo aqui porque a prévia
-// é gratuita e cada chamada pode custar uma geração de IA.
+// burlável por chamada direta ao endpoint.
+// O contador fica no Supabase (tabela public.preview_rate_limit_hits,
+// migração netlify/functions/migrations/002_create_preview_rate_limit_hits.sql)
+// porque o contador em memória do PR #33 era por instância serverless e
+// nunca acumulava — 21 chamadas diretas seguidas não dispararam nenhum 429.
 // Só vale para a prévia: a geração final (webhook/success) e o modo
-// admin não entram aqui. Em memória = por instância (aproximado).
-const previewRateLimitStore = new Map();
-const PREVIEW_RATE_LIMIT_WINDOW = 60 * 1000; // 1 min
+// admin não entram aqui.
+// Se o Supabase falhar, falha ABERTO (log + permite): o limite é
+// anti-abuso, e a prévia nunca pode quebrar por causa dele.
+const PREVIEW_RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 min
 const PREVIEW_RATE_LIMIT_MAX = 5; // 5 prévias/min/IP
+const PREVIEW_RATE_LIMIT_TABLE = 'preview_rate_limit_hits';
 
 function getClientIp(event) {
     const h = (event && event.headers) || {};
@@ -32,14 +36,32 @@ function getClientIp(event) {
     return 'unknown';
 }
 
-function checkPreviewRateLimit(ip) {
-    const now = Date.now();
-    const windowStart = now - PREVIEW_RATE_LIMIT_WINDOW;
-    const requests = (previewRateLimitStore.get(ip) || []).filter(t => t > windowStart);
-    if (requests.length >= PREVIEW_RATE_LIMIT_MAX) return false;
-    requests.push(now);
-    previewRateLimitStore.set(ip, requests);
-    return true;
+async function checkPreviewRateLimit(ip) {
+    try {
+        const windowStart = new Date(Date.now() - PREVIEW_RATE_LIMIT_WINDOW_MS).toISOString();
+        const { count, error } = await supabase
+            .from(PREVIEW_RATE_LIMIT_TABLE)
+            .select('id', { count: 'exact', head: true })
+            .eq('ip', ip)
+            .gt('created_at', windowStart);
+        if (error) throw error;
+        if ((count || 0) >= PREVIEW_RATE_LIMIT_MAX) return false;
+        const { error: insertError } = await supabase
+            .from(PREVIEW_RATE_LIMIT_TABLE)
+            .insert({ ip });
+        if (insertError) throw insertError;
+        // Limpeza oportunista (fire-and-forget): apaga registros com mais de 1h.
+        supabase
+            .from(PREVIEW_RATE_LIMIT_TABLE)
+            .delete()
+            .lt('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())
+            .then(() => {})
+            .catch(() => {});
+        return true;
+    } catch (e) {
+        console.error('[generate-doc] rate limit (Supabase) falhou — permitindo (fail-open):', e && e.message);
+        return true;
+    }
 }
 
 
@@ -851,7 +873,7 @@ exports.handler = async function(event) {
         // Só na prévia gratuita (preview=true). Admin passa livre (testes do
         // Diego) e a geração final também (webhook/success não usam preview).
         if (preview && !isAdmin) {
-            if (!checkPreviewRateLimit(getClientIp(event))) {
+            if (!(await checkPreviewRateLimit(getClientIp(event)))) {
                 return { statusCode: 429, headers: { 'Retry-After': '60' }, body: JSON.stringify({ error: 'Muitas tentativas seguidas. Aguarde 1 minuto e tente de novo.', body: 'Muitas tentativas seguidas. Aguarde 1 minuto e tente de novo.' }) };
             }
         }
