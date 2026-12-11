@@ -1569,7 +1569,7 @@
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 slug: slug,
-                                payload: localPayload || { order_id: orderId, ultima_tentativa: i === 2 },
+                                payload: Object.assign({}, localPayload || { ultima_tentativa: i === 2 }, { order_id: orderId }),
                                 preview: false
                             })
                         });
@@ -1734,7 +1734,7 @@
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 slug: slug,
-                                payload: localPayload || { order_id: orderId, ultima_tentativa: false },
+                                payload: Object.assign({}, localPayload || { ultima_tentativa: false }, { order_id: orderId }),
                                 preview: false
                             })
                         });
