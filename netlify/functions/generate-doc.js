@@ -411,7 +411,9 @@ function gerarProcuracao(p) {
     const ehINSS = finLower.includes('inss');
     const ehRecebimento = /receb(er|imento)|pagamento de benef/i.test(finLower);
     if (ehINSS && !ehRecebimento) {
-        paragrafos.push('A presente procuração é válida até a conclusão do procedimento administrativo a que se destina, podendo ser revogada a qualquer tempo mediante comunicação expressa do(a) OUTORGANTE.');
+        paragrafos.push('A presente procuração é válida até a conclusão do procedimento administrativo a que se destina, podendo ser revogada a qualquer tempo mediante comunicação expressa do(a) OUTORGANTE (IN PRES/INSS nº 128/2022, art. 544, IV).');
+    } else if (ehINSS) {
+        paragrafos.push('A presente procuração tem prazo de validade de 1 (um) ano, contado da data de sua assinatura, podendo ser renovada, salvo revogação expressa do(a) OUTORGANTE (Lei nº 8.213/91, art. 109).');
     } else {
         paragrafos.push('A presente procuração tem prazo de validade de 1 (um) ano, contado da data de sua assinatura, salvo revogação expressa do(a) OUTORGANTE.');
     }
