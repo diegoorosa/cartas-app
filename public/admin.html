@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Acesso de teste | CartasApp</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #14213D; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,.1); max-width: 440px; width: 100%; padding: 32px 28px; }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #14213D; }
+  p { font-size: 14px; line-height: 1.6; color: #444; }
+  label { display: block; font-size: 13px; font-weight: bold; margin: 18px 0 6px; }
+  input[type="password"] { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+  button { width: 100%; margin-top: 16px; padding: 13px; font-size: 16px; font-weight: bold; color: #fff; background: #14213D; border: none; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.secondary { background: #fff; color: #14213D; border: 1px solid #14213D; }
+  #msg { margin-top: 14px; font-size: 14px; min-height: 20px; }
+  #msg.ok { color: #166534; }
+  #msg.err { color: #b91c1c; }
+  .ativo { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; margin-top: 16px; font-size: 14px; }
+  .aviso { font-size: 12px; color: #777; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Acesso de teste</h1>
+    <p>Ativa o modo de teste neste navegador por 8 horas. Com ele ativo, qualquer página de documento pula o Mercado Pago e libera o documento final para baixar, como se a compra tivesse sido concluída. Nenhum pagamento é feito e nenhuma venda é registrada.</p>
+    <div id="status"></div>
+    <form id="formAdmin">
+      <label for="token">Senha de teste (CARTASAPP_ADMIN_TOKEN)</label>
+      <input type="password" id="token" autocomplete="off" placeholder="Cole a senha aqui" required>
+      <button type="submit" id="btnAtivar">Ativar acesso de teste</button>
+    </form>
+    <button class="secondary" id="btnSair" style="display:none;">Encerrar acesso de teste</button>
+    <div id="msg"></div>
+    <p class="aviso">Esta página não é divulgada no site. A senha nunca fica salva no navegador nem aparece na URL. Se a senha for trocada na Vercel, este acesso para de funcionar na hora.</p>
+  </div>
+<script>
+(function () {
+  var form = document.getElementById('formAdmin');
+  var tokenInput = document.getElementById('token');
+  var btnAtivar = document.getElementById('btnAtivar');
+  var btnSair = document.getElementById('btnSair');
+  var msg = document.getElementById('msg');
+  var statusEl = document.getElementById('status');
+
+  function setMsg(text, cls) { msg.textContent = text; msg.className = cls || ''; }
+
+  async function refreshStatus() {
+    try {
+      var r = await fetch('/api/admin-verify', { method: 'GET' });
+      var d = await r.json();
+      if (d && d.admin) {
+        var ate = d.expires_at ? new Date(d.expires_at).toLocaleString('pt-BR') : '';
+        statusEl.innerHTML = '<div class="ativo"><strong>Acesso de teste ATIVO</strong>' + (ate ? '<br>Válido até ' + ate : '') + '<br>Use o site normalmente: o pagamento será pulado e o documento final liberado.</div>';
+        btnSair.style.display = 'block';
+      } else {
+        statusEl.innerHTML = '';
+        btnSair.style.display = 'none';
+      }
+    } catch (e) { /* sem status */ }
+  }
+
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var token = tokenInput.value;
+    if (!token) return;
+    btnAtivar.disabled = true;
+    btnAtivar.textContent = 'Verificando...';
+    setMsg('', '');
+    try {
+      var r = await fetch('/api/admin-verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token })
+      });
+      var d = await r.json().catch(function () { return {}; });
+      if (r.ok && d.admin) {
+        tokenInput.value = '';
+        setMsg('Acesso de teste ativado por 8 horas.', 'ok');
+        refreshStatus();
+      } else {
+        setMsg(d.error || 'Senha inválida.', 'err');
+      }
+    } catch (e) {
+      setMsg('Erro de conexão. Tente novamente.', 'err');
+    }
+    btnAtivar.disabled = false;
+    btnAtivar.textContent = 'Ativar acesso de teste';
+  });
+
+  btnSair.addEventListener('click', async function () {
+    try {
+      await fetch('/api/admin-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ logout: true }) });
+    } catch (e) {}
+    setMsg('Acesso de teste encerrado.', 'ok');
+    refreshStatus();
+  });
+
+  refreshStatus();
+})();
+</script>
+</body>
+</html>

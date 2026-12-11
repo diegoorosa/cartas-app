@@ -636,6 +636,13 @@ exports.handler = async function(event) {
 
         const ordId = order_id || p.order_id || p.orderId || null;
 
+        // --- ACESSO DE TESTE (ADMIN) ---
+        // Pedido admin não é salvo em `generations` (não vira registro de venda
+        // nem documento recuperável por order_id sem a sessão admin).
+        let isAdmin = false;
+        try { const _admin = require('./_admin'); isAdmin = !!(_admin && _admin.isAdminRequest(event)); } catch (e) { /* segue o fluxo normal */ }
+
+
         // --- CACHE LOOKUP: busca doc já gerado pelo webhook ---
         if (ordId && !preview) {
             const { data: cached } = await supabase
@@ -796,7 +803,7 @@ exports.handler = async function(event) {
 
         // --- SALVAR NO SUPABASE ---
         const ultimaTentativa = !!p.ultima_tentativa;
-        const podeCachear = ordId && (!preview) && (aiOk || ultimaTentativa);
+        const podeCachear = ordId && (!preview) && (aiOk || ultimaTentativa) && !isAdmin;
 
         if (podeCachear) {
             await supabase.from('generations').upsert({
