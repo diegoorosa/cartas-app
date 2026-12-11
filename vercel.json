@@ -10,10 +10,6 @@
     {
       "path": "/api/cron-abandoned-cart",
       "schedule": "0 12 * * *"
-    },
-    {
-      "path": "/api/cron-pos-venda-seguro",
-      "schedule": "*/15 * * * *"
     }
   ],
   "redirects": [
