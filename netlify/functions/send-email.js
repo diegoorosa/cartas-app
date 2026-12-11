@@ -44,7 +44,7 @@ exports.handler = async (event) => {
 
   try {
     const body = JSON.parse(event.body);
-    const { order_id, email_to, recovery_mode, reminder_mode, coupon, final_price, checkout_url, slug } = body;
+    const { order_id, email_to, recovery_mode, reminder_mode, coupon, final_price, checkout_url, slug, pos_venda_seguro_mode, download_link } = body;
 
     console.log(`[send-email] Modo: ${recovery_mode ? 'recuperação' : 'transacional'} | Email: ${email_to} | Order: ${order_id} | Internal: ${isInternal}`);
 
@@ -181,6 +181,54 @@ exports.handler = async (event) => {
         </div>
       `;
 
+    } else if (pos_venda_seguro_mode) {
+      // ========== EMAIL PÓS-VENDA — SEGURO VIAGEM (1h após a compra) ==========
+      // Enviado 1x pelo cron-pos-venda-seguro. Nunca menciona afiliado/comissão.
+      // O link de download do documento só entra se vier no body (download_link),
+      // que o cron só preenche quando acha um link no payload do pedido.
+      const docSlugPos = slug || 'autorizacao-viagem-menor';
+      const docTitlePos = friendlyTitle(docSlugPos);
+      const SEGURO_LINK = 'https://www.seguroviagem.srv.br/?ag=ZcAysP3eqa';
+      const downloadBlock = download_link
+        ? `
+          <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
+            <a href="${download_link}" style="background-color: #10b981; color: white; padding: 14px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">
+              📄 Baixar meu documento (PDF/DOC)
+            </a>
+          </div>
+        `
+        : '';
+      const downloadText = download_link ? `\nBaixe seu documento novamente aqui: ${download_link}\n` : '';
+
+      subject = `Obrigado pela compra! ✈️ Já garantiu o seguro viagem?`;
+
+      textBody = `Olá!\n\nObrigado por confiar no CartasApp! Sua "${docTitlePos}" já está pronta — o link para baixar chegou no e-mail de confirmação da compra.${downloadText}\n✈️ VIAGEM MARCADA? Falta só o seguro viagem.\n\nCompare preços e coberturas de várias seguradoras em menos de 1 minuto pela Real Seguro Viagem — inclusive para destinos com exigência de € 30.000, como o Espaço Schengen.\n\n✔ Despesas médicas e hospitalares, bagagem e cancelamento\n✔ Remarcação ilimitada até 24h antes do início da vigência\n✔ Pagamento em até 12x sem juros no cartão, Pix ou boleto\n\nCompare agora: ${SEGURO_LINK}\n\nReal Seguro Viagem · Nota 9,9 no Reclame Aqui (Certificado RA1000)\n\n---\nPrecisa de ajuda? Responda este e-mail.\nO CartasApp cria modelos de documentos e não presta assessoria jurídica individual.\n`;
+
+      htmlBody = `
+        <div style="font-family: sans-serif; color: #333; max-width: 600px; margin: 0 auto;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <img src="${logoUrl}" alt="CartasApp" style="height: 72px; width: auto;" />
+          </div>
+          <h2 style="color: #14213D; text-align: center; margin-bottom: 16px;">Obrigado pela compra! ✈️</h2>
+          <p>Olá!</p>
+          <p>Obrigado por confiar no <strong>CartasApp</strong>. Sua <strong>${docTitlePos}</strong> já está pronta — o link para baixar chegou no e-mail de confirmação da compra.</p>
+${downloadBlock}
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #14213D; padding: 20px; border-radius: 8px; margin: 24px 0;">
+            <p style="font-size: 11px; letter-spacing: 1px; font-weight: bold; color: #14213D; margin: 0 0 8px;">CHECKLIST DE EMBARQUE</p>
+            <p style="font-size: 17px; font-weight: bold; color: #14213D; margin: 0 0 10px;">Autorização pronta. Já resolveu o seguro viagem?</p>
+            <p style="font-size: 14px; color: #1e40af; margin: 0 0 12px;">Compare preços e coberturas de várias seguradoras em menos de 1 minuto pela Real Seguro Viagem — inclusive para destinos com exigência de € 30.000, como o Espaço Schengen.</p>
+            <p style="font-size: 14px; color: #1e3a5f; margin: 0 0 6px;">✔ Despesas médicas e hospitalares, bagagem e cancelamento</p>
+            <p style="font-size: 14px; color: #1e3a5f; margin: 0 0 6px;">✔ Remarcação ilimitada até 24h antes do início da vigência</p>
+            <p style="font-size: 14px; color: #1e3a5f; margin: 0 0 16px;">✔ Pagamento em até 12x sem juros no cartão, Pix ou boleto</p>
+            <div style="text-align: center;">
+              <a href="${SEGURO_LINK}" style="background-color: #14213D; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; display: inline-block;">Comparar seguro viagem agora →</a>
+            </div>
+            <p style="font-size: 12px; color: #888; margin: 12px 0 0; text-align: center;">Real Seguro Viagem · Nota 9,9 no Reclame Aqui (Certificado RA1000)</p>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #eee; margin: 24px 0;">
+          <p style="font-size: 12px; color: #888;">Precisa de ajuda? Responda este e-mail.<br>O CartasApp cria modelos de documentos e não presta assessoria jurídica individual.</p>
+        </div>
+      `;
     } else {
       // ========== EMAIL TRANSACTIONAL PADRÃO (DOCUMENTO PRONTO) ==========
       // Tenta pegar slug do body (passado pelo webhook/success.html) ou do generations
@@ -300,7 +348,7 @@ ${seguroHtml}
       html: htmlBody
     });
 
-    console.log(`[send-email] ✅ Enviado para ${email_to} (${recovery_mode ? 'recuperação' : 'transacional'})`);
+    console.log(`[send-email] ✅ Enviado para ${email_to} (${pos_venda_seguro_mode ? 'pós-venda seguro' : recovery_mode ? 'recuperação' : 'transacional'})`);
     return { statusCode: 200, body: JSON.stringify({ message: 'Email enviado!' }) };
 
   } catch (e) {
