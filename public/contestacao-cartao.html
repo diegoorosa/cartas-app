@@ -611,7 +611,7 @@
             if (!c_isValidDateBR(p.data_lancamento)) { show('c_err_data_lancamento', true); ok = false; } else show('c_err_data_lancamento', false);
 
             // Email obrigatório
-            if (!p.c_email || !p.c_email.includes('@')) {
+            if (!p.email || !p.email.includes('@')) {
                 ok = false;
                 var emailInput = document.getElementById('c_email');
                 if (emailInput) emailInput.style.borderColor = 'var(--accent-error)';
