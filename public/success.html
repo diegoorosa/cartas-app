@@ -829,6 +829,14 @@
             </div>
         </div>
 
+        <!-- ===== SEGURO VIAGEM (só para autorização de viagem) ===== -->
+        <div id="seguro-box" style="display:none; margin-top: 14px; padding: 24px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px;">
+            <h3 style="margin-top: 0;">Viagem marcada? Aproveite e contrate o seguro viagem</h3>
+            <p>Com um ótimo preço, o seguro viagem cobre despesas médicas, extravio de bagagem e cancelamento — e em vários destinos, como os países do Espaço Schengen, ele é obrigatório para entrar. Faça uma cotação online e compare as coberturas antes de embarcar.</p>
+            <a href="https://www.seguroviagem.srv.br/?ag=ZcAysP3eqa" class="btn btn-primary" target="_blank" rel="sponsored noopener">Cotar seguro viagem</a>
+            <p class="small" style="margin: 12px 0 0; color: var(--text-muted);">Link de afiliado: você não paga nada a mais por contratar por aqui, e o CartasApp recebe uma comissão.</p>
+        </div>
+
         <!-- ===== AVALIAÇÃO (pós-compra) ===== -->
         <div id="review-section" class="review-card" style="margin-top: 16px; padding: 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px;">
             <div style="display:flex; align-items: center; gap: 8px; margin-bottom: 10px;">
@@ -1543,6 +1551,10 @@
             }
 
             if (actions) actions.style.display = 'flex';
+
+            // Seguro viagem: mostra o box só para autorização de viagem, junto com os botões de download
+            var seguroBox = document.getElementById('seguro-box');
+            if (seguroBox && (slug || '').toLowerCase().indexOf('viagem') > -1) seguroBox.style.display = 'block';
 
             if (info) {
                 info.textContent = 'Documento gerado com sucesso! Baixe seu PDF abaixo.';

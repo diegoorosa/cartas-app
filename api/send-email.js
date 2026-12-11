@@ -251,12 +251,28 @@ exports.handler = async (event) => {
       }
 
       const docTitle = friendlyTitle(docSlug);
+
+      // Seguro viagem (Real, afiliado): só aparece no e-mail de documento pronto
+      // quando o documento comprado é de viagem. Link limpo, sem lead_tag.
+      const isViagemDoc = (docSlug || '').toLowerCase().includes('viagem');
+      const SEGURO_LINK = 'https://www.seguroviagem.srv.br/?ag=ZcAysP3eqa';
+      const seguroText = isViagemDoc
+        ? `\n✈️ VIAGEM MARCADA? Aproveite e contrate o seguro viagem com um ótimo preço: ${SEGURO_LINK} — cobre despesas médicas, extravio de bagagem e cancelamento. (Link de afiliado: você não paga nada a mais por contratar por aqui, e o CartasApp recebe uma comissão.)\n`
+        : '';
+      const seguroHtml = isViagemDoc ? `
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px 20px; border-radius: 8px; margin: 20px 0;">
+            <p style="font-size: 14px; color: #1e3a5f; margin: 0 0 8px;"><strong>✈️ Viagem marcada? Aproveite e contrate o seguro viagem</strong></p>
+            <p style="font-size: 13px; color: #1e40af; margin: 0 0 12px;">Com um ótimo preço, o seguro viagem cobre despesas médicas, extravio de bagagem e cancelamento — e em vários destinos ele é obrigatório para entrar. Faça uma cotação online e compare as coberturas antes de embarcar.</p>
+            <a href="${SEGURO_LINK}" style="background-color: #2563eb; color: white; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block;">Cotar seguro viagem</a>
+            <p style="font-size: 12px; color: #888; margin: 10px 0 0;">Link de afiliado: você não paga nada a mais por contratar por aqui, e o CartasApp recebe uma comissão.</p>
+          </div>
+      ` : '';
       const recoveryLink = `${BASE_URL}/success.html?o=${order_id}&utm_source=email&utm_medium=transactional&utm_campaign=document_ready`;
       const reviewLink = `${BASE_URL}/avaliacao.html?order_id=${encodeURIComponent(order_id)}&slug=${encodeURIComponent(docSlug)}&email=${encodeURIComponent(email_to)}&nome=${encodeURIComponent(nomeComprador)}`;
 
       subject = `Seu documento está pronto: ${docTitle}`;
 
-      textBody = `Olá!\n\nSeu documento "${docTitle}" está pronto.\n\nBaixe agora no link: ${recoveryLink}\n\n✅ DADOS CORRETOS? Baixe o **PDF**, imprima e leve ao cartório para reconhecer firma.\n\n✏️ PRECISA CORRIGIR ALGUM DADO? Baixe o **Word (.doc)**, edite no Word/Google Docs e **imprima direto do Word** (não precisa salvar como PDF). Leve a impressão ao cartório para reconhecer firma.\n\n⚠️ O PDF NÃO vai anexado neste e-mail — clique no link acima para baixar no site.\n\nAVISO IMPORTANTE: este é um modelo de documento gerado automaticamente. O CartasApp não presta assessoria jurídica individual e não garante que o modelo será aceito por órgãos públicos, cartórios, empresas ou autoridades. Revise com atenção se todos os dados estão corretos antes de assinar ou enviar, e confirme com a instituição responsável se o modelo atende às exigências do seu caso.\n`;
+      textBody = `Olá!\n\nSeu documento "${docTitle}" está pronto.\n\nBaixe agora no link: ${recoveryLink}\n\n✅ DADOS CORRETOS? Baixe o **PDF**, imprima e leve ao cartório para reconhecer firma.\n\n✏️ PRECISA CORRIGIR ALGUM DADO? Baixe o **Word (.doc)**, edite no Word/Google Docs e **imprima direto do Word** (não precisa salvar como PDF). Leve a impressão ao cartório para reconhecer firma.\n\n⚠️ O PDF NÃO vai anexado neste e-mail — clique no link acima para baixar no site.${seguroText}\nAVISO IMPORTANTE: este é um modelo de documento gerado automaticamente. O CartasApp não presta assessoria jurídica individual e não garante que o modelo será aceito por órgãos públicos, cartórios, empresas ou autoridades. Revise com atenção se todos os dados estão corretos antes de assinar ou enviar, e confirme com a instituição responsável se o modelo atende às exigências do seu caso.\n`;
 
       htmlBody = `
         <div style="font-family: sans-serif; color: #333; max-width: 600px; margin: 0 auto;">
@@ -284,6 +300,7 @@ exports.handler = async (event) => {
             <a href="${reviewLink}" style="background-color: #10b981; color: white; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block; margin-bottom: 6px;">Deixar uma avaliação ⭐</a>
             <p style="font-size: 12px; color: #888; margin: 6px 0 0 0;">Sua avaliação aparece como depoimento real no site. Leva menos de 1 minuto.</p>
           </div>
+${seguroHtml}
 
           <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 14px 16px; border-radius: 8px; margin: 20px 0;">
             <p style="font-size: 13px; color: #92400e; margin: 0;">
