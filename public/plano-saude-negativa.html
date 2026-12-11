@@ -800,6 +800,7 @@
 
                     ps_previewBox.textContent = finalPreview;
                     ps_previewWrap.style.display = 'block';
+                    setTimeout(function () { if (ps_previewWrap) ps_previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
                     ps_paySection.style.display = 'block';
                     ps_btnPreview.style.display = 'none';
 
