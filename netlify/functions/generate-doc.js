@@ -11,6 +11,37 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
 const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-2.5-flash-lite,gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash')
     .split(',').map(s => s.trim()).filter(Boolean);
+// --- RATE LIMIT DA PRÉVIA GRATUITA (dez/2026) ---
+// A prévia (preview=true) é gratuita e chama o Gemini (multa e cartas de
+// consumo). O cooldown de 30s existe só no navegador (localStorage) e é
+// burlável por chamada direta ao endpoint. Mesmo padrão em memória do
+// mp-checkout.js (10 req/min/IP), mais restritivo aqui porque a prévia
+// é gratuita e cada chamada pode custar uma geração de IA.
+// Só vale para a prévia: a geração final (webhook/success) e o modo
+// admin não entram aqui. Em memória = por instância (aproximado).
+const previewRateLimitStore = new Map();
+const PREVIEW_RATE_LIMIT_WINDOW = 60 * 1000; // 1 min
+const PREVIEW_RATE_LIMIT_MAX = 5; // 5 prévias/min/IP
+
+function getClientIp(event) {
+    const h = (event && event.headers) || {};
+    const forwarded = (h['x-forwarded-for'] || '').split(',')[0].trim();
+    if (forwarded) return forwarded;
+    if (h['x-nf-client-connection-ip']) return h['x-nf-client-connection-ip'];
+    if (h['x-real-ip']) return h['x-real-ip'];
+    return 'unknown';
+}
+
+function checkPreviewRateLimit(ip) {
+    const now = Date.now();
+    const windowStart = now - PREVIEW_RATE_LIMIT_WINDOW;
+    const requests = (previewRateLimitStore.get(ip) || []).filter(t => t > windowStart);
+    if (requests.length >= PREVIEW_RATE_LIMIT_MAX) return false;
+    requests.push(now);
+    previewRateLimitStore.set(ip, requests);
+    return true;
+}
+
 
 // --- IA: GERAÇÃO DO PARÁGRAFO DE ARGUMENTAÇÃO (com fallback rápido) ---
 function withTimeout(promise, ms) {
@@ -27,7 +58,11 @@ async function gerarTextoIA(systemPrompt, userPrompt, fallback) {
         const remaining = deadline - Date.now();
         if (remaining < 500) break;
         try {
-            const model = genAI.getGenerativeModel({ model: modelName });
+            // Temperatura baixa (dez/2026): o parágrafo de fatos deve variar o
+            // mínimo possível entre a prévia e o documento final. Sem ela, o
+            // padrão do modelo (1.0) faz cada geração sair com uma redação
+            // diferente — a prévia e o documento pago divergiam.
+            const model = genAI.getGenerativeModel({ model: modelName, generationConfig: { temperature: 0.2 } });
             const resp = await withTimeout(model.generateContent([systemPrompt, userPrompt].join('\n\n')), remaining);
             const text = (await resp.response.text() || '').trim();
             if (text) {
@@ -126,6 +161,29 @@ function formatarDataBR(dataStr) {
         return `${partes[2]}/${partes[1]}/${partes[0]}`;
     }
     return v;
+}
+
+// Formata data "2026-12-10" (ou "10/12/2026") para "10 de dezembro de 2026"
+// (data por extenso, usada no fechamento/assinatura do recibo — igual à viagem).
+// Manipulação só de texto, sem Date, para não cair em fuso horário.
+function formatarDataExtenso(dataStr) {
+    if (!dataStr) return '';
+    const v = String(dataStr).trim();
+    let dia, mes, ano;
+    if (v.includes('/')) {
+        const partes = v.split('/');
+        if (partes.length === 3) { dia = partes[0]; mes = partes[1]; ano = partes[2]; }
+    } else {
+        const partes = v.split('-');
+        if (partes.length === 3) { ano = partes[0]; mes = partes[1]; dia = partes[2]; }
+    }
+    if (!dia || !mes || !ano) return '';
+    const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const m = parseInt(mes, 10);
+    const d = parseInt(dia, 10);
+    const a = parseInt(ano, 10);
+    if (!m || m < 1 || m > 12 || !d || d < 1 || d > 31 || !a) return '';
+    return `${d} de ${meses[m - 1]} de ${a}`;
 }
 
 function gerarNotificacaoExtrajudicial(p) {
@@ -448,6 +506,26 @@ function gerarViagem(p) {
     return { saudacao: "", corpo_paragrafos: paragrafos };
 }
 
+// Converte "DD/MM/AAAA" (formulário) ou "AAAA-MM-DD" em Date (meia-noite
+// local) ou null se inválida. Usada para conferir as datas das teses de
+// multa antes de afirmar qualquer fato no documento.
+function parseDataBR(str) {
+    if (!str || typeof str !== 'string') return null;
+    const s = str.trim();
+    let dia, mes, ano;
+    const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (br) { dia = +br[1]; mes = +br[2]; ano = +br[3]; }
+    else {
+        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!iso) return null;
+        ano = +iso[1]; mes = +iso[2]; dia = +iso[3];
+    }
+    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+    const d = new Date(ano, mes - 1, dia);
+    if (d.getFullYear() !== ano || d.getMonth() !== mes - 1 || d.getDate() !== dia) return null;
+    return d;
+}
+
 // --- RECURSO DE MULTA: ARGUMENTAÇÃO POR SITUAÇÃO (template determinístico, sem IA) ---
 // Portado da versão api/ (PR #18 + correções dez/2026). Fundamentação verificada
 // em fonte atual (dez/2026): CTB (Lei 9.503/1997, texto compilado no Planalto),
@@ -468,7 +546,7 @@ function gerarViagem(p) {
 // - o prazo de 30 dias do art. 281, § 1º, II opera o ARQUIVAMENTO do auto;
 //   a "decadência do direito de punir" é do art. 282, §§ 6º e 7º (prazo de
 //   180/360 dias da notificação da penalidade), não do prazo de 30 dias.
-// 'outra' (ou ausência de situação) mantém o comportamento anterior: sem parágrafo extra.
+// Ausência de situação mantém o comportamento anterior: sem parágrafo extra.
 const ARGUMENTOS_MULTA = {
     radar_sem_sinalizacao: {
         titulo: 'Radar sem sinalização adequada',
@@ -489,6 +567,13 @@ const ARGUMENTOS_MULTA = {
     sinalizacao_deficiente: {
         titulo: 'Sinalização inexistente, apagada ou incorreta',
         paragrafo: `O art. 90 do Código de Trânsito Brasileiro dispõe que não serão aplicadas as sanções previstas no Código por inobservância à sinalização quando esta for insuficiente ou incorreta, sendo o órgão ou entidade de trânsito com circunscrição sobre a via o responsável pela sua implantação, respondendo pela sua falta, insuficiência ou incorreta colocação (art. 90, § 1º). No local da autuação, a sinalização era inexistente, apagada, insuficiente ou incorreta, de modo que não se podia exigir do condutor o cumprimento de uma determinação que não lhe foi adequadamente comunicada, o que vicia a autuação e enseja o seu arquivamento.`
+    },
+    // 'outra' (dez/2026): parágrafo genérico e conservador — pede a verificação
+    // da regularidade formal do auto sem afirmar tese específica. Antes, a
+    // opção não tinha parágrafo fixo e a IA improvisava a tese sozinha.
+    outra: {
+        titulo: 'Outra situação (nenhuma das acima)',
+        paragrafo: `O requerente requer a apreciação da presente defesa e a verificação da regularidade formal do auto de infração, em especial quanto aos requisitos do art. 280 do Código de Trânsito Brasileiro, que exige que do auto constem, entre outros elementos, a tipificação da infração, o local, a data e a hora do seu cometimento, os caracteres da placa de identificação do veículo, sua marca e espécie, e a identificação do órgão ou entidade e da autoridade ou agente autuador. Caso constatada irregularidade no auto de infração, requer-se o seu arquivamento e o julgamento de insubsistência de seu registro, nos termos do art. 281, § 1º, do mesmo Código.`
     }
 };
 
@@ -517,12 +602,62 @@ REGRAS OBRIGATÓRIAS: (1) Use exclusivamente os fatos descritos pelo condutor; N
         aiOk = r.ok;
     }
 
-    // Pedido final: para veículo vendido o pedido é o redirecionamento ao
-    // adquirente (não o cancelamento do auto) — um pedido incompatível com a
-    // situação fática não é conhecido (Res. CONTRAN 900/2022, art. 4º, IV).
-    const pedidoFinal = (p.situacao || '').trim() === 'veiculo_vendido'
-        ? `Diante do exposto, REQUER-SE o recebimento e o acolhimento da presente manifestação, para reconhecer a alienação anterior à data da infração e excluir a responsabilidade do requerente sobre o Auto de Infração, promovendo-se o redirecionamento da autuação, da penalidade e da respectiva pontuação ao adquirente identificado no comprovante de transferência em anexo, nos termos do art. 134 do Código de Trânsito Brasileiro.`
-        : `Diante do exposto, REQUER-SE o recebimento e o acolhimento da presente manifestação, determinando-se o arquivamento do Auto de Infração, o julgamento de insubsistência de seu registro (art. 281, § 1º, do Código de Trânsito Brasileiro), o cancelamento da penalidade de multa eventualmente imposta e a exclusão de qualquer pontuação vinculada ao prontuário do requerente.`;
+    // Checagens situação × datas (dez/2026): os parágrafos fixos afirmam fatos
+    // (prazo estourado, venda anterior à infração) que o sistema nunca conferia.
+    // A tese só é afirmada quando as datas informadas a confirmam; sem
+    // confirmação, entra o parágrafo condicional (pede a conferência ao órgão)
+    // e o pedido final neutro — o documento nunca afirma um fato que as datas
+    // não confirmam. null = sem datas para conferir.
+    const situacaoKey = (p.situacao || '').trim();
+    const dataInfracao = parseDataBR(p.data_multa);
+    const dataExpedicao = parseDataBR(p.data_expedicao);
+    const dataVenda = parseDataBR(p.data_venda);
+    const DIAS_30_MS = 30 * 24 * 60 * 60 * 1000;
+    let prazoConfirmado = null;
+    if (situacaoKey === 'prazo_30_dias' && dataInfracao && dataExpedicao) {
+        prazoConfirmado = (dataExpedicao - dataInfracao) > DIAS_30_MS;
+    }
+    let vendaConfirmada = null;
+    if (situacaoKey === 'veiculo_vendido' && dataInfracao && dataVenda) {
+        vendaConfirmada = dataVenda < dataInfracao;
+    }
+
+    // Parágrafo da situação: o fixo só entra quando a tese está confirmada
+    // (ou quando não depende de datas). Sem confirmação, entra o condicional.
+    let paragrafoSituacao = situacaoEscolhida ? situacaoEscolhida.paragrafo : null;
+    if (situacaoKey === 'prazo_30_dias' && prazoConfirmado !== true) {
+        const dInf = formatarDataBR(p.data_multa);
+        const dExp = formatarDataBR(p.data_expedicao);
+        paragrafoSituacao = prazoConfirmado === false
+            ? `Pelas datas informadas no presente recurso — infração em ${dInf} e expedição da notificação em ${dExp} —, a notificação da autuação parece ter sido expedida dentro do prazo máximo de trinta dias contados da data do cometimento da infração, previsto no art. 281, § 1º, inciso II, do Código de Trânsito Brasileiro. Requer-se, ainda assim, a conferência da data de expedição constante da própria notificação e, somente caso constatado que a expedição ocorreu após o referido prazo, o arquivamento do auto de infração e o julgamento de insubsistência de seu registro.`
+            : `Requer-se a verificação da data de expedição da notificação da autuação, uma vez que o art. 281, § 1º, inciso II, do Código de Trânsito Brasileiro determina o arquivamento do auto de infração e o julgamento de insubsistência de seu registro se, no prazo máximo de trinta dias contados da data do cometimento da infração, não for expedida a notificação da autuação. Como ${!dataExpedicao ? 'a data de expedição' : 'a data da infração'} não foi informada no presente recurso, não é possível afirmar o decurso do prazo apenas com os dados aqui constantes; caso a conferência da própria notificação constate que a expedição ocorreu após o prazo legal, impõe-se o arquivamento do auto de infração e o julgamento de sua insubsistência.`;
+    }
+    if (situacaoKey === 'veiculo_vendido' && vendaConfirmada !== true) {
+        const dInf = formatarDataBR(p.data_multa);
+        const dVen = formatarDataBR(p.data_venda);
+        paragrafoSituacao = vendaConfirmada === false
+            ? `Pelas datas informadas no presente recurso — infração em ${dInf} e venda/transferência do veículo em ${dVen} —, a transferência parece ter ocorrido após a data da infração. Requer-se a conferência da data da transferência constante do comprovante em anexo e, somente caso confirmado que a transferência ocorreu antes da infração, a exclusão da responsabilidade do requerente quanto à presente autuação, com o redirecionamento da autuação e da respectiva pontuação ao adquirente, que deve ser indicado como real infrator nos termos do art. 257, § 7º, do Código de Trânsito Brasileiro, observado o art. 134 do mesmo Código.`
+            : `O requerente informa que o veículo objeto da autuação já havia sido vendido antes da data da infração. Nos termos do art. 134 do Código de Trânsito Brasileiro, o antigo proprietário deve comunicar a venda ao órgão de trânsito no prazo de 60 (sessenta) dias, sob pena de responder solidariamente pelas penalidades impostas até a data da comunicação. Como ${!dataVenda ? 'a data da transferência' : 'a data da infração'} não foi informada no presente recurso, requer-se a verificação da data constante do comprovante de transferência em anexo e, caso confirmado que a transferência ocorreu antes da infração, a exclusão da responsabilidade do requerente quanto à presente autuação, com o redirecionamento da autuação e da respectiva pontuação ao adquirente, que deve ser indicado como real infrator nos termos do art. 257, § 7º, do mesmo Código.`;
+    }
+
+    // Pedido final: o redirecionamento (veículo vendido) só é pedido quando a
+    // alienação anterior à infração está confirmada pelas datas; o arquivamento
+    // direto só é pedido quando a tese da situação está confirmada (ou não
+    // depende de datas). Sem confirmação — ou sem tese definida ('outra') — o
+    // pedido é neutro: apreciação da defesa e arquivamento apenas caso
+    // constatada irregularidade. Um pedido incompatível com a situação fática
+    // não é conhecido (Res. CONTRAN 900/2022, art. 4º, IV).
+    const pedidoNeutro = `Diante do exposto, REQUER-SE o recebimento e a apreciação da presente defesa e, caso constatada irregularidade no auto de infração, o seu arquivamento e o julgamento de insubsistência de seu registro (art. 281, § 1º, do Código de Trânsito Brasileiro), bem como o cancelamento da penalidade de multa eventualmente imposta e a exclusão de qualquer pontuação vinculada ao prontuário do requerente.`;
+    let pedidoFinal;
+    if (situacaoKey === 'veiculo_vendido') {
+        pedidoFinal = vendaConfirmada === true
+            ? `Diante do exposto, REQUER-SE o recebimento e o acolhimento da presente manifestação, para reconhecer a alienação anterior à data da infração e excluir a responsabilidade do requerente sobre o Auto de Infração, promovendo-se o redirecionamento da autuação, da penalidade e da respectiva pontuação ao adquirente identificado no comprovante de transferência em anexo, nos termos do art. 134 do Código de Trânsito Brasileiro.`
+            : `Diante do exposto, REQUER-SE o recebimento e a apreciação da presente manifestação e, caso confirmada a alienação anterior à data da infração, a exclusão da responsabilidade do requerente sobre o Auto de Infração, promovendo-se o redirecionamento da autuação, da penalidade e da respectiva pontuação ao adquirente identificado no comprovante de transferência em anexo, nos termos do art. 134 do Código de Trânsito Brasileiro.`;
+    } else if (situacaoKey === 'outra' || (situacaoKey === 'prazo_30_dias' && prazoConfirmado !== true)) {
+        pedidoFinal = pedidoNeutro;
+    } else {
+        pedidoFinal = `Diante do exposto, REQUER-SE o recebimento e o acolhimento da presente manifestação, determinando-se o arquivamento do Auto de Infração, o julgamento de insubsistência de seu registro (art. 281, § 1º, do Código de Trânsito Brasileiro), o cancelamento da penalidade de multa eventualmente imposta e a exclusão de qualquer pontuação vinculada ao prontuário do requerente.`;
+    }
 
     // Ordem no documento: fatos (relato) primeiro, depois o direito (parágrafo
     // fixo da situação), por fim o pedido.
@@ -531,7 +666,7 @@ REGRAS OBRIGATÓRIAS: (1) Use exclusivamente os fatos descritos pelo condutor; N
         `O requerente foi notificado da suposta infração registrada no Auto de Infração nº ${p.auto_infracao || '___________'}, que teria ocorrido na data de ${p.data_multa || '___/___/____'}.                    `
     ];
     paragrafosMulta.push(argumentoParagrafo);
-    if (situacaoEscolhida) paragrafosMulta.push(situacaoEscolhida.paragrafo);
+    if (paragrafoSituacao) paragrafosMulta.push(paragrafoSituacao);
     paragrafosMulta.push(pedidoFinal);
 
     return {
@@ -697,6 +832,15 @@ exports.handler = async function(event) {
         // nem documento recuperável por order_id sem a sessão admin).
         let isAdmin = false;
         try { const _admin = require('./_admin'); isAdmin = !!(_admin && _admin.isAdminRequest(event)); } catch (e) { /* segue o fluxo normal */ }
+
+        // --- RATE LIMIT DA PRÉVIA (dez/2026) ---
+        // Só na prévia gratuita (preview=true). Admin passa livre (testes do
+        // Diego) e a geração final também (webhook/success não usam preview).
+        if (preview && !isAdmin) {
+            if (!checkPreviewRateLimit(getClientIp(event))) {
+                return { statusCode: 429, headers: { 'Retry-After': '60' }, body: JSON.stringify({ error: 'Muitas tentativas seguidas. Aguarde 1 minuto e tente de novo.', body: 'Muitas tentativas seguidas. Aguarde 1 minuto e tente de novo.' }) };
+            }
+        }
 
 
         // --- SEGURANÇA (dez/2026): geração final (preview=false) só com
@@ -880,7 +1024,7 @@ exports.handler = async function(event) {
 
         } else if (tipo === 'recibo') {
             const espacoForcado = '\n \n \n \n';
-            const dataPagamento = formatarDataBR(p.data_pagamento) || getTodayFormatted();
+            const dataPagamento = formatarDataExtenso(p.data_pagamento) || getTodaySimple();
             const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${dataPagamento}.`;
             const docRecebedor = formatarDoc(p.recebedor_doc);
             const assinatura = `\n\n\n\n\n__________________________________________________\n${p.recebedor_nome || 'Recebedor'}${docRecebedor ? '\nCPF/CNPJ: ' + docRecebedor : ''}\n(Recebedor)`;
