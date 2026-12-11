@@ -783,7 +783,7 @@ exports.handler = async function(event) {
             const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${getTodaySimple()}.`;
             const docA = formatarDoc(p.parte_a_doc);
             const docB = formatarDoc(p.parte_b_doc);
-            const assinatura = `\n\n\n\n\n__________________________________________________\n${p.parte_a_nome || 'Parte A'}${docA ? '\nCPF/CNPJ: ' + docA : ''}\n\n\n\n\n__________________________________________________\n${p.parte_b_nome || 'Parte B'}${docB ? '\nCPF/CNPJ: ' + docB : ''}\n\n\nTestemunhas:\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________`;
+            const assinatura = `\n\n\n\n\n__________________________________________________\n${p.parte_a_nome || 'Parte A'}${docA ? '\nCPF/CNPJ: ' + docA : ''}${p.parte_a_nome ? '\nParte A' : ''}\n\n\n\n\n__________________________________________________\n${p.parte_b_nome || 'Parte B'}${docB ? '\nCPF/CNPJ: ' + docB : ''}${p.parte_b_nome ? '\nParte B' : ''}\n\n\nTestemunhas:\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________`;
             output.fechamento = `${cidadeData}${assinatura}`;
 
         } else {
