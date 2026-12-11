@@ -1,8 +1,15 @@
-// ARQUIVO: api/cron-pos-venda-seguro.js (cópia espelhada em netlify/functions/cron-pos-venda-seguro.js)
-// Executa a cada 15 min via Vercel Cron (e Netlify Scheduled Functions)
+// ARQUIVO: api/_pos-venda-seguro.js (módulo compartilhado, NÃO é uma função)
 // E-mail pós-venda de seguro viagem: 1h após a compra de um documento de
 // viagem aprovado, agradece e oferece o seguro viagem (Real, afiliado).
 // Envia UMA vez por pedido — controle na tabela pos_venda_seguro_enviado.
+//
+// O arquivo com "_" no nome NÃO conta como Serverless Function na Vercel
+// (o plano Hobby aceita no máximo 12; o endpoint próprio foi removido por
+// isso). A lógica é executada via api/cron-abandoned-cart.js com
+// ?job=pos-venda — a autenticação é feita por quem chama (o handler do
+// abandoned-cart já verifica o secret interno / CRON_SECRET).
+// Disparo: tarefa agendada na Oracle VM a cada 15 min (o cron da Vercel
+// não aceita */15 no plano Hobby).
 
 const { createClient } = require('@supabase/supabase-js');
 
@@ -15,21 +22,9 @@ const MAX_SENDS = 50; // limite de segurança por execução
 const WINDOW_MIN_HOURS = 1; // só pedidos pagos há mais de 1h
 const WINDOW_MAX_HOURS = 4; // ...e há menos de 4h (não dispara para compras antigas)
 
-exports.handler = async (event) => {
-  // Permite execução agendada (Vercel Cron) OU manual com secret.
-  // Se CRON_SECRET estiver configurado, a Vercel envia "Authorization: Bearer <CRON_SECRET>"
-  // automaticamente e chamadas anônimas passam a ser recusadas.
-  const authHeader = event.headers['x-internal-secret'] || event.headers['authorization'];
-  const CRON_SECRET = process.env.CRON_SECRET;
-  const isManualCall = authHeader === INTERNAL_SECRET || authHeader === `Bearer ${INTERNAL_SECRET}`;
-  const isVercelCron = !!CRON_SECRET && authHeader === `Bearer ${CRON_SECRET}`;
-  const isScheduledRun = !CRON_SECRET && !event.headers['x-internal-secret'] && !event.headers['authorization'];
-
-  if (!isManualCall && !isVercelCron && !isScheduledRun) {
-    console.warn('Tentativa de acesso não autorizado ao cron-pos-venda-seguro');
-    return { statusCode: 401, body: 'Unauthorized' };
-  }
-
+// Executa o job de e-mail pós-venda. Retorna { statusCode, body } no formato
+// Netlify (o adapter da Vercel converte). Quem chama já autenticou.
+async function runPosVendaSeguro() {
   console.log('[cron-pos-venda-seguro] Iniciando verificação de pós-venda...');
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -183,15 +178,6 @@ exports.handler = async (event) => {
     console.error('[cron-pos-venda-seguro] Erro fatal:', e);
     return { statusCode: 500, body: JSON.stringify({ error: e.message }) };
   }
-};
-
-
-// --- Vercel compatibility wrapper ---
-{
-  const _netlifyHandler = module.exports && module.exports.handler;
-  if (typeof _netlifyHandler === 'function') {
-    const _wrapped = require('./_adapter')(_netlifyHandler);
-    _wrapped.handler = _netlifyHandler;
-    module.exports = _wrapped;
-  }
 }
+
+module.exports = { runPosVendaSeguro };
