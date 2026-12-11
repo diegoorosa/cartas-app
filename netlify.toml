@@ -6,6 +6,10 @@
 [functions."cron-abandoned-cart"]
   schedule = "0 * * * *"
 
+# Scheduled Function: e-mail pós-venda de seguro viagem (roda a cada 15 min)
+[functions."cron-pos-venda-seguro"]
+  schedule = "*/15 * * * *"
+
 # Rota amigável: /doc/slug -> doc.html
 [[redirects]]
   from = "/doc/*"
