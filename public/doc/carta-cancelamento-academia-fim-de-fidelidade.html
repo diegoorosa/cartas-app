@@ -665,6 +665,7 @@
                         return tentarGerar(2);
                     }
 
+                    if (r.status === 429) throw new Error('Muitas tentativas seguidas. Aguarde 1 minuto e tente de novo.');
                     if (!r.ok) throw new Error('Falha');
 
                     var d = await r.json();
