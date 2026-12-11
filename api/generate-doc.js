@@ -595,9 +595,12 @@ async function gerarMulta(p) {
     // Fica ANTES da chamada à IA: quando a venda NÃO está confirmada (venda
     // depois da multa ou no mesmo dia), a IA não é chamada para o parágrafo
     // de fatos — ela concluía que a venda "exime" o recorrente mesmo com a
-    // venda posterior à infração, contradizendo o trecho condicional. Nesse
-    // caso fica só o fallback (relato do condutor + texto genérico), sem
-    // nenhuma afirmação sobre a venda.
+    // venda posterior à infração, contradizendo o trecho condicional. O mesmo
+    // vale para o prazo de 30 dias não confirmado (notificação expedida dentro
+    // dos 30 dias): a IA poderia afirmar o decurso do prazo mesmo com as
+    // datas mostrando o contrário. Nesses casos fica só o fallback (relato do
+    // condutor + texto genérico), sem nenhuma afirmação sobre a venda ou o
+    // prazo.
     const situacaoKey = (p.situacao || '').trim();
     const dataInfracao = parseDataBR(p.data_multa);
     const dataExpedicao = parseDataBR(p.data_expedicao);
@@ -612,11 +615,12 @@ async function gerarMulta(p) {
         vendaConfirmada = dataVenda < dataInfracao;
     }
     const vendaNaoConfirmada = situacaoKey === 'veiculo_vendido' && vendaConfirmada === false;
+    const prazoNaoConfirmado = situacaoKey === 'prazo_30_dias' && prazoConfirmado === false;
 
     let argumentoParagrafo = fallbackParagrafo;
     // Sem IA, o texto é determinístico (fallback) — nada pendente.
-    let aiOk = !motivoBruto || vendaNaoConfirmada;
-    if (motivoBruto && !vendaNaoConfirmada) {
+    let aiOk = !motivoBruto || vendaNaoConfirmada || prazoNaoConfirmado;
+    if (motivoBruto && !vendaNaoConfirmada && !prazoNaoConfirmado) {
         let systemPrompt = `Você é especialista em defesa de autuações de trânsito no Brasil (Código de Trânsito Brasileiro - CTB). Escreva APENAS UM parágrafo de argumentação jurídica formal em português para um recurso/defesa prévia de multa de trânsito.
 INTERPRETE o relato do condutor (que pode ter erros de português ou linguagem informal) e redija DO ZERO com as SUAS palavras, corrigindo a linguagem e organizando os fatos.
 REGRAS OBRIGATÓRIAS: (1) Use exclusivamente os fatos descritos pelo condutor; NÃO invente fatos, datas, valores, locais ou circunstâncias que não foram informados. (2) Só cite número de artigo do CTB se tiver certeza de que ele existe e se aplica ao caso; na dúvida, refira-se de forma genérica ("conforme o Código de Trânsito Brasileiro", "princípios do devido processo legal, do contraditório e da ampla defesa") SEM inventar número. (3) NÃO prometa nem garanta resultado (cancelamento certo, absolvição); use linguagem de pedido e argumentação. (4) Se os fatos relatados forem vagos ou insuficientes, argumente de forma conservadora com base em vícios formais genéricos do auto de infração, sem fabricar detalhes. Não use saudação nem frases de abertura/encerramento — devolva só o parágrafo. Tom formal, técnico, objetivo.`;
