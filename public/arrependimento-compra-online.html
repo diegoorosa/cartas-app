@@ -616,12 +616,15 @@
         function a_validateStep(step) {
             var p = a_getPayload();
             var msg = '';
+            var cpfErrStep = document.getElementById('a_err_cpf');
+            if (cpfErrStep) cpfErrStep.style.display = 'none';
 
             if (step === 1) {
                 if (!p.nome || !p.cpf || !p.endereco || !p.cidade_uf) {
                     msg = 'Preencha nome, CPF, endereço e cidade/UF.';
                 } else if (!a_isValidCPF(p.cpf)) {
                     msg = 'CPF inválido.';
+                    if (cpfErrStep) cpfErrStep.style.display = 'block';
                 }
             } else if (step === 2) {
                 if (!p.loja || !p.produto_servico || !p.data_compra || !p.valor || !p.meio_compra) {
