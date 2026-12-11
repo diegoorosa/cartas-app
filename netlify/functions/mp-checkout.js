@@ -1,6 +1,7 @@
 // ARQUIVO: netlify/functions/mp-checkout.js
 
 const { createClient } = require('@supabase/supabase-js');
+const crypto = require('crypto');
 
 // Simple in-memory rate limiter (10 req/min/IP)
 const rateLimitStore = new Map();
@@ -92,6 +93,26 @@ exports.handler = async (event) => {
 
         // CORREÇÃO: Removido captchaToken da extração e da validação
         const { slug, payload, utm, coupon, lead_created_at } = JSON.parse(event.body || '{}');
+
+        // --- ACESSO DE TESTE (ADMIN) ---
+        // Se o navegador tem uma sessão admin válida (cookie assinado, ativado
+        // em /admin.html com o token da variável CARTASAPP_ADMIN_TOKEN), pula
+        // o Mercado Pago e vai direto para o success, com um pedido admin.
+        // Não cria checkout_intents (registro de venda) nem preferência no MP.
+        // O aceite de termos continua obrigatório no modal — o fluxo normal não muda.
+        // O log de consentimento é mantido: o admin marcou o checkbox de termos.
+        let _admin = null;
+        try { _admin = require('./_admin'); } catch (e) { _admin = null; }
+        if (_admin && _admin.isAdminRequest(event)) {
+            const _baseUrl = process.env.SITE_URL || 'https://www.cartasapp.com.br';
+            const adminOrderId = _admin.ADMIN_ORDER_PREFIX + crypto.randomUUID();
+            console.log('[mp-checkout] pedido admin (teste, sem pagamento):', adminOrderId);
+            try {
+                const supabaseAdmin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+                await logConsent(supabaseAdmin, adminOrderId, payload || {}, event, slug);
+            } catch (e) { /* não bloqueia o fluxo */ }
+            return { statusCode: 200, body: JSON.stringify({ init_point: `${_baseUrl}/success.html?o=${encodeURIComponent(adminOrderId)}&slug=${encodeURIComponent(slug || 'documento')}&s=success&admin=1`, order_id: adminOrderId, admin: true, final_price: 0 }) };
+        }
 
         // Recupera o preço base ou usa o default
         let price = PRICE_MAP[slug] || PRICE_MAP[slug.split('?')[0]] || PRICE_MAP['default'];

@@ -921,6 +921,15 @@
         var slug = qs('slug');
         var s = qs('s') || qs('status') || qs('collection_status');
 
+        // Acesso de teste (admin): ?admin=1 na URL, vindo do bypass do mp-checkout.
+        var isAdminTest = qs('admin') === '1';
+        if (isAdminTest) {
+            var _adminBadge = document.createElement('div');
+            _adminBadge.textContent = 'MODO TESTE (admin) — nenhum pagamento foi feito. Encerre o acesso em /admin.html quando terminar.';
+            _adminBadge.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b45309;color:#fff;text-align:center;font:600 13px/1.4 Arial,sans-serif;padding:8px 12px;';
+            document.body.appendChild(_adminBadge);
+        }
+
         // Guarda os dados do cliente antes de limpar da memória (para o Google Ads bater o e-mail/telefone)
         var cachedPayload = null;
         try {
@@ -1601,6 +1610,8 @@
         }
 
         async function sendConversionEC(price) {
+            // Teste admin: não conta como venda no Google Ads.
+            if (isAdminTest) return;
             var ec = await buildECData();
             var finalValue = (typeof price === 'number' && price > 0) ? price : getPriceFallback(slug);
 

@@ -6,6 +6,18 @@ exports.handler = async (event) => {
         const orderId = (event.queryStringParameters && event.queryStringParameters.o) || '';
         if (!orderId) return { statusCode: 400, body: JSON.stringify({ status: 'invalid' }) };
 
+        // --- ACESSO DE TESTE (ADMIN) ---
+        // Pedido admin (criado pelo bypass em /admin.html): considera pago para
+        // o success.html prosseguir sem esperar o Mercado Pago. Só vale com a
+        // sessão admin válida (cookie assinado) e order_id com prefixo admin-.
+        try {
+            const _admin = require('./_admin');
+            if (_admin && _admin.isAdminRequest(event) && String(orderId).indexOf(_admin.ADMIN_ORDER_PREFIX) === 0) {
+                return { statusCode: 200, body: JSON.stringify({ status: 'paid', source: 'admin', price: 0 }) };
+            }
+        } catch (e) { /* sem _admin: segue o fluxo normal */ }
+
+
         const MP_TOKEN = process.env.MP_ACCESS_TOKEN || '';
         let paid = false;
         let price = null;
