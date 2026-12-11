@@ -758,6 +758,7 @@
         var previewWrap = document.getElementById('previewWrap');
         var previewBox = document.getElementById('previewBox');
         var paySection = document.getElementById('paySection');
+        var previewGerada = false;
 
         function checkCooldown() {
             var last = localStorage.getItem('last_preview_ts');
@@ -834,6 +835,7 @@
                     setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 
                     paySection.style.display = 'block';
+                    previewGerada = true;
                     document.getElementById('previewBtnArea').style.display = 'none';
 
                     if (typeof gtag === 'function') {
@@ -862,6 +864,26 @@
             }
             tentarGerar(1);
         });
+
+        // Se o usuário mudar a situação ou o relato depois de gerar a prévia,
+        // a prévia antiga fica desatualizada: esconde ela e mostra o botão
+        // de novo, para gerar outra prévia com os dados novos.
+        function marcarPreviaDesatualizada() {
+            if (!previewGerada) return;
+            previewGerada = false;
+            previewWrap.style.display = 'none';
+            var area = document.getElementById('previewBtnArea');
+            if (area) area.style.display = 'flex';
+            btnPreview.disabled = false;
+            btnPreview.style.opacity = '1';
+            btnPreview.style.cursor = 'pointer';
+            btnPreview.textContent = '↻ Gerar outra prévia';
+        }
+        if (situacaoEl) situacaoEl.addEventListener('change', marcarPreviaDesatualizada);
+        var motivoEl = document.getElementById('motivo');
+        if (motivoEl) motivoEl.addEventListener('input', marcarPreviaDesatualizada);
+        var cidadeUfEl = document.getElementById('cidade_uf');
+        if (cidadeUfEl) cidadeUfEl.addEventListener('input', marcarPreviaDesatualizada);
 
         // PAGAR - Abre modal de termos igual ao viagem.html
         btnPagar.addEventListener('click', function () {
