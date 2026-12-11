@@ -2116,12 +2116,11 @@
                         toggleResps(2);
                     }
 
-                    // Sincroniza data mínima de volta se já houver data de ida salva
-                    var elIda = document.getElementById('data_ida');
-                    var elVolta = document.getElementById('data_volta');
-                    if (elIda && elVolta && elIda.value) {
-                        elVolta.min = elIda.value;
-                    }
+                    // NÃO usar o atributo nativo min na data de volta: no Chrome, ao digitar
+                    // o ano manualmente, os anos intermediários (0002, 0020, 0202...) ficam
+                    // abaixo do min e o navegador reseta o campo, impedindo completar o ano.
+                    // A regra "volta >= ida" é validada em JS só com datas completas
+                    // (checkDatesRealtime no change + validação do passo).
                 }, 300);
             } catch (e) { }
         }
@@ -2412,11 +2411,11 @@
             var inputDataVolta = document.getElementById('data_volta');
             var errDataVolta = document.getElementById('err_data_volta');
 
+            // Validação só com datas completas: roda no evento 'change' (data
+            // confirmada) e na validação do passo — nunca durante a digitação,
+            // para não travar o ano digitado manualmente.
             function checkDatesRealtime() {
                 if (!inputDataIda || !inputDataVolta) return;
-                if (inputDataIda.value) {
-                    inputDataVolta.min = inputDataIda.value;
-                }
                 if (inputDataIda.value && inputDataVolta.value) {
                     if (inputDataVolta.value < inputDataIda.value) {
                         inputDataVolta.classList.add('input-error');
@@ -2434,8 +2433,10 @@
 
             if (inputDataIda) inputDataIda.addEventListener('change', checkDatesRealtime);
             if (inputDataVolta) {
+                // Só 'change': 'input' dispara a cada tecla e, com o min nativo,
+                // bagunçava a digitação manual do ano. O 'change' só dispara com
+                // a data completa (calendário ou digitação confirmada).
                 inputDataVolta.addEventListener('change', checkDatesRealtime);
-                inputDataVolta.addEventListener('input', checkDatesRealtime);
             }
 
             var chkSemVolta = document.getElementById('sem_volta_definida');
