@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Calculadora de Férias 2026 — Quanto Vou Receber? | CartasApp</title>
+  <link rel="preload" href="/fonts/fonts.css" as="style">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <meta name="description" content="Calcule grátis suas férias: dias de direito pelas faltas, 1/3 constitucional, abono pecuniário (venda de 1/3), férias em dobro, INSS e IRRF 2026. Sem cadastro." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.cartasapp.com.br/calculadora-ferias.html" />
+  <meta property="og:title" content="Calculadora de Férias 2026 — Quanto Vou Receber? | CartasApp" />
+  <meta property="og:description" content="Calcule grátis quanto você vai receber de férias: dias de direito, 1/3, abono pecuniário e descontos de 2026. Sem cadastro." />
+  <meta property="og:image" content="https://www.cartasapp.com.br/og-image.png" />
+  <meta property="og:site_name" content="CartasApp" />
+  <link rel="canonical" href="https://www.cartasapp.com.br/calculadora-ferias.html" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-1021062139"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'AW-1021062139');
+    gtag('config', 'G-D40QPP9KNP');
+  </script>
+  <script type="text/javascript">(function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) }; t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, "clarity", "script", "u4x90t35gk");</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quantos dias de férias eu tenho direito?","acceptedAnswer":{"@type":"Answer","text":"Depende das faltas injustificadas no período aquisitivo de 12 meses: até 5 faltas dão 30 dias; de 6 a 14 faltas, 24 dias; de 15 a 23, 18 dias; de 24 a 32, 12 dias; acima de 32 faltas, nenhum dia (CLT, art. 130). Faltas justificadas, com atestado ou licença, não reduzem os dias."}},{"@type":"Question","name":"Vale a pena vender 1/3 das férias?","acceptedAnswer":{"@type":"Answer","text":"Financeiramente, sim: o abono pecuniário (valor dos dias vendidos + 1/3) não tem desconto de INSS, FGTS nem IRRF, então o líquido total fica maior do que gozando todos os dias. Mas você abre mão de dias de descanso — a decisão é sua, por escrito, até 15 dias antes do fim do período aquisitivo, e a empresa não pode impor a venda."}},{"@type":"Question","name":"O que é o 1/3 de férias?","acceptedAnswer":{"@type":"Answer","text":"É o adicional constitucional de um terço sobre a remuneração das férias (Constituição, art. 7º, XVII). Quem ganha R$ 3.000,00 recebe R$ 3.000,00 de férias mais R$ 1.000,00 de adicional, totalizando R$ 4.000,00 brutos antes dos descontos. O 1/3 das férias gozadas entra no cálculo do INSS e do IRRF."}},{"@type":"Question","name":"Quando as férias são pagas em dobro?","acceptedAnswer":{"@type":"Answer","text":"Quando a empresa concede as férias depois do período concessivo — os 12 meses seguintes ao período aquisitivo (CLT, art. 137). Nesse caso, férias e 1/3 são pagos em dobro. Só o atraso no pagamento, com as férias gozadas dentro do prazo, não gera dobra."}}]}</script>
+  <style>
+    :root {
+      --text-primary: #14213D !important;
+      --text-secondary: #3F4A5A !important;
+      --text-muted: #5C6470 !important;
+      --bg-primary: #FFFEFB !important;
+      --bg-secondary: #F1ECDD !important;
+      --card-bg: #FFFEFB !important;
+      --card-hover: #EFE8D6 !important;
+      --border: #E3D9C2 !important;
+      --accent-primary: #9C7A35 !important;
+      --accent-success: #1F6F4A !important;
+      --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.08) !important;
+    }
+    body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    h1, .section-title, h3 { font-family: 'Source Serif 4', Georgia, serif; letter-spacing: -0.01em; }
+    .faq-item{background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;}
+    .faq-item summary{padding:16px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;}
+    .faq-item .faq-answer{padding:0 16px 16px;font-size:14px;line-height:1.7;color:var(--text-secondary);}
+    .calc-result { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 20px; margin-top: 20px; }
+    .res-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #d1fae5;font-size:14px;color:var(--text-secondary);}
+    .res-row b{color:var(--text-primary);white-space:nowrap;}
+    .res-row.total{border-bottom:none;font-size:16px;font-weight:700;color:var(--text-primary);padding-top:12px;}
+    .res-row.total b{font-size:20px;}
+    .res-note{font-size:13px;color:var(--text-secondary);line-height:1.6;margin:12px 0 0;}
+    @media(max-width:768px) { .hero { padding: 24px 0 20px !important; } }
+
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content" style="display:flex;justify-content:space-between;align-items:center;height:60px;">
+        <a href="/" class="logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+          <picture><source srcset="/logo.avif" type="image/avif"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="CartasApp" style="height:42px;width:auto;"></picture>
+          <span style="font-weight:800;font-size:20px;color:var(--text-primary);letter-spacing:-0.5px;">CartasApp</span>
+        </a>
+        <div class="nav-actions"></div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero letterhead" style="padding:44px 0 28px;">
+      <div class="container">
+        <div class="hero-content">
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;"><span
+              class="seal-mark seal-hero" aria-hidden="true"><svg viewBox="0 0 100 100" width="60" height="60">
+                <defs>
+                  <path id="sealRing" d="M 50,50 m -40,0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" />
+                </defs>
+                <circle cx="50" cy="50" r="46" fill="none" stroke="#9C7A35" stroke-width="1.2" />
+                <circle cx="50" cy="50" r="37" fill="none" stroke="#9C7A35" stroke-width="2.5" />
+                <path d="M50 35 l4.6 9.4 10.3 1.5-7.5 7.3 1.8 10.2-9.2-4.9-9.2 4.9 1.8-10.2-7.5-7.3 10.3-1.5z"
+                  fill="#9C7A35" /><text font-family="'IBM Plex Mono', monospace" font-size="6.4" fill="#14213D"
+                  letter-spacing="1.6">
+                  <textPath href="#sealRing" startOffset="1%">FÉRIAS · 1/3 · ABONO · CLT ·</textPath>
+                </text>
+              </svg></span>
+            <div style="text-align:left;">
+              <div
+                style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.06em;color:#6B5523;text-transform:uppercase;">
+                Grátis · Sem cadastro</div>
+              <div style="font-size:12px;color:#5C6470;margin-top:2px;">CLT · Tabelas INSS e IRRF 2026</div>
+            </div>
+          </div>
+
+          <h1 style="line-height:1.15;margin-bottom:14px;">Calculadora de Férias</h1>
+          <p class="hero-subtitle"
+            style="font-size:16px;margin-bottom:25px;line-height:1.6;color:#475569;max-width:600px;margin-left:auto;margin-right:auto;">
+            Descubra em segundos quanto você vai receber de férias: dias de direito, adicional de 1/3, abono pecuniário e os descontos de INSS e IRRF.</p>
+
+          <div class="hero-badges-wrap"
+            style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px;">
+            <div
+              style="font-size:12px;display:inline-flex;align-items:center;gap:6px;color:#14213D;background:#F6F1E4;padding:6px 10px;border-radius:999px;border:1px solid #E3D9C2;">
+              100% grátis</div>
+            <div
+              style="font-size:12px;display:inline-flex;align-items:center;gap:6px;color:#14213D;background:#fef3c7;padding:6px 10px;border-radius:999px;border:1px solid #fde68a;">
+              Resultado na hora</div>
+          </div>
+
+          <div class="hero-actions" style="display:flex;flex-direction:column;align-items:center;">
+            <a href="#calcArea" class="btn btn-primary" onclick="scrollToCalc(event)"
+              style="width:100%;max-width:320px;margin:0 auto;display:block;font-size:16px;padding:14px;background-color:#14213D;border-color:#14213D;">CALCULAR AGORA →</a>
+          </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div style="max-width:800px;margin:0 auto;">
+          <div class="card">
+            <div id="calcArea">
+              <div style="margin-bottom:24px;text-align:center;">
+                <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;margin-top:0;">Preencha os campos
+                  abaixo. O cálculo usa as regras da CLT e as tabelas de INSS e IRRF vigentes em 2026.</p>
+              </div>
+
+              <div id="calcError"
+                style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:14px;color:#991b1b;line-height:1.5;">
+                <span id="calcErrorMsg"></span></div>
+
+
+              <label class="label" for="salario">Salário bruto mensal <span class="required-star">*</span></label>
+              <input class="input" id="salario" placeholder="R$ 3.000,00" inputmode="numeric"
+                oninput="this.value=maskCurrency(this.value)" />
+
+              <label class="label" for="media">Média mensal de variáveis (horas extras, comissões, adicionais)</label>
+              <input class="input" id="media" placeholder="R$ 0,00" inputmode="numeric"
+                oninput="this.value=maskCurrency(this.value)" />
+              <p class="small" style="margin-top:4px;color:var(--text-muted);">A remuneração das férias é o salário da data da concessão, com a média das variáveis do período aquisitivo (CLT, art. 142). Se não houver, deixe em branco.</p>
+
+              <label class="label" for="faltas">Faltas injustificadas no período aquisitivo <span class="required-star">*</span></label>
+              <input class="input" id="faltas" placeholder="Ex.: 0" inputmode="numeric" type="number" min="0" max="60" value="0" />
+              <p class="small" style="margin-top:4px;color:var(--text-muted);">Só as faltas injustificadas reduzem os dias de férias (CLT, art. 130). Faltas justificadas, atestado e licença não entram na conta.</p>
+
+              <label class="label" for="dias_gozar">Dias de férias a gozar</label>
+              <input class="input" id="dias_gozar" placeholder="Deixe em branco para usar todos os dias de direito" inputmode="numeric" type="number" min="0" max="30" />
+              <p class="small" style="margin-top:4px;color:var(--text-muted);">Se você vai fracionar as férias, informe quantos dias vai gozar agora. O restante fica para depois.</p>
+
+              <label class="label" for="vender">Vender 1/3 das férias (abono pecuniário)?</label>
+              <select class="input" id="vender">
+                <option value="nao">Não, vou gozar todos os dias</option>
+                <option value="sim">Sim, quero vender até 1/3 dos dias</option>
+              </select>
+              <p class="small" style="margin-top:4px;color:var(--text-muted);">O abono pecuniário é um direito seu (CLT, art. 143): até 1/3 dos dias de direito pode virar dinheiro, sem desconto de INSS, FGTS ou IRRF. O pedido é seu, por escrito, até 15 dias antes do fim do período aquisitivo.</p>
+
+              <label class="label" for="dependentes">Número de dependentes para o IRRF</label>
+              <input class="input" id="dependentes" placeholder="Ex.: 0" inputmode="numeric" type="number" min="0" max="10" value="0" />
+
+              <label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--text-secondary);line-height:1.5;">
+                <input type="checkbox" id="vencidas" style="margin-top:3px;" />
+                <span>Minhas férias estão vencidas (o período para conceder já passou — dobra o valor)</span>
+              </label>
+
+
+              <div class="form-navigation" style="margin-top:24px;">
+                <button type="button" class="btn btn-primary" id="btnCalcular"
+                  style="width:100%;font-size:1.1em;padding:14px 24px;">Calcular</button>
+              </div>
+
+
+              <div id="calcResult" class="calc-result" style="display:none;">
+                <h3 style="margin:0 0 12px;font-size:18px;color:var(--text-primary);">Suas férias estimadas</h3>
+                <div id="resRows"></div>
+                <div class="res-row total"><span>Líquido total a receber</span><b id="resLiquido">R$ 0,00</b></div>
+                <p id="resNote" class="res-note"></p>
+              </div>
+
+            </div>
+
+
+            <div class="article-cta article-cta-urgent" style="margin: 2.5em 0;">
+              <h3>Vai sair de férias? Confira os outros valores</h3>
+              <p>Quem planeja as férias costuma querer saber também o 13º do ano e o que receberia numa rescisão — calcule os dois grátis.</p>
+              <a href="/calculadora-decimo-terceiro.html" class="btn btn-primary"
+                style="width: 100%; max-width: 400px; padding: 14px 24px; font-size: 16px; font-weight: 600;">Calcular meu 13º salário</a>
+              <p style="margin-top:14px;font-size:13px;color:var(--text-secondary);">Ou veja:<br />
+                <a href="/calculadora-rescisao.html">Calculadora de Rescisão</a> ·
+                <a href="/recibo.html">Gerar recibo de pagamento (R$ 9,90)</a>
+              </p>
+            </div>
+
+
+            <div style="margin-top:40px;padding-top:24px;border-top:1px solid var(--border);">
+              <h2 class="section-title"
+                style="text-align:center;font-size:22px;margin-bottom:20px;color:var(--text-primary);">Como funciona o cálculo</h2>
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+                <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;">
+                  <div style="font-weight:700;font-size:15px;color:var(--text-primary);margin-bottom:6px;">Dias de direito pelas faltas</div>
+                  <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">Até 5 faltas injustificadas: 30 dias. De 6 a 14: 24 dias. De 15 a 23: 18 dias. De 24 a 32: 12 dias. Acima de 32 faltas: nenhum dia de férias no período (CLT, art. 130).</div>
+                </div>
+                <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;">
+                  <div style="font-weight:700;font-size:15px;color:var(--text-primary);margin-bottom:6px;">Abono pecuniário: dinheiro sem desconto</div>
+                  <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">Você pode vender até 1/3 dos dias de férias (30 dias viram até 10 vendidos). O abono recebe o valor dos dias mais 1/3 — e não desconta INSS, FGTS nem IRRF. Por isso o líquido total fica maior quando há venda.</div>
+                </div>
+                <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;">
+                  <div style="font-weight:700;font-size:15px;color:var(--text-primary);margin-bottom:6px;">Férias em dobro: só por atraso na concessão</div>
+                  <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">Se a empresa não concede as férias dentro dos 12 meses seguintes ao período aquisitivo, paga tudo em dobro (CLT, art. 137). Só o atraso no pagamento, com as férias gozadas no prazo, não gera dobra.</div>
+                </div>
+              </div>
+              <p style="margin-top:16px;font-size:13px;color:var(--text-secondary);text-align:center;">Pagamento: até <strong>2 dias antes</strong> do início das férias (CLT, art. 145). Fracionamento: em até 3 períodos por acordo, um deles com no mínimo 14 dias corridos; menores de 18 e maiores de 50 gozam de uma só vez. Base legal: CLT, arts. 130, 134, 137, 142, 143 e 145, e tabelas INSS/IRRF 2026.
+              </p>
+
+            </div>
+
+            <div style="margin-top:40px;padding-top:24px;border-top:1px solid var(--border);">
+              <div
+                style="background:rgba(156,122,53,0.12);border:1px solid rgba(156,122,53,0.25);border-radius:12px;padding:16px;margin-bottom:16px;">
+                <p class="small" style="margin:0;color:var(--text-secondary);"><strong>Aviso importante:</strong> Os valores são uma <strong>estimativa</strong> calculada com base nos dados informados e na legislação vigente em 2026 (CLT, Lei 4.090/1962, Lei 12.506/2011, tabelas INSS/IRRF 2026). Não constituem consultoria jurídica, contábil ou cálculo oficial — convenções coletivas, adicionais e situações específicas podem alterar o resultado. Confira o valor exato no seu holerite, no termo de rescisão ou com um contador. O CartasApp é uma ferramenta tecnológica privada para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos documentos oficiais e não possuímos vínculo com o Governo, Tribunais ou Cartórios.</p>
+              </div>
+              <div class="small" style="margin-bottom:16px;">
+                <p class="small" style="margin:0;"><strong>Nota legal:</strong> O CartasApp é uma ferramenta tecnológica
+                  privada para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos
+                  documentos oficiais e não possuímos vínculo com o Governo, Tribunais ou Cartórios.</p>
+              </div>
+            </div>
+
+            <div style="margin-top:40px;padding-top:24px;border-top:1px solid var(--border);">
+              <h2 class="section-title"
+                style="text-align:center;font-size:22px;margin-bottom:20px;color:var(--text-primary);">Perguntas
+                Frequentes</h2>
+              <div class="faq-item"><summary>Quantos dias de férias eu tenho direito?</summary><div class="faq-answer">Depende das faltas injustificadas no período aquisitivo de 12 meses: até 5 faltas dão 30 dias; de 6 a 14 faltas, 24 dias; de 15 a 23, 18 dias; de 24 a 32, 12 dias; acima de 32 faltas, nenhum dia (CLT, art. 130). Faltas justificadas, com atestado ou licença, não reduzem os dias.</div></div>
+              <div class="faq-item"><summary>Vale a pena vender 1/3 das férias?</summary><div class="faq-answer">Financeiramente, sim: o abono pecuniário (valor dos dias vendidos + 1/3) não tem desconto de INSS, FGTS nem IRRF, então o líquido total fica maior do que gozando todos os dias. Mas você abre mão de dias de descanso — a decisão é sua, por escrito, até 15 dias antes do fim do período aquisitivo, e a empresa não pode impor a venda.</div></div>
+              <div class="faq-item"><summary>O que é o 1/3 de férias?</summary><div class="faq-answer">É o adicional constitucional de um terço sobre a remuneração das férias (Constituição, art. 7º, XVII). Quem ganha R$ 3.000,00 recebe R$ 3.000,00 de férias mais R$ 1.000,00 de adicional, totalizando R$ 4.000,00 brutos antes dos descontos. O 1/3 das férias gozadas entra no cálculo do INSS e do IRRF.</div></div>
+              <div class="faq-item"><summary>Quando as férias são pagas em dobro?</summary><div class="faq-answer">Quando a empresa concede as férias depois do período concessivo — os 12 meses seguintes ao período aquisitivo (CLT, art. 137). Nesse caso, férias e 1/3 são pagos em dobro. Só o atraso no pagamento, com as férias gozadas dentro do prazo, não gera dobra.</div></div>
+            </div>
+
+            <div class="container" style="margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border);">
+              <h3 style="font-size: 16px; color: var(--text-primary); margin-bottom: 12px;">Calculadoras e guias relacionados:
+              </h3>
+              <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px;">
+                <a href="/calculadora-rescisao.html" style="color: var(--accent-primary); text-decoration: underline;">Calculadora de Rescisão</a><a href="/calculadora-decimo-terceiro.html" style="color: var(--accent-primary); text-decoration: underline;">Calculadora de 13º Salário</a><a href="/calculadora-multa-academia.html" style="color: var(--accent-primary); text-decoration: underline;">Calculadora de Multa de Academia</a><a href="/recibo.html" style="color: var(--accent-primary); text-decoration: underline;">Gerar recibo de pagamento (R$ 9,90)</a><a href="/mapa-do-site.html" style="color: var(--accent-primary); text-decoration: underline;">Ver todos os guias</a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <p>Este site não presta aconselhamento jurídico. Aviso Legal: o CartasApp é uma ferramenta tecnológica privada
+          para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos documentos
+          oficiais e não possuímos qualquer vínculo com o Governo, Tribunais ou Cartórios.</p>
+        <p style="margin-top:10px;">CartasApp &copy; 2026 &middot; <a href="/termos.html" class="footer-link">Termos de
+            Uso</a> &middot; <a href="/privacidade.html" class="footer-link">Política de Privacidade</a> &middot; <a
+            href="/sobre.html" class="footer-link">Sobre</a> &middot; <a href="/mapa-do-site.html"
+            class="footer-link">Mapa do Site</a> &middot; <a href="/calculadora-rescisao.html"
+            class="footer-link">Calculadora de Rescisão</a> &middot; <a href="/calculadora-ferias.html"
+            class="footer-link">Calculadora de Férias</a> &middot; <a href="/calculadora-decimo-terceiro.html"
+            class="footer-link">Calculadora de 13º Salário</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/5547988616874" class="whatsapp-float" target="_blank" aria-label="Conversar no WhatsApp"><svg
+      viewBox="0 0 24 24" class="whatsapp-icon">
+      <path
+        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+    </svg></a>
+
+  <script src="/utm.js" defer></script>
+  <script>
+
+    function scrollToCalc(e) { e.preventDefault(); document.getElementById('calcArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    function maskCurrency(v) { v = (v || '').replace(/\D/g, ''); if (v === '') return ''; var n = parseInt(v, 10); return 'R$ ' + (n / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function parseBRL(v) {
+      v = (v || '').replace(/[^\d.,]/g, '');
+      if (!v) return NaN;
+      if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.');
+      return parseFloat(v);
+    }
+    function fmtBRL(n) { return 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function round2(n) { return Math.round(n * 100) / 100; }
+    // INSS 2026 — progressivo por faixa (Portaria MPS/MF nº 13/2026). Teto R$ 8.475,55.
+    function inss2026(base) {
+      base = Math.min(base, 8475.55); var t = 0;
+      t += Math.min(base, 1621) * 0.075;
+      if (base > 1621) t += (Math.min(base, 2902.84) - 1621) * 0.09;
+      if (base > 2902.84) t += (Math.min(base, 4354.27) - 2902.84) * 0.12;
+      if (base > 4354.27) t += (base - 4354.27) * 0.14;
+      return round2(t);
+    }
+    // IRRF mensal 2026 (Lei 15.191/2025) + redutor Lei 15.270/2025.
+    // base = rendimento tributável já com as deduções; rendimento = bruto tributável do mês.
+    function irrf2026(base, rendimento) {
+      var ir = 0;
+      if (base <= 2428.80) ir = 0;
+      else if (base <= 2826.65) ir = base * 0.075 - 182.16;
+      else if (base <= 3751.05) ir = base * 0.15 - 394.16;
+      else if (base <= 4664.68) ir = base * 0.225 - 675.49;
+      else ir = base * 0.275 - 908.73;
+      ir = Math.max(0, ir);
+      var red = 0;
+      if (rendimento <= 5000) red = Math.min(312.89, ir);
+      else if (rendimento <= 7350) red = Math.max(0, 978.62 - 0.133145 * rendimento);
+      return round2(Math.max(0, ir - red));
+    }
+    function showErr(msg) {
+      var box = document.getElementById('calcError');
+      document.getElementById('calcErrorMsg').textContent = msg;
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function hideErr() { document.getElementById('calcError').style.display = 'none'; }
+    function fmtDateBR(d) {
+      return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+    }
+    function parseDate(v) { var p = (v || '').split('-'); if (p.length !== 3) return null; return new Date(+p[0], +p[1] - 1, +p[2]); }
+
+
+    function diasDireito(faltas) {
+      if (faltas <= 5) return 30;
+      if (faltas <= 14) return 24;
+      if (faltas <= 23) return 18;
+      if (faltas <= 32) return 12;
+      return 0;
+    }
+
+    document.getElementById('btnCalcular').addEventListener('click', function () {
+      hideErr();
+      var salario = parseBRL(document.getElementById('salario').value);
+      var media = parseBRL(document.getElementById('media').value); if (isNaN(media)) media = 0;
+      var faltas = parseInt(document.getElementById('faltas').value, 10);
+      var diasGozarIn = parseInt(document.getElementById('dias_gozar').value, 10);
+      var vender = document.getElementById('vender').value === 'sim';
+      var dep = parseInt(document.getElementById('dependentes').value, 10); if (isNaN(dep)) dep = 0;
+      var vencidas = document.getElementById('vencidas').checked;
+      var msg = '';
+      if (isNaN(salario) || salario <= 0) msg = 'Informe o salário bruto mensal.';
+      else if (media < 0) msg = 'A média de variáveis não pode ser negativa.';
+      else if (isNaN(faltas) || faltas < 0 || faltas > 60) msg = 'Informe as faltas injustificadas (0 a 60).';
+      if (msg) { showErr(msg); return; }
+
+      var R = round2(salario + media);
+      var direito = diasDireito(faltas);
+      var maxVenda = Math.floor(direito / 3);
+      var diasVendidos = vender ? maxVenda : 0;
+      var diasGozar = isNaN(diasGozarIn) ? direito - diasVendidos : Math.min(Math.max(0, diasGozarIn), direito - diasVendidos);
+      var diaria = round2(R / 30);
+      var ferGozadas = round2(diaria * diasGozar);
+      var terc = round2(ferGozadas / 3);
+      var abono = round2(diaria * diasVendidos * 4 / 3);
+      var mult = vencidas ? 2 : 1;
+      var ferGozadasCalc = round2(ferGozadas * mult);
+      var tercCalc = round2(terc * mult);
+      var baseTrib = round2(ferGozadasCalc + tercCalc);
+      var inss = inss2026(baseTrib);
+      var baseIrrf = round2(baseTrib - Math.max(inss + 189.59 * dep, 607.20));
+      var irrf = irrf2026(Math.max(0, baseIrrf), baseTrib);
+      var bruto = round2(baseTrib + abono);
+      var liquido = round2(bruto - inss - irrf);
+
+      var rows = '';
+      function row(l, v) { rows += '<div class="res-row"><span>' + l + '</span><b>' + (typeof v === 'number' ? fmtBRL(v) : v) + '</b></div>'; }
+      row('Dias de direito (' + faltas + ' falta(s) injustificada(s))', direito + ' dias');
+      row('Férias gozadas (' + diasGozar + ' dia(s))', ferGozadasCalc);
+      row('Adicional de 1/3', tercCalc);
+      if (diasVendidos > 0) row('Abono pecuniário (' + diasVendidos + ' dia(s) vendido(s) + 1/3, isento)', abono);
+      row('Total bruto', bruto);
+      row('INSS', -inss);
+      if (irrf > 0) row('IRRF', -irrf);
+      document.getElementById('resRows').innerHTML = rows;
+      document.getElementById('resLiquido').textContent = fmtBRL(liquido);
+      var note = 'Remuneração diária: ' + fmtBRL(diaria) + '. ';
+      if (vencidas) note += 'Férias vencidas: férias e 1/3 pagos em dobro (CLT, art. 137). O abono não dobra. ';
+      if (diasVendidos > 0) note += 'O abono pecuniário não teve desconto de INSS, FGTS ou IRRF — por isso o líquido é maior do que gozando todos os dias. ';
+      if (diasGozar < direito - diasVendidos) note += 'Você informou ' + diasGozar + ' dia(s) a gozar; restam ' + (direito - diasVendidos - diasGozar) + ' dia(s) de direito para depois. ';
+      note += 'Pagamento até 2 dias antes do início das férias. O redutor do IRRF da Lei 15.270/2025 já foi aplicado (rendimento mensal até R$ 5.000,00 tem o imposto zerado).';
+      document.getElementById('resNote').textContent = note;
+      var res = document.getElementById('calcResult');
+      res.style.display = 'block';
+      setTimeout(function () { res.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
+      if (typeof gtag === 'function') { gtag('event', 'calcular_ferias', { 'event_category': 'engagement', 'value': Math.round(liquido * 100) / 100, 'currency': 'BRL' }); }
+    });
+
+    if (typeof gtag === 'function') { /* evento disparado no clique de calcular */ }
+  </script>
+</body>
+
+</html>
