@@ -830,11 +830,103 @@
         </div>
 
         <!-- ===== SEGURO VIAGEM (só para autorização de viagem) ===== -->
-        <div id="seguro-box" style="display:none; margin-top: 14px; padding: 24px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px;">
-            <h3 style="margin-top: 0;">Viagem marcada? Aproveite e contrate o seguro viagem</h3>
-            <p>Com um ótimo preço, o seguro viagem cobre despesas médicas, extravio de bagagem e cancelamento — e em vários destinos, como os países do Espaço Schengen, ele é obrigatório para entrar. Faça uma cotação online e compare as coberturas antes de embarcar.</p>
-            <a href="https://www.seguroviagem.srv.br/?ag=ZcAysP3eqa" class="btn btn-primary" target="_blank" rel="sponsored noopener">Cotar seguro viagem</a>
-            <p class="small" style="margin: 12px 0 0; color: var(--text-muted);">Link de afiliado: você não paga nada a mais por contratar por aqui, e o CartasApp recebe uma comissão.</p>
+        <style>
+            #seguro-box {
+                display: none;
+                margin-top: 20px;
+                padding: 22px 20px;
+                background: var(--card-bg);
+                border: 1px solid var(--border);
+                border-left: 4px solid #14213D;
+                border-radius: 12px;
+                box-shadow: var(--shadow-md);
+            }
+            .seguro-eyebrow {
+                display: inline-block;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: #ffffff;
+                background: #14213D;
+                padding: 4px 10px;
+                border-radius: 6px;
+                margin-bottom: 10px;
+            }
+            #seguro-box h3 {
+                margin: 0 0 8px;
+                font-size: 1.15rem;
+                line-height: 1.3;
+                color: var(--text-primary);
+            }
+            .seguro-desc {
+                margin: 0 0 14px;
+                font-size: 0.95rem;
+                line-height: 1.45;
+                color: var(--text-secondary);
+            }
+            .seguro-checks {
+                list-style: none;
+                padding: 0;
+                margin: 0 0 18px;
+                display: grid;
+                gap: 8px;
+                font-size: 0.9rem;
+                color: var(--text-primary);
+            }
+            .seguro-checks li::before {
+                content: "✓";
+                display: inline-block;
+                font-weight: 700;
+                color: #14213D;
+                margin-right: 8px;
+            }
+            #seguro-box .seguro-cta {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                padding: 13px 20px;
+                background: #14213D;
+                color: #ffffff;
+                font-weight: 600;
+                font-size: 0.98rem;
+                border-radius: 8px;
+                text-decoration: none;
+                transition: background 0.2s ease;
+            }
+            #seguro-box .seguro-cta:hover {
+                background: #1e315c;
+                color: #ffffff;
+            }
+            .seguro-trust {
+                margin: 10px 0 0;
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                text-align: center;
+            }
+            @media (min-width: 640px) {
+                #seguro-box .seguro-cta { width: auto; }
+                .seguro-trust { text-align: left; }
+            }
+            html[data-theme="dark"] #seguro-box {
+                border-left-color: #3b82f6;
+            }
+            html[data-theme="dark"] #seguro-box .seguro-checks li::before {
+                color: #93c5fd;
+            }
+        </style>
+        <div id="seguro-box" style="display:none;">
+            <span class="seguro-eyebrow">Checklist de embarque</span>
+            <h3>Autorização pronta. Já resolveu o seguro viagem?</h3>
+            <p class="seguro-desc">Compare preços e coberturas de várias seguradoras em menos de 1 minuto pela Real Seguro Viagem — inclusive para destinos com exigência de € 30.000, como o Espaço Schengen.</p>
+            <ul class="seguro-checks">
+                <li>Despesas médicas e hospitalares, bagagem e cancelamento</li>
+                <li>Remarcação ilimitada até 24h antes do início da vigência</li>
+                <li>Pagamento em até 12x sem juros no cartão, Pix ou boleto</li>
+            </ul>
+            <a href="https://www.seguroviagem.srv.br/?ag=ZcAysP3eqa" class="seguro-cta" target="_blank" rel="sponsored noopener">Comparar seguro viagem agora →</a>
+            <p class="seguro-trust">Real Seguro Viagem · Nota 9,9 no Reclame Aqui (Certificado RA1000)</p>
         </div>
 
         <!-- ===== AVALIAÇÃO (pós-compra) ===== -->
