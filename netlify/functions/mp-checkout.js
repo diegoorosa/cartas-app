@@ -3,19 +3,55 @@
 const { createClient } = require('@supabase/supabase-js');
 const crypto = require('crypto');
 
-// Simple in-memory rate limiter (10 req/min/IP)
-const rateLimitStore = new Map();
-const RATE_LIMIT_WINDOW = 60 * 1000; // 1 min
-const RATE_LIMIT_MAX = 10;
+// --- RATE LIMIT DO CHECKOUT (dez/2026) ---
+// O contador fica no Supabase (tabela public.mp_checkout_rate_limit_hits,
+// migração netlify/functions/migrations/003_create_mp_checkout_rate_limit_hits.sql)
+// porque o contador em memória era por instância serverless e nunca
+// acumulava. O IP é lido como no generate-doc (x-forwarded-for primeiro):
+// na Vercel não existe x-nf-client-connection-ip — sem isso, todos os
+// pedidos cairiam no mesmo balde 'unknown'.
+// Se o Supabase falhar, falha ABERTO (log + permite): o limite é
+// anti-abuso, e o checkout nunca pode quebrar por causa dele.
+const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 min
+const RATE_LIMIT_MAX = 10; // 10 checkouts/min/IP
+const RATE_LIMIT_TABLE = 'mp_checkout_rate_limit_hits';
 
-function checkRateLimit(ip) {
-  const now = Date.now();
-  const windowStart = now - RATE_LIMIT_WINDOW;
-  const requests = (rateLimitStore.get(ip) || []).filter(t => t > windowStart);
-  if (requests.length >= RATE_LIMIT_MAX) return false;
-  requests.push(now);
-  rateLimitStore.set(ip, requests);
-  return true;
+function getClientIp(event) {
+  const h = (event && event.headers) || {};
+  const forwarded = (h['x-forwarded-for'] || '').split(',')[0].trim();
+  if (forwarded) return forwarded;
+  if (h['x-nf-client-connection-ip']) return h['x-nf-client-connection-ip'];
+  if (h['x-real-ip']) return h['x-real-ip'];
+  return 'unknown';
+}
+
+async function checkRateLimit(ip) {
+  try {
+    const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+    const { count, error } = await supabase
+      .from(RATE_LIMIT_TABLE)
+      .select('id', { count: 'exact', head: true })
+      .eq('ip', ip)
+      .gt('created_at', windowStart);
+    if (error) throw error;
+    if ((count || 0) >= RATE_LIMIT_MAX) return false;
+    const { error: insertError } = await supabase
+      .from(RATE_LIMIT_TABLE)
+      .insert({ ip });
+    if (insertError) throw insertError;
+    // Limpeza oportunista (fire-and-forget): apaga registros com mais de 1h.
+    supabase
+      .from(RATE_LIMIT_TABLE)
+      .delete()
+      .lt('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())
+      .then(() => {})
+      .catch(() => {});
+    return true;
+  } catch (e) {
+    console.error('[mp-checkout] rate limit (Supabase) falhou — permitindo (fail-open):', e && e.message);
+    return true;
+  }
 }
 
 // Mapeamento de preços completo — extraído para price-map.js (fonte única,
@@ -85,9 +121,9 @@ exports.handler = async (event) => {
     try {
         if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method not allowed' };
 
-        // Rate limiting: 10 req/min/IP
-        const clientIp = event.headers['x-nf-client-connection-ip'] || 'unknown';
-        if (!checkRateLimit(clientIp)) {
+        // Rate limiting: 10 req/min/IP (contador compartilhado no Supabase)
+        const clientIp = getClientIp(event);
+        if (!(await checkRateLimit(clientIp))) {
           return { statusCode: 429, body: 'Too many requests' };
         }
 
