@@ -253,12 +253,13 @@
     <script>
         function maskCPF(v) { v = (v || '').replace(/\D/g, '').slice(0, 11); v = v.replace(/(\d{3})(\d)/, '$1.$2'); v = v.replace(/(\d{3})(\d)/, '$1.$2'); v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2'); return v; } function isValidCPF(cpf) { var s = (cpf || '').replace(/\D/g, ''); if (s.length !== 11) return false; if (/^(\d)\1{10}$/.test(s)) return false; var i, sum = 0, rest; for (i = 1; i <= 9; i++)sum += parseInt(s.substring(i - 1, i)) * (11 - i); rest = (sum * 10) % 11; if (rest === 10 || rest === 11) rest = 0; if (rest !== parseInt(s.substring(9, 10))) return false; sum = 0; for (i = 1; i <= 10; i++)sum += parseInt(s.substring(i - 1, i)) * (12 - i); rest = (sum * 10) % 11; if (rest === 10 || rest === 11) rest = 0; if (rest !== parseInt(s.substring(10, 11))) return false; return true; } function maskDate(v) { v = (v || '').replace(/\D/g, '').slice(0, 8); if (v.length >= 5) v = v.replace(/(\d{2})(\d{2})(\d{1,4})/, '$1/$2/$3'); else if (v.length >= 3) v = v.replace(/(\d{2})(\d{1,2})/, '$1/$2'); return v; } function isValidDateBR(s) { if (!/^\d{2}\/\d{2}\/\d{4}$/.test(s || '')) return false; var d = parseInt(s.substr(0, 2), 10), m = parseInt(s.substr(3, 2), 10), y = parseInt(s.substr(6, 4), 10); if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false; var md = [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; if (d > md[m - 1]) return false; return true; }
         var ids = ['nome', 'cpf', 'email', 'telefone', 'loja', 'pedido', 'valor', 'data_compra', 'previsao_entrega', 'motivo', 'itens', 'cidade_uf', 'observacoes']; var SAVE_KEY = 'consumo_form_v1'; function saveForm() { var o = {}; for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el) o[ids[i]] = el.value; } localStorage.setItem(SAVE_KEY, JSON.stringify(o)); } function loadForm() { try { var o = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); for (var k in o) { if (document.getElementById(k)) document.getElementById(k).value = o[k]; } } catch (e) { } } function attachAutosave() { for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el) { el.addEventListener('input', saveForm); el.addEventListener('change', saveForm); } } } document.getElementById('cpf').addEventListener('input', function () { this.value = maskCPF(this.value); }); var dateIds = ['data_compra', 'previsao_entrega']; for (var i = 0; i < dateIds.length; i++) { var e = document.getElementById(dateIds[i]); if (e) { e.addEventListener('input', function (ev) { ev.target.value = maskDate(ev.target.value); }); } }
-        function getPayload() { var cpfEl = document.getElementById('cpf'); cpfEl.value = maskCPF(cpfEl.value); return { tipo: 'consumo', slug: 'carta-consumo-generico', nome: document.getElementById('nome').value.trim(), cpf: document.getElementById('cpf').value.trim(), email: document.getElementById('email').value.trim(), telefone: document.getElementById('telefone').value.trim(), loja: document.getElementById('loja').value.trim(), pedido: document.getElementById('pedido').value.trim(), valor: document.getElementById('valor').value.trim(), data_compra: document.getElementById('data_compra').value.trim(), previsao_entrega: document.getElementById('previsao_entrega').value.trim(), motivo: document.getElementById('motivo').value, itens: document.getElementById('itens').value.trim(), cidade_uf: document.getElementById('cidade_uf').value.trim(), observacoes: document.getElementById('observacoes').value.trim(), utm: (window.LMUTM ? LMUTM.get() : {}) }; } function validateAll(p) { var ok = true; var cpfOk = isValidCPF(p.cpf); document.getElementById('err_cpf').style.display = cpfOk ? 'none' : 'block'; if (!cpfOk) ok = false; if (!p.nome || !p.loja || !p.cidade_uf || !p.itens) ok = false; // Email obrigatório if (!p.email || !p.email.includes('@')) { ok = false; var emailInput = document.getElementById('email'); if (emailInput) emailInput.style.borderColor = 'var(--accent-error)'; } else { var emailInput = document.getElementById('email'); if (emailInput) emailInput.style.borderColor = ''; } if (p.data_compra && !isValidDateBR(p.data_compra)) { document.getElementById('err_data_compra').style.display = 'block'; ok = false; } else { document.getElementById('err_data_compra').style.display = 'none'; } return ok; }
+        function getPayload() { var cpfEl = document.getElementById('cpf'); cpfEl.value = maskCPF(cpfEl.value); return { tipo: 'consumo', slug: 'carta-consumo-generico', nome: document.getElementById('nome').value.trim(), cpf: document.getElementById('cpf').value.trim(), email: document.getElementById('email').value.trim(), telefone: document.getElementById('telefone').value.trim(), loja: document.getElementById('loja').value.trim(), pedido: document.getElementById('pedido').value.trim(), valor: document.getElementById('valor').value.trim(), data_compra: document.getElementById('data_compra').value.trim(), previsao_entrega: document.getElementById('previsao_entrega').value.trim(), motivo: document.getElementById('motivo').value, itens: document.getElementById('itens').value.trim(), cidade_uf: document.getElementById('cidade_uf').value.trim(), observacoes: document.getElementById('observacoes').value.trim(), utm: (window.LMUTM ? LMUTM.get() : {}) }; } function validateAll(p) { var ok = true; var cpfOk = isValidCPF(p.cpf); document.getElementById('err_cpf').style.display = cpfOk ? 'none' : 'block'; if (!cpfOk) ok = false; if (!p.nome || !p.loja || !p.cidade_uf || !p.itens) ok = false; /* Email obrigatório */ if (!p.email || !p.email.includes('@')) { ok = false; var emailInput = document.getElementById('email'); if (emailInput) emailInput.style.borderColor = 'var(--accent-error)'; } else { var emailInput = document.getElementById('email'); if (emailInput) emailInput.style.borderColor = ''; } if (p.data_compra && !isValidDateBR(p.data_compra)) { document.getElementById('err_data_compra').style.display = 'block'; ok = false; } else { document.getElementById('err_data_compra').style.display = 'none'; } return ok; }
 
         function captureLead(p) { if (!p.email) return; fetch('/api/capture-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: p.email, telefone: p.telefone, nome: p.nome, slug: 'carta-consumo-generico', payload: p }) }).catch(function (e) { console.log('Lead capture bg error', e); }); }
 
         var btnPreview = document.getElementById('btnPreview'); var btnPagar = document.getElementById('btnPagar'); var previewWrap = document.getElementById('previewWrap'); var previewBox = document.getElementById('previewBox');
         var paySection = document.getElementById('paySection');
+        var previewGerada = false;
 
         function checkCooldown() { var last = localStorage.getItem('last_preview_ts'); if (last && (Date.now() - parseInt(last)) < 30000) { alert('Aguarde 30s para gerar novamente.'); return false; } return true; }
 
@@ -323,6 +324,7 @@
                     localStorage.setItem('pendingPayload', JSON.stringify(p));
                     localStorage.setItem('last_preview_ts', Date.now());
                     btnPagar.disabled = false;
+                    previewGerada = true;
 
                 } catch (e) {
                     if (!vaiTentarDeNovo) {
@@ -341,6 +343,38 @@
             }
             tentarGerar(1);
         });
+
+        // Se o usuário mudar qualquer campo depois de gerar a prévia,
+        // a prévia antiga fica desatualizada: esconde ela e mostra o botão
+        // de novo, para gerar outra prévia com os dados novos.
+        var previewBtnAreaEl = document.getElementById('previewBtnArea');
+        var previewBtnAreaDisplay = previewBtnAreaEl ? (window.getComputedStyle ? getComputedStyle(previewBtnAreaEl).display : 'block') : '';
+        function marcarPreviaDesatualizada() {
+            if (!previewGerada) return;
+            previewGerada = false;
+            previewWrap.style.display = 'none';
+            paySection.style.display = 'none';
+            btnPagar.disabled = true;
+            if (previewBtnAreaEl) previewBtnAreaEl.style.display = previewBtnAreaDisplay;
+            btnPreview.style.display = 'block';
+            btnPreview.disabled = false;
+            btnPreview.style.opacity = '1';
+            btnPreview.style.cursor = 'pointer';
+            btnPreview.textContent = '↻ Gerar outra prévia';
+            var wa = document.querySelector('.whatsapp-float');
+            if (wa) wa.classList.remove('wa-hidden');
+            var sb = document.querySelector('.sticky-bottom-bar');
+            if (sb) sb.classList.remove('sb-hidden');
+        }
+        (function () {
+            var formArea = document.getElementById('formArea');
+            if (!formArea) return;
+            var campos = formArea.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < campos.length; i++) {
+                campos[i].addEventListener('input', marcarPreviaDesatualizada);
+                campos[i].addEventListener('change', marcarPreviaDesatualizada);
+            }
+        })();
 
         // PAGAR - Abre modal de termos igual ao viagem.html
         btnPagar.addEventListener('click', function () {

@@ -688,11 +688,13 @@
 
         var c_prevStep2 = document.getElementById('c_prevStep2');
         if (c_prevStep2) c_prevStep2.addEventListener('click', function () {
+            c_marcarPreviaDesatualizada();
             c_showStep(1);
         });
 
         var c_prevStep3 = document.getElementById('c_prevStep3');
         if (c_prevStep3) c_prevStep3.addEventListener('click', function () {
+            c_marcarPreviaDesatualizada();
             c_showStep(2);
         });
 
@@ -701,6 +703,7 @@
         var c_previewWrap = document.getElementById('c_previewWrap');
         var c_previewBox = document.getElementById('c_previewBox');
         var c_paySection = document.getElementById('c_paySection');
+        var c_previewGerada = false;
 
         c_loadForm();
         c_attachAutosave();
@@ -806,6 +809,7 @@
                     localStorage.setItem('pendingPayload', JSON.stringify(payload));
                     localStorage.setItem('last_preview_ts_cartao', Date.now());
                     c_btnPagar.disabled = false;
+                    c_previewGerada = true;
 
                 } catch (e) {
                     if (!vaiTentarDeNovo) {
@@ -820,6 +824,38 @@
 
             tentarGerar(1);
         });
+
+        // Se o usuário mudar qualquer campo depois de gerar a prévia,
+        // a prévia antiga fica desatualizada: esconde ela e mostra o botão
+        // de novo, para gerar outra prévia com os dados novos.
+        var c_previewBtnAreaEl = document.getElementById('previewBtnArea');
+        var c_previewBtnAreaDisplay = c_previewBtnAreaEl ? (window.getComputedStyle ? getComputedStyle(c_previewBtnAreaEl).display : 'block') : '';
+        function c_marcarPreviaDesatualizada() {
+            if (!c_previewGerada) return;
+            c_previewGerada = false;
+            c_previewWrap.style.display = 'none';
+            c_paySection.style.display = 'none';
+            c_btnPagar.disabled = true;
+            if (c_previewBtnAreaEl) c_previewBtnAreaEl.style.display = c_previewBtnAreaDisplay;
+            c_btnPreview.style.display = 'block';
+            c_btnPreview.disabled = false;
+            c_btnPreview.style.opacity = '1';
+            c_btnPreview.style.cursor = 'pointer';
+            c_btnPreview.textContent = '↻ Gerar outra prévia';
+            var wa = document.querySelector('.whatsapp-float');
+            if (wa) wa.classList.remove('wa-hidden');
+            var sb = document.querySelector('.sticky-bottom-bar');
+            if (sb) sb.classList.remove('sb-hidden');
+        }
+        (function () {
+            var formArea = document.getElementById('formArea');
+            if (!formArea) return;
+            var campos = formArea.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < campos.length; i++) {
+                campos[i].addEventListener('input', c_marcarPreviaDesatualizada);
+                campos[i].addEventListener('change', c_marcarPreviaDesatualizada);
+            }
+        })();
 
         // PAGAR - Abre modal de termos igual ao viagem.html
         c_btnPagar.addEventListener('click', function () {

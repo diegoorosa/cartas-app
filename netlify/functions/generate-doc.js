@@ -97,6 +97,37 @@ function formatarDoc(doc) {
     return doc;
 }
 
+// Formata valor monetário para "R$ 1.500,00" (aceita "1500", "1500.50", "R$ 1.500,00")
+function formatarValorBR(valor) {
+    if (!valor) return 'R$ 0,00';
+    let limpo = String(valor).replace(/[^\d.,-]/g, '');
+    const temVirgula = limpo.includes(',');
+    const temPonto = limpo.includes('.');
+    if (temVirgula) {
+        limpo = limpo.replace(/\./g, '').replace(',', '.');
+    } else if (temPonto) {
+        const partes = limpo.split('.');
+        if (partes.length > 2 || (partes.length === 2 && partes[1].length === 3)) {
+            limpo = limpo.replace(/\./g, '');
+        }
+    }
+    const num = parseFloat(limpo);
+    if (isNaN(num)) return 'R$ 0,00';
+    return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Formata data "2026-12-10" (ou "10/12/2026") para "10/12/2026"
+function formatarDataBR(dataStr) {
+    if (!dataStr) return '';
+    const v = String(dataStr).trim();
+    if (v.includes('/')) return v;
+    const partes = v.split('-');
+    if (partes.length === 3) {
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+    return v;
+}
+
 function gerarNotificacaoExtrajudicial(p) {
 
     // Formatação de valor monetário (aceita "R$ 1.000,00", "1000", "1000,50", "1000.50", "1.000")
@@ -167,6 +198,216 @@ function gerarNotificacaoExtrajudicial(p) {
             `Fundamentação legal: a presente notificação tem fulcro nos <strong>Artigos 389, 395 e 406 do Código Civil Brasileiro (Lei nº 10.406/2002)</strong>, que estabelecem que o inadimplemento da obrigação constitui o devedor em mora, respondendo este por perdas e danos, juros moratórios e correção monetária.`
         ]
     };
+}
+
+// Rotula o meio de pagamento selecionado no formulário (opcional)
+function rotuloMeioPagamento(v) {
+    const mapa = { pix: 'Pix', transferencia: 'transferência bancária', dinheiro: 'dinheiro em espécie', boleto: 'boleto bancário', cartao: 'cartão', outro: 'outro meio de pagamento' };
+    return mapa[String(v || '').trim().toLowerCase()] || '';
+}
+
+// Converte valor monetário para extenso em PT-BR ("R$ 1.500,00" -> "um mil e quinhentos reais")
+function valorPorExtenso(valor) {
+    const unidades = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+    const dezenas = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+    const centenas = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+    function ate999(n) {
+        if (n === 0) return '';
+        if (n === 100) return 'cem';
+        const c = Math.floor(n / 100), r = n % 100;
+        let s = c ? centenas[c] : '';
+        if (r) {
+            if (r < 20) s += (s ? ' e ' : '') + unidades[r];
+            else {
+                const d = Math.floor(r / 10), u = r % 10;
+                s += (s ? ' e ' : '') + dezenas[d];
+                if (u) s += ' e ' + unidades[u];
+            }
+        }
+        return s;
+    }
+    let limpo = String(valor == null ? '' : valor).replace(/[^\d.,-]/g, '');
+    if (!limpo) return 'zero reais';
+    if (limpo.includes(',')) limpo = limpo.replace(/\./g, '').replace(',', '.');
+    else {
+        const partes = limpo.split('.');
+        if (partes.length > 2 || (partes.length === 2 && partes[1].length === 3)) limpo = limpo.replace(/\./g, '');
+    }
+    let num = parseFloat(limpo);
+    if (isNaN(num) || num < 0 || num >= 1e12) return 'zero reais';
+    num = Math.round(num * 100) / 100;
+    const reais = Math.floor(num);
+    const cents = Math.round((num - reais) * 100);
+    const grupos = [];
+    const bilhoes = Math.floor(reais / 1e9);
+    const milhoes = Math.floor((reais % 1e9) / 1e6);
+    const milhares = Math.floor((reais % 1e6) / 1e3);
+    const resto = reais % 1e3;
+    if (bilhoes) grupos.push(bilhoes === 1 ? 'um bilhão' : ate999(bilhoes) + ' bilhões');
+    if (milhoes) grupos.push(milhoes === 1 ? 'um milhão' : ate999(milhoes) + ' milhões');
+    if (milhares) grupos.push(milhares === 1 ? 'mil' : ate999(milhares) + ' mil');
+    if (resto || grupos.length === 0) grupos.push(ate999(resto) || 'zero');
+    let ext = grupos.join(' e ');
+    ext += reais === 1 ? ' real' : ' reais';
+    if (cents) ext += ' e ' + (cents === 1 ? 'um centavo' : ate999(cents) + ' centavos');
+    return ext;
+}
+
+function gerarRecibo(p) {
+    const tipo = p.tipo_recibo || 'pagamento';
+    const recebedor = p.recebedor_nome || '____________________';
+    const docRecebedor = formatarDoc(p.recebedor_doc);
+    const pagador = p.pagador_nome || '____________________';
+    const docPagador = formatarDoc(p.pagador_doc);
+    const valor = formatarValorBR(p.valor);
+    const extenso = valorPorExtenso(p.valor);
+    const dataPagamento = formatarDataBR(p.data_pagamento);
+    const referente = (p.referente || '').trim();
+    const meio = rotuloMeioPagamento(p.meio_pagamento);
+    const quitacao = String(p.quitacao || '').trim().toLowerCase();
+
+    let paragrafoReferente;
+    if (tipo === 'aluguel') {
+        const imovel = p.imovel_endereco || '____________________';
+        const mes = p.mes_referencia || '____________________';
+        paragrafoReferente = `referente ao aluguel do imóvel situado em <strong>${imovel}</strong>, relativo ao mês de <strong>${mes}</strong>.`;
+    } else if (tipo === 'prestacao-servicos') {
+        const servico = p.servico_descricao || '____________________';
+        const periodo = p.periodo_servico || '____________________';
+        paragrafoReferente = `referente à prestação de serviços de <strong>${servico}</strong>, no período de <strong>${periodo}</strong>.`;
+    } else {
+        paragrafoReferente = referente ? `referente a <strong>${referente}</strong>.` : 'referente ao pagamento descrito abaixo.';
+    }
+
+    const paragrafos = [
+        `Eu, <strong>${recebedor}</strong>${docRecebedor ? ', inscrito(a) sob o CPF/CNPJ nº ' + docRecebedor : ''}, recebi de <strong>${pagador}</strong>${docPagador ? ', inscrito(a) sob o CPF/CNPJ nº ' + docPagador : ''}, a importância de <strong>${valor}</strong> (${extenso}), ${paragrafoReferente}`,
+    ];
+    if (tipo === 'aluguel') {
+        const cond = p.valor_condominio ? formatarValorBR(p.valor_condominio) : '';
+        const outros = p.valor_outros_encargos ? formatarValorBR(p.valor_outros_encargos) : '';
+        const partes = [];
+        if (cond && cond !== 'R$ 0,00') partes.push(`condomínio: ${cond}`);
+        if (outros && outros !== 'R$ 0,00') partes.push(`outros encargos: ${outros}`);
+        if (partes.length) {
+            paragrafos.push(`Deste total, discriminam-se as seguintes parcelas, na forma do art. 22, VI, da Lei nº 8.245/1991: ${partes.join('; ')}.`);
+        }
+    }
+    if (dataPagamento) {
+        paragrafos.push(`Pagamento efetuado em <strong>${dataPagamento}</strong>${meio ? ' por meio de ' + meio : ''}.`);
+    } else if (meio) {
+        paragrafos.push(`Pagamento efetuado por meio de ${meio}.`);
+    }
+    let quitacaoTexto;
+    if (tipo === 'prestacao-servicos') {
+        if (quitacao === 'parcial') quitacaoTexto = 'Dou quitação parcial, exclusivamente quanto à importância acima especificada, referente aos serviços e ao período acima descritos.';
+        else if (quitacao === 'integral') quitacaoTexto = 'Dou quitação integral quanto aos serviços prestados no período acima descrito e à importância acima especificada.';
+        else quitacaoTexto = 'Dou quitação quanto aos serviços prestados no período acima descrito e à importância acima especificada.';
+    } else {
+        if (quitacao === 'parcial') quitacaoTexto = 'Dou quitação parcial, exclusivamente quanto à importância acima especificada.';
+        else if (quitacao === 'integral') quitacaoTexto = 'Dou quitação integral quanto à importância acima especificada.';
+        else quitacaoTexto = 'Dou quitação quanto à importância acima especificada.';
+    }
+    if (tipo === 'aluguel') {
+        quitacaoTexto += ' Ressalvam-se eventuais débitos de competências anteriores não incluídos neste recibo.';
+    }
+    paragrafos.push(quitacaoTexto);
+    paragrafos.push('E, por ser verdade, firmo o presente recibo, para que produza os seus efeitos legais.');
+    return { saudacao: 'RECIBO', corpo_paragrafos: paragrafos };
+}
+
+function gerarProcuracao(p) {
+    const outorgante = p.outorgante_nome || '____________________';
+    const docOutorgante = formatarDoc(p.outorgante_doc);
+    const outorgado = p.outorgado_nome || '____________________';
+    const docOutorgado = formatarDoc(p.outorgado_doc);
+    const finalidade = p.finalidade || '____________________';
+    const poderes = (p.poderes || '').trim();
+
+    function qualificacao(doc, rg, endereco) {
+        let s = doc ? ', inscrito(a) sob o CPF/CNPJ nº ' + doc : '';
+        const rgTxt = String(rg || '').trim();
+        const endTxt = String(endereco || '').trim();
+        if (rgTxt) s += `, portador(a) do RG nº ${rgTxt}`;
+        if (endTxt) s += `, residente e domiciliado(a) em ${endTxt}`;
+        return s;
+    }
+
+    const paragrafos = [
+        `Pelo presente instrumento particular de procuração, <strong>${outorgante}</strong>${qualificacao(docOutorgante, p.outorgante_rg, p.outorgante_endereco)}, doravante denominado(a) <strong>OUTORGANTE</strong>, nomeia e constitui como seu bastante procurador(a) <strong>${outorgado}</strong>${qualificacao(docOutorgado, p.outorgado_rg, p.outorgado_endereco)}, doravante denominado(a) <strong>OUTORGADO(A)</strong>.`,
+        `A presente procuração é outorgada com a finalidade de: <strong>${finalidade}</strong>.`,
+    ];
+    if (poderes) {
+        paragrafos.push(`Para tanto, confere ao(à) OUTORGADO(A) os seguintes poderes: ${poderes}.`);
+    } else {
+        paragrafos.push('Para tanto, confere ao(à) OUTORGADO(A) os poderes necessários para representar o(a) OUTORGANTE perante o órgão ou entidade competente, podendo assinar documentos, requerer, prestar declarações e praticar todos os atos necessários ao cumprimento desta finalidade.');
+    }
+    const subst = String(p.substabelecimento || '').trim().toLowerCase();
+    if (subst === 'vedado') {
+        paragrafos.push('É vedado o substabelecimento dos poderes ora conferidos.');
+    } else if (subst === 'com-reserva') {
+        paragrafos.push('É permitido o substabelecimento dos poderes ora conferidos, com reserva de iguais poderes.');
+    } else if (subst === 'sem-reserva') {
+        paragrafos.push('É permitido o substabelecimento dos poderes ora conferidos, sem reserva de poderes.');
+    }
+    const finLower = String(p.finalidade || '').toLowerCase();
+    const ehINSS = finLower.includes('inss');
+    const ehRecebimento = /receb(er|imento)|pagamento de benef/i.test(finLower);
+    if (ehINSS && !ehRecebimento) {
+        paragrafos.push('A presente procuração é válida até a conclusão do procedimento administrativo a que se destina, podendo ser revogada a qualquer tempo mediante comunicação expressa do(a) OUTORGANTE.');
+    } else {
+        paragrafos.push('A presente procuração tem prazo de validade de 1 (um) ano, contado da data de sua assinatura, salvo revogação expressa do(a) OUTORGANTE.');
+    }
+    if (ehINSS) {
+        paragrafos.push('TERMO DE RESPONSABILIDADE DO PROCURADOR (IN PRES/INSS nº 128/2022, Anexo XXII): Pelo presente Termo de Responsabilidade, comprometo-me a comunicar ao INSS qualquer evento que possa anular a presente procuração, no prazo de 30 (trinta) dias, a contar da data em que o evento ocorra. Os eventos a comunicar são: óbito do titular/dependente do benefício ou cessação da representação legal. Estou ciente de que o descumprimento do compromisso ora assumido, além da obrigação à devolução de importâncias recebidas indevidamente, quando for o caso, estarei sujeito às penalidades previstas nos artigos 171 e 299 do Código Penal.');
+        paragrafos.push(`__________________________________________________\n${outorgado}${docOutorgado ? '\nCPF/CNPJ: ' + docOutorgado : ''}\n(Outorgado / Procurador)`);
+    }
+    return { saudacao: 'PROCURAÇÃO SIMPLES', corpo_paragrafos: paragrafos };
+}
+
+function gerarDistrato(p) {
+    const tipo = p.tipo_distrato || 'prestacao-servicos';
+    const parteA = p.parte_a_nome || '____________________';
+    const docA = formatarDoc(p.parte_a_doc);
+    const parteB = p.parte_b_nome || '____________________';
+    const docB = formatarDoc(p.parte_b_doc);
+    const contrato = p.contrato_descricao || '____________________';
+    const dataContrato = formatarDataBR(p.contrato_data);
+    const motivo = (p.motivo || '').trim();
+
+    const rotuloA = tipo === 'aluguel' ? 'LOCADOR(A)' : 'CONTRATANTE';
+    const rotuloB = tipo === 'aluguel' ? 'LOCATÁRIO(A)' : 'CONTRATADO(A)';
+    const tipoTexto = tipo === 'aluguel' ? 'contrato de locação (aluguel)' : 'contrato de prestação de serviços';
+
+    const paragrafos = [
+        `Pelo presente instrumento particular de distrato, as partes abaixo qualificadas, de comum acordo, resolvem encerrar (distratar) o ${tipoTexto} a seguir descrito, na forma do art. 472 do Código Civil.`,
+        `<strong>${parteA}</strong>${docA ? ', inscrito(a) sob o CPF/CNPJ nº ' + docA : ''}, doravante denominado(a) <strong>${rotuloA}</strong>, e <strong>${parteB}</strong>${docB ? ', inscrito(a) sob o CPF/CNPJ nº ' + docB : ''}, doravante denominado(a) <strong>${rotuloB}</strong>.`,
+        `O contrato ora distratado refere-se a: <strong>${contrato}</strong>${dataContrato ? ', firmado em ' + dataContrato : ''}.`,
+    ];
+    if (motivo) {
+        paragrafos.push(`O presente distrato se dá pelo seguinte motivo: ${motivo}.`);
+    }
+    const valorAcerto = p.valor_acerto ? formatarValorBR(p.valor_acerto) : '';
+    const temAcerto = valorAcerto && valorAcerto !== 'R$ 0,00';
+    if (temAcerto) {
+        const tipoAcerto = p.acerto_tipo || 'outro';
+        const rotuloAcerto = tipoAcerto === 'multa-rescisoria' ? 'multa rescisória' : (tipoAcerto === 'devolucao' ? 'devolução de valores' : 'acerto de contas');
+        const pagador = p.acerto_pagador === 'parte-b' ? parteB : parteA;
+        const dataAcerto = formatarDataBR(p.acerto_data);
+        const meioAcerto = rotuloMeioPagamento(p.acerto_meio);
+        paragrafos.push(`Como ${rotuloAcerto}, <strong>${pagador}</strong> pagará à outra parte o valor de <strong>${valorAcerto}</strong>${dataAcerto ? ' até ' + dataAcerto : ''}${meioAcerto ? ', por meio de ' + meioAcerto : ''}.`);
+    }
+    if (tipo === 'aluguel') {
+        const dataChaves = formatarDataBR(p.data_chaves);
+        paragrafos.push(`A entrega das chaves e a vistoria de saída do imóvel${dataChaves ? ' serão realizadas em ' + dataChaves : ' serão realizadas na data da desocupação'}, permanecendo ressalvados os encargos proporcionais até a data da entrega e eventuais reparos apurados na vistoria. Quanto à garantia locatícia, se houver, sua destinação segue o disposto no contrato original, com a exoneração do fiador, se houver, a partir da entrega das chaves.`);
+    }
+    if (temAcerto) {
+        paragrafos.push('Condicionada à efetiva compensação do pagamento previsto acima, as partes declaram que nada mais têm a reclamar uma da outra quanto ao contrato ora distratado, dando-se mútua e plena quitação quanto às obrigações civis e comerciais dele decorrentes, que se considera extinto a partir da assinatura deste instrumento.');
+    } else if (tipo === 'aluguel') {
+        paragrafos.push('As partes declaram, ainda, que nada mais têm a reclamar uma da outra quanto aos aluguéis e à multa rescisória do contrato ora distratado, ressalvados os encargos proporcionais e eventuais reparos apurados na vistoria de saída, que se considera extinto a partir da assinatura deste instrumento.');
+    } else {
+        paragrafos.push('As partes declaram, ainda, que nada mais têm a reclamar uma da outra, seja a que título for, dando-se mútua e plena quitação quanto às obrigações civis e comerciais decorrentes do contrato ora distratado, que se considera extinto a partir da assinatura deste instrumento.');
+    }
+    return { saudacao: 'DISTRATO DE CONTRATO', corpo_paragrafos: paragrafos };
 }
 
 function gerarViagem(p) {
@@ -576,6 +817,12 @@ exports.handler = async function(event) {
             tipo = 'reembolso_passagem';
         } else if (effectiveSlug.includes('notificacao-extrajudicial') || effectiveSlug.includes('cobranca') || p.nome_credor || p.chave_pix) {
             tipo = 'notificacao_extrajudicial';
+        } else if (effectiveSlug.includes('recibo') || p.recebedor_nome || p.pagador_nome) {
+            tipo = 'recibo';
+        } else if (effectiveSlug.includes('procuracao') || p.outorgante_nome || p.outorgado_nome) {
+            tipo = 'procuracao';
+        } else if (effectiveSlug.includes('distrato') || p.parte_a_nome || p.parte_b_nome) {
+            tipo = 'distrato';
         } else {
             tipo = 'consumo_generico';
         }
@@ -594,6 +841,12 @@ exports.handler = async function(event) {
             output = gerarReembolsoPassagem(p);
         } else if (tipo === 'notificacao_extrajudicial') {
             output = gerarNotificacaoExtrajudicial(p);
+        } else if (tipo === 'recibo') {
+            output = gerarRecibo(p);
+        } else if (tipo === 'procuracao') {
+            output = gerarProcuracao(p);
+        } else if (tipo === 'distrato') {
+            output = gerarDistrato(p);
         } else {
             const r = await gerarConsumoGenerico(p, tipo, slug);
             output = r.doc;
@@ -623,6 +876,29 @@ exports.handler = async function(event) {
             const cidadeData = `${espacoForcado}Feito em ${p.cidade_credor || 'Local'}, ${dataFormatada}.`;
             const docCredor = formatarDoc(p.documento_credor);
             const assinatura = `\n\n\n\n\n______________________________\n${p.nome_credor || 'Assinatura'}${docCredor ? '\nCPF/CNPJ: ' + docCredor : ''}\nNotificante`;
+            output.fechamento = `${cidadeData}${assinatura}`;
+
+        } else if (tipo === 'recibo') {
+            const espacoForcado = '\n \n \n \n';
+            const dataPagamento = formatarDataBR(p.data_pagamento) || getTodayFormatted();
+            const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${dataPagamento}.`;
+            const docRecebedor = formatarDoc(p.recebedor_doc);
+            const assinatura = `\n\n\n\n\n__________________________________________________\n${p.recebedor_nome || 'Recebedor'}${docRecebedor ? '\nCPF/CNPJ: ' + docRecebedor : ''}\n(Recebedor)`;
+            output.fechamento = `${cidadeData}${assinatura}`;
+
+        } else if (tipo === 'procuracao') {
+            const espacoForcado = '\n \n \n \n';
+            const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${getTodaySimple()}.`;
+            const docOutorgante = formatarDoc(p.outorgante_doc);
+            const assinatura = `\n\n\n\n\n__________________________________________________\n${p.outorgante_nome || 'Outorgante'}${docOutorgante ? '\nCPF/CNPJ: ' + docOutorgante : ''}\n(Outorgante)`;
+            output.fechamento = `${cidadeData}${assinatura}`;
+
+        } else if (tipo === 'distrato') {
+            const espacoForcado = '\n \n \n \n';
+            const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${getTodaySimple()}.`;
+            const docA = formatarDoc(p.parte_a_doc);
+            const docB = formatarDoc(p.parte_b_doc);
+            const assinatura = `\n\n\n\n\n__________________________________________________\n${p.parte_a_nome || 'Parte A'}${docA ? '\nCPF/CNPJ: ' + docA : ''}${p.parte_a_nome ? '\nParte A' : ''}\n\n\n\n\n__________________________________________________\n${p.parte_b_nome || 'Parte B'}${docB ? '\nCPF/CNPJ: ' + docB : ''}${p.parte_b_nome ? '\nParte B' : ''}\n\n\nTestemunhas:\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________`;
             output.fechamento = `${cidadeData}${assinatura}`;
 
         } else {

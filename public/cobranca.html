@@ -836,23 +836,164 @@
     function validateAll(p) { var ok = true; clearErrors(); if (!p.nome_credor) { ok = false; document.getElementById('nome_credor').classList.add('input-error'); } if (!p.documento_credor) { ok = false; document.getElementById('documento_credor').classList.add('input-error'); } if (!p.chave_pix) { ok = false; document.getElementById('chave_pix').classList.add('input-error'); } if (!p.cidade_credor) { ok = false; document.getElementById('cidade_credor').classList.add('input-error'); } if (!p.nome_devedor) { ok = false; document.getElementById('nome_devedor').classList.add('input-error'); } if (!p.tipo_divida) { ok = false; document.getElementById('tipo_divida').classList.add('input-error'); } if (!p.descricao_divida) { ok = false; document.getElementById('descricao_divida').classList.add('input-error'); } if (!p.valor_divida) { ok = false; document.getElementById('valor_divida').classList.add('input-error'); } if (!p.data_vencimento) { ok = false; document.getElementById('data_vencimento').classList.add('input-error'); } if (!p.prazo_quitacao) { ok = false; document.getElementById('prazo_quitacao').classList.add('input-error'); } if (!p.email || !p.email.includes('@')) { ok = false; document.getElementById('email').classList.add('input-error'); } return ok; }
 
     var btnPreview = document.getElementById('btnPreview'); var btnPagar = document.getElementById('btnPagar'); var previewWrap = document.getElementById('previewWrap'); var previewBox = document.getElementById('previewBox'); var paySection = document.getElementById('paySection');
+        var previewGerada = false;
 
-    function editarDados() { previewWrap.style.display = 'none'; paySection.style.display = 'none'; btnPreview.style.display = 'block'; btnPagar.disabled = true; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.remove('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.remove('sb-hidden'); document.getElementById('formArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        function checkCooldown() {
+            var last = localStorage.getItem('last_preview_ts');
+            if (last && (Date.now() - parseInt(last)) < 30000) {
+                alert('Por favor, aguarde alguns segundos antes de gerar outra prévia.');
+                return false;
+            }
+            return true;
+        }
 
-    function gerarPreviewClientSide(p) {
-      var hoje = new Date(); var dataHoje = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
-      var dataVencFormatada = formatDateBR(p.data_vencimento);
-      var texto = 'NOTIFICAÇÃO EXTRAJUDICIAL PARA CONSTITUIÇÃO EM MORA\n\n' +
-        'Pelo presente documento, vem o(a) Notificante, ' + (p.nome_credor || '____________________') + ', ' + ((p.documento_credor) ? ('CPF/CNPJ nº ' + p.documento_credor) : 'portador(a) de documento de identificação') + ', com endereço/cidade em ' + (p.cidade_credor || '____________________') + ', NOTIFICAR formalmente ao(à) Notificado(a), ' + (p.nome_devedor || '____________________') + ', ' + ((p.documento_devedor) ? ('CPF/CNPJ nº ' + p.documento_devedor) : 'portador(a) de documento de identificação') + ', sobre a existência da seguinte dívida: ' + (p.descricao_divida || '____________________') + '.\n\n' +
-        'O valor da dívida é de ' + (p.valor_divida || 'R$ __________') + ', com vencimento em ' + (dataVencFormatada || '___/___/____') + '. O prazo para quitação é de ' + (p.prazo_quitacao === '24h' ? '24 horas' : (p.prazo_quitacao === '48h' ? '48 horas' : '5 dias úteis')) + '.\n\n' +
-        'Para quitação, o devedor poderá realizar pagamento via Pix para a chave ' + (p.chave_pix || '____________________') + '. Em caso de não quitação no prazo estabelecido, o credor poderá tomar as providências cabíveis, incluindo protesto da dívida e negativação junto aos órgãos de proteção ao crédito, sem prejuízo de ação judicial.\n\n' +
-        'Fundamentação Legal: nos termos dos Artigos 389, 395 e 406 do Código Civil Brasileiro (Lei nº 10.406/2002), constitui-se em mora o devedor que não efetuar o pagamento no prazo estipulado, respondendo por perdas e danos, juros moratórios e correção monetária.\n\n' +
-        'Feito em ' + (p.cidade_credor || '____________________') + ', ' + dataHoje + '.\n\n' +
-        '______________________________\n' + (p.nome_credor || '____________________') + '\nNotificante';
-      return texto;
-    }
+    function editarDados() { previewGerada = false; previewWrap.style.display = 'none'; paySection.style.display = 'none'; btnPreview.style.display = 'block'; btnPagar.disabled = true; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.remove('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.remove('sb-hidden'); document.getElementById('formArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
-    if (btnPreview) { btnPreview.addEventListener('click', function () { if (!validateStep(1)) { showStep(1); return; } if (!validateStep(2)) { showStep(2); return; } if (!validateStep(3)) { return; } var payload = getPayload(); if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; } captureLead(payload); saveForm(); var texto = gerarPreviewClientSide(payload); previewBox.innerHTML = ''; var header = document.createElement('div'); header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;'; header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Notificação Extrajudicial</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Conforme Artigos 389, 395 e 406 do Código Civil Brasileiro</p>'; previewBox.appendChild(header); var body = document.createElement('div'); body.className = 'preview-body'; body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;'; var paragrafos = texto.split('\n\n'); var n = paragrafos.length; paragrafos.forEach(function (para, idx) { if (idx >= n - 2) { return; } var p = document.createElement('p'); p.textContent = para; p.style.margin = '0 0 12pt 0'; body.appendChild(p); }); previewBox.appendChild(body); var hoje = new Date(); var dataAssinatura = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear(); var cidade = payload.cidade_credor || '____________________'; var nomeNotificante = payload.nome_credor || '____________________'; var sigDiv = document.createElement('div'); sigDiv.style.cssText = 'margin-top:30px;text-align:center;'; var pData = document.createElement('p'); pData.style.cssText = 'margin:0 0 40px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;'; pData.textContent = 'Feito em ' + cidade + ', ' + dataAssinatura + '.'; sigDiv.appendChild(pData); var line = document.createElement('div'); line.style.cssText = 'border-top:1px solid #000;width:280px;margin:0 auto 8px auto;'; sigDiv.appendChild(line); var pNome = document.createElement('p'); pNome.style.cssText = 'margin:0 0 4px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;font-weight:bold;color:#000;'; pNome.textContent = nomeNotificante; sigDiv.appendChild(pNome); var pLabel = document.createElement('p'); pLabel.style.cssText = 'margin:0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;color:#000;'; pLabel.textContent = 'Notificante'; sigDiv.appendChild(pLabel); previewBox.appendChild(sigDiv); var sampleNote = document.createElement('div'); sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;'; sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir, assinar e enviar ao devedor.</div>'; previewBox.appendChild(sampleNote); var footer = document.createElement('div'); footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;'; footer.textContent = 'Pré-visualização gerada por CartasApp.com.br'; previewBox.appendChild(footer); previewBox.style.whiteSpace = 'normal'; previewBox.style.userSelect = 'none'; previewWrap.style.display = 'block'; paySection.style.display = 'block'; btnPreview.style.display = 'none'; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.add('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.add('sb-hidden'); setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); localStorage.setItem('pendingPayload', JSON.stringify(payload)); btnPagar.disabled = false; }); }
+    
+    
+        // --- PRÉVIA VIA SERVIDOR (mesmo texto do documento final) ---
+        if (btnPreview) {
+            btnPreview.addEventListener('click', async function () {
+                if (!checkCooldown()) return;
+                if (!validateStep(1)) { showStep(1); return; }
+                if (!validateStep(2)) { showStep(2); return; }
+                if (!validateStep(3)) { return; }
+                var payload = getPayload();
+                if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; }
+                saveForm();
+
+                btnPreview.disabled = true;
+                btnPreview.style.opacity = '0.5';
+                btnPreview.style.cursor = 'not-allowed';
+                btnPreview.textContent = '⏳ Gerando prévia...';
+
+                async function tentarGerar(tentativa) {
+                    var vaiTentarDeNovo = false;
+                    try {
+                        if (tentativa === 1) captureLead(payload);
+
+                        var r = await fetch('/api/generate-doc', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ payload: payload, preview: true })
+                        });
+
+                        if (r.status === 503 && tentativa === 1) {
+                            console.log('Servidor ocupado, tentando de novo...');
+                            btnPreview.textContent = '↻ Reconectando...';
+                            vaiTentarDeNovo = true;
+                            await new Promise(function (res) { setTimeout(res, 2000); });
+                            return tentarGerar(2);
+                        }
+
+                        if (!r.ok) throw new Error('Falha ao gerar');
+
+                        var d = await r.json();
+                        var out = d.output || d;
+
+                        previewBox.innerHTML = '';
+                        var header = document.createElement('div');
+                        header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;';
+                        header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Notificação Extrajudicial</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Conforme Artigos 389, 395 e 406 do Código Civil Brasileiro</p>';
+                        previewBox.appendChild(header);
+
+                        var body = document.createElement('div');
+                        body.className = 'preview-body';
+                        body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;';
+                        (out.corpo_paragrafos || []).forEach(function (para) {
+                            var p = document.createElement('p');
+                            p.innerHTML = para;
+                            p.style.margin = '0 0 12pt 0';
+                            body.appendChild(p);
+                        });
+                        previewBox.appendChild(body);
+
+                        // Fechamento (assinatura) vindo do servidor — igual ao documento final
+                        if (out.fechamento) {
+                            var sigDiv = document.createElement('div');
+                            sigDiv.style.cssText = 'margin-top:30px;text-align:center;';
+                            out.fechamento.split(/\n\n+/).forEach(function (bloco) {
+                                var txt = bloco.replace(/^\s+/, '').replace(/\n/g, '<br/>');
+                                if (!txt.replace(/<br\/>/g, '').trim()) return;
+                                var p = document.createElement('p');
+                                p.innerHTML = txt;
+                                p.style.cssText = 'margin:0 0 12pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
+                                sigDiv.appendChild(p);
+                            });
+                            previewBox.appendChild(sigDiv);
+                        }
+
+                        var sampleNote = document.createElement('div');
+                        sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;';
+                        sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir, assinar e enviar ao devedor.</div>';
+                        previewBox.appendChild(sampleNote);
+
+                        var footer = document.createElement('div');
+                        footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;';
+                        footer.textContent = 'Pré-visualização gerada por CartasApp.com.br';
+                        previewBox.appendChild(footer);
+
+                        previewBox.style.whiteSpace = 'normal';
+                        previewBox.style.userSelect = 'none';
+                        previewWrap.style.display = 'block';
+                        paySection.style.display = 'block';
+                        btnPreview.style.display = 'none';
+                        var wa = document.querySelector('.whatsapp-float');
+                        if (wa) wa.classList.add('wa-hidden');
+                        var sb = document.querySelector('.sticky-bottom-bar');
+                        if (sb) sb.classList.add('sb-hidden');
+                        setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+
+                        localStorage.setItem('pendingPayload', JSON.stringify(payload));
+                        localStorage.setItem('last_preview_ts', Date.now());
+                        btnPagar.disabled = false;
+                        previewGerada = true;
+
+                    } catch (e) {
+                        if (!vaiTentarDeNovo) {
+                            if (e.message !== 'Inválido') alert('Erro: ' + e.message);
+                            btnPreview.disabled = false;
+                            btnPreview.style.opacity = '1';
+                            btnPreview.style.cursor = 'pointer';
+                            btnPreview.textContent = '" + btn_label + "';
+                        }
+                    }
+                }
+                tentarGerar(1);
+            });
+        }
+// Se o usuário mudar qualquer campo depois de gerar a prévia,
+        // a prévia antiga fica desatualizada: esconde ela e mostra o botão
+        // de novo, para gerar outra prévia com os dados novos.
+        var previewBtnAreaEl = document.getElementById('previewBtnArea');
+        var previewBtnAreaDisplay = previewBtnAreaEl ? (window.getComputedStyle ? getComputedStyle(previewBtnAreaEl).display : 'block') : '';
+        function marcarPreviaDesatualizada() {
+            if (!previewGerada) return;
+            previewGerada = false;
+            previewWrap.style.display = 'none';
+            paySection.style.display = 'none';
+            btnPagar.disabled = true;
+            if (previewBtnAreaEl) previewBtnAreaEl.style.display = previewBtnAreaDisplay;
+            btnPreview.style.display = 'block';
+            btnPreview.disabled = false;
+            btnPreview.style.opacity = '1';
+            btnPreview.style.cursor = 'pointer';
+            btnPreview.textContent = '↻ Gerar outra prévia';
+            var wa = document.querySelector('.whatsapp-float');
+            if (wa) wa.classList.remove('wa-hidden');
+            var sb = document.querySelector('.sticky-bottom-bar');
+            if (sb) sb.classList.remove('sb-hidden');
+        }
+        (function () {
+            var formArea = document.getElementById('formArea');
+            if (!formArea) return;
+            var campos = formArea.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < campos.length; i++) {
+                campos[i].addEventListener('input', marcarPreviaDesatualizada);
+                campos[i].addEventListener('change', marcarPreviaDesatualizada);
+            }
+        })();
+
 
     if (btnPagar) btnPagar.addEventListener('click', function () { document.getElementById('modalTermos').style.display = 'flex'; });
 

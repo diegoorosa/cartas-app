@@ -844,8 +844,18 @@
     function validateAll(p) { var ok = true; clearErrors(); if (!p.recebedor_nome) { ok = false; document.getElementById('recebedor_nome').classList.add('input-error'); } if (!p.recebedor_doc) { ok = false; document.getElementById('recebedor_doc').classList.add('input-error'); } if (!p.cidade) { ok = false; document.getElementById('cidade').classList.add('input-error'); } if (!p.pagador_nome) { ok = false; document.getElementById('pagador_nome').classList.add('input-error'); } if (!p.valor) { ok = false; document.getElementById('valor').classList.add('input-error'); } if (!p.referente) { ok = false; document.getElementById('referente').classList.add('input-error'); } if (!p.data_pagamento) { ok = false; document.getElementById('data_pagamento').classList.add('input-error'); } if (!p.email || !p.email.includes('@')) { ok = false; document.getElementById('email').classList.add('input-error'); } if (p.tipo_recibo === 'aluguel') { if (!p.imovel_endereco) { ok = false; document.getElementById('imovel_endereco').classList.add('input-error'); } if (!p.mes_referencia) { ok = false; document.getElementById('mes_referencia').classList.add('input-error'); } } if (p.tipo_recibo === 'prestacao-servicos') { if (!p.servico_descricao) { ok = false; document.getElementById('servico_descricao').classList.add('input-error'); } if (!p.periodo_servico) { ok = false; document.getElementById('periodo_servico').classList.add('input-error'); } } return ok; }
 
     var btnPreview = document.getElementById('btnPreview'); var btnPagar = document.getElementById('btnPagar'); var previewWrap = document.getElementById('previewWrap'); var previewBox = document.getElementById('previewBox'); var paySection = document.getElementById('paySection');
+        var previewGerada = false;
 
-    function editarDados() { previewWrap.style.display = 'none'; paySection.style.display = 'none'; btnPreview.style.display = 'block'; btnPagar.disabled = true; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.remove('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.remove('sb-hidden'); document.getElementById('formArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        function checkCooldown() {
+            var last = localStorage.getItem('last_preview_ts');
+            if (last && (Date.now() - parseInt(last)) < 30000) {
+                alert('Por favor, aguarde alguns segundos antes de gerar outra prévia.');
+                return false;
+            }
+            return true;
+        }
+
+    function editarDados() { previewGerada = false; previewWrap.style.display = 'none'; paySection.style.display = 'none'; btnPreview.style.display = 'block'; btnPagar.disabled = true; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.remove('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.remove('sb-hidden'); document.getElementById('formArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
     function valorPorExtenso(v) {
       var unidades = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
@@ -872,52 +882,150 @@
       return ext;
     }
     function rotuloMeio(v) { var m = { pix: 'Pix', transferencia: 'transferência bancária', dinheiro: 'dinheiro em espécie', boleto: 'boleto bancário', cartao: 'cartão', outro: 'outro meio de pagamento' }; return m[String(v || '').toLowerCase()] || ''; }
-    function gerarPreviewClientSide(p) {
-      var hoje = new Date(); var dataHoje = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
-      var dataPagFormatada = formatDateBR(p.data_pagamento);
-      var referenteTexto;
-      if (p.tipo_recibo === 'aluguel') {
-        referenteTexto = 'referente ao aluguel do imóvel situado em ' + (p.imovel_endereco || '____________________') + ', relativo ao mês de ' + (p.mes_referencia || '____________________') + '.';
-      } else if (p.tipo_recibo === 'prestacao-servicos') {
-        referenteTexto = 'referente à prestação de serviços de ' + (p.servico_descricao || '____________________') + ', no período de ' + (p.periodo_servico || '____________________') + '.';
-      } else {
-        referenteTexto = 'referente a ' + (p.referente || '____________________') + '.';
-      }
-      var valorTxt = p.valor || 'R$ __________';
-      var extenso = valorPorExtenso(p.valor);
-      var meioTxt = rotuloMeio(p.meio_pagamento);
-      var quitacaoTxt = String(p.quitacao || '').toLowerCase();
-      var quitacaoSentenca;
-      if (p.tipo_recibo === 'prestacao-servicos') {
-        if (quitacaoTxt === 'parcial') quitacaoSentenca = 'Dou quitação parcial, exclusivamente quanto à importância acima especificada, referente aos serviços e ao período acima descritos.';
-        else if (quitacaoTxt === 'integral') quitacaoSentenca = 'Dou quitação integral quanto aos serviços prestados no período acima descrito e à importância acima especificada.';
-        else quitacaoSentenca = 'Dou quitação quanto aos serviços prestados no período acima descrito e à importância acima especificada.';
-      } else {
-        if (quitacaoTxt === 'parcial') quitacaoSentenca = 'Dou quitação parcial, exclusivamente quanto à importância acima especificada.';
-        else if (quitacaoTxt === 'integral') quitacaoSentenca = 'Dou quitação integral quanto à importância acima especificada.';
-        else quitacaoSentenca = 'Dou quitação quanto à importância acima especificada.';
-      }
-      if (p.tipo_recibo === 'aluguel') quitacaoSentenca += ' Ressalvam-se eventuais débitos de competências anteriores não incluídos neste recibo.';
-      var discriminacao = '';
-      if (p.tipo_recibo === 'aluguel') {
-        var condNum = parseInt(String(p.valor_condominio || '').replace(/[^0-9]/g, '') || '0', 10);
-        var outNum = parseInt(String(p.valor_outros_encargos || '').replace(/[^0-9]/g, '') || '0', 10);
-        var partesDisc = [];
-        if (condNum > 0) partesDisc.push('condomínio: ' + p.valor_condominio);
-        if (outNum > 0) partesDisc.push('outros encargos: ' + p.valor_outros_encargos);
-        if (partesDisc.length) discriminacao = 'Deste total, discriminam-se as seguintes parcelas, na forma do art. 22, VI, da Lei nº 8.245/1991: ' + partesDisc.join('; ') + '.\n\n';
-      }
-      var texto = 'RECIBO\n\n' +
-        'Eu, ' + (p.recebedor_nome || '____________________') + ', ' + ((p.recebedor_doc) ? ('CPF/CNPJ nº ' + p.recebedor_doc) : 'portador(a) de documento de identificação') + ', recebi de ' + (p.pagador_nome || '____________________') + ', ' + ((p.pagador_doc) ? ('CPF/CNPJ nº ' + p.pagador_doc) : 'portador(a) de documento de identificação') + ', a importância de ' + valorTxt + (extenso ? ' (' + extenso + ')' : '') + ', ' + referenteTexto + '\n\n' +
-        discriminacao +
-        (dataPagFormatada ? 'Pagamento efetuado em ' + dataPagFormatada + (meioTxt ? ' por meio de ' + meioTxt : '') + '.\n\n' : (meioTxt ? 'Pagamento efetuado por meio de ' + meioTxt + '.\n\n' : '')) +
-        quitacaoSentenca + '\n\n' +
-        'E, por ser verdade, firmo o presente recibo, para que produza os seus efeitos legais.\n\n' +
-        (p.cidade || '____________________') + ', ' + dataHoje + '.\n\n' +
-        '______________________________\n' + (p.recebedor_nome || '____________________') + '\nRecebedor';
-      return texto;
-    }
-    if (btnPreview) { btnPreview.addEventListener('click', function () { if (!validateStep(1)) { showStep(1); return; } if (!validateStep(2)) { showStep(2); return; } if (!validateStep(3)) { return; } var payload = getPayload(); if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; } captureLead(payload); saveForm(); var texto = gerarPreviewClientSide(payload); previewBox.innerHTML = ''; var header = document.createElement('div'); header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;'; header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Recibo</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Comprovante de pagamento</p>'; previewBox.appendChild(header); var body = document.createElement('div'); body.className = 'preview-body'; body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;'; var paragrafos = texto.split('\n\n'); var n = paragrafos.length; paragrafos.forEach(function (para, idx) { if (idx >= n - 2) { return; } var p = document.createElement('p'); p.textContent = para; p.style.margin = '0 0 12pt 0'; body.appendChild(p); }); previewBox.appendChild(body); var hoje = new Date(); var dataAssinatura = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear(); var cidade = payload.cidade || '____________________'; var nomeNotificante = payload.recebedor_nome || '____________________'; var sigDiv = document.createElement('div'); sigDiv.style.cssText = 'margin-top:30px;text-align:center;'; var pData = document.createElement('p'); pData.style.cssText = 'margin:0 0 40px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;'; pData.textContent = 'Feito em ' + cidade + ', ' + dataAssinatura + '.'; sigDiv.appendChild(pData); var line = document.createElement('div'); line.style.cssText = 'border-top:1px solid #000;width:280px;margin:0 auto 8px auto;'; sigDiv.appendChild(line); var pNome = document.createElement('p'); pNome.style.cssText = 'margin:0 0 4px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;font-weight:bold;color:#000;'; pNome.textContent = nomeNotificante; sigDiv.appendChild(pNome); var pLabel = document.createElement('p'); pLabel.style.cssText = 'margin:0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;color:#000;'; pLabel.textContent = 'Recebedor'; sigDiv.appendChild(pLabel); previewBox.appendChild(sigDiv); var sampleNote = document.createElement('div'); sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;'; sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir e assinar.</div>'; previewBox.appendChild(sampleNote); var footer = document.createElement('div'); footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;'; footer.textContent = 'Pré-visualização gerada por CartasApp.com.br'; previewBox.appendChild(footer); previewBox.style.whiteSpace = 'normal'; previewBox.style.userSelect = 'none'; previewWrap.style.display = 'block'; paySection.style.display = 'block'; btnPreview.style.display = 'none'; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.add('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.add('sb-hidden'); setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); localStorage.setItem('pendingPayload', JSON.stringify(payload)); btnPagar.disabled = false; }); }
+        
+        // --- PRÉVIA VIA SERVIDOR (mesmo texto do documento final) ---
+        if (btnPreview) {
+            btnPreview.addEventListener('click', async function () {
+                if (!checkCooldown()) return;
+                if (!validateStep(1)) { showStep(1); return; }
+                if (!validateStep(2)) { showStep(2); return; }
+                if (!validateStep(3)) { return; }
+                var payload = getPayload();
+                if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; }
+                saveForm();
+
+                btnPreview.disabled = true;
+                btnPreview.style.opacity = '0.5';
+                btnPreview.style.cursor = 'not-allowed';
+                btnPreview.textContent = '⏳ Gerando prévia...';
+
+                async function tentarGerar(tentativa) {
+                    var vaiTentarDeNovo = false;
+                    try {
+                        if (tentativa === 1) captureLead(payload);
+
+                        var r = await fetch('/api/generate-doc', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ payload: payload, preview: true })
+                        });
+
+                        if (r.status === 503 && tentativa === 1) {
+                            console.log('Servidor ocupado, tentando de novo...');
+                            btnPreview.textContent = '↻ Reconectando...';
+                            vaiTentarDeNovo = true;
+                            await new Promise(function (res) { setTimeout(res, 2000); });
+                            return tentarGerar(2);
+                        }
+
+                        if (!r.ok) throw new Error('Falha ao gerar');
+
+                        var d = await r.json();
+                        var out = d.output || d;
+
+                        previewBox.innerHTML = '';
+                        var header = document.createElement('div');
+                        header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;';
+                        header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Recibo</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Comprovante de pagamento</p>';
+                        previewBox.appendChild(header);
+
+                        var body = document.createElement('div');
+                        body.className = 'preview-body';
+                        body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;';
+                        (out.corpo_paragrafos || []).forEach(function (para) {
+                            var p = document.createElement('p');
+                            p.innerHTML = para;
+                            p.style.margin = '0 0 12pt 0';
+                            body.appendChild(p);
+                        });
+                        previewBox.appendChild(body);
+
+                        // Fechamento (assinatura) vindo do servidor — igual ao documento final
+                        if (out.fechamento) {
+                            var sigDiv = document.createElement('div');
+                            sigDiv.style.cssText = 'margin-top:30px;text-align:center;';
+                            out.fechamento.split(/\n\n+/).forEach(function (bloco) {
+                                var txt = bloco.replace(/^\s+/, '').replace(/\n/g, '<br/>');
+                                if (!txt.replace(/<br\/>/g, '').trim()) return;
+                                var p = document.createElement('p');
+                                p.innerHTML = txt;
+                                p.style.cssText = 'margin:0 0 12pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
+                                sigDiv.appendChild(p);
+                            });
+                            previewBox.appendChild(sigDiv);
+                        }
+
+                        var sampleNote = document.createElement('div');
+                        sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;';
+                        sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir e assinar.</div>';
+                        previewBox.appendChild(sampleNote);
+
+                        var footer = document.createElement('div');
+                        footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;';
+                        footer.textContent = 'Pré-visualização gerada por CartasApp.com.br';
+                        previewBox.appendChild(footer);
+
+                        previewBox.style.whiteSpace = 'normal';
+                        previewBox.style.userSelect = 'none';
+                        previewWrap.style.display = 'block';
+                        paySection.style.display = 'block';
+                        btnPreview.style.display = 'none';
+                        var wa = document.querySelector('.whatsapp-float');
+                        if (wa) wa.classList.add('wa-hidden');
+                        var sb = document.querySelector('.sticky-bottom-bar');
+                        if (sb) sb.classList.add('sb-hidden');
+                        setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+
+                        localStorage.setItem('pendingPayload', JSON.stringify(payload));
+                        localStorage.setItem('last_preview_ts', Date.now());
+                        btnPagar.disabled = false;
+                        previewGerada = true;
+
+                    } catch (e) {
+                        if (!vaiTentarDeNovo) {
+                            if (e.message !== 'Inválido') alert('Erro: ' + e.message);
+                            btnPreview.disabled = false;
+                            btnPreview.style.opacity = '1';
+                            btnPreview.style.cursor = 'pointer';
+                            btnPreview.textContent = '" + btn_label + "';
+                        }
+                    }
+                }
+                tentarGerar(1);
+            });
+        }
+// Se o usuário mudar qualquer campo depois de gerar a prévia,
+        // a prévia antiga fica desatualizada: esconde ela e mostra o botão
+        // de novo, para gerar outra prévia com os dados novos.
+        var previewBtnAreaEl = document.getElementById('previewBtnArea');
+        var previewBtnAreaDisplay = previewBtnAreaEl ? (window.getComputedStyle ? getComputedStyle(previewBtnAreaEl).display : 'block') : '';
+        function marcarPreviaDesatualizada() {
+            if (!previewGerada) return;
+            previewGerada = false;
+            previewWrap.style.display = 'none';
+            paySection.style.display = 'none';
+            btnPagar.disabled = true;
+            if (previewBtnAreaEl) previewBtnAreaEl.style.display = previewBtnAreaDisplay;
+            btnPreview.style.display = 'block';
+            btnPreview.disabled = false;
+            btnPreview.style.opacity = '1';
+            btnPreview.style.cursor = 'pointer';
+            btnPreview.textContent = '↻ Gerar outra prévia';
+            var wa = document.querySelector('.whatsapp-float');
+            if (wa) wa.classList.remove('wa-hidden');
+            var sb = document.querySelector('.sticky-bottom-bar');
+            if (sb) sb.classList.remove('sb-hidden');
+        }
+        (function () {
+            var formArea = document.getElementById('formArea');
+            if (!formArea) return;
+            var campos = formArea.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < campos.length; i++) {
+                campos[i].addEventListener('input', marcarPreviaDesatualizada);
+                campos[i].addEventListener('change', marcarPreviaDesatualizada);
+            }
+        })();
+
 
     if (btnPagar) btnPagar.addEventListener('click', function () { document.getElementById('modalTermos').style.display = 'flex'; });
 
