@@ -159,6 +159,29 @@ function formatarDataBR(dataStr) {
     return v;
 }
 
+// Formata data "2026-12-10" (ou "10/12/2026") para "10 de dezembro de 2026"
+// (data por extenso, usada no fechamento/assinatura do recibo — igual à viagem).
+// Manipulação só de texto, sem Date, para não cair em fuso horário.
+function formatarDataExtenso(dataStr) {
+    if (!dataStr) return '';
+    const v = String(dataStr).trim();
+    let dia, mes, ano;
+    if (v.includes('/')) {
+        const partes = v.split('/');
+        if (partes.length === 3) { dia = partes[0]; mes = partes[1]; ano = partes[2]; }
+    } else {
+        const partes = v.split('-');
+        if (partes.length === 3) { ano = partes[0]; mes = partes[1]; dia = partes[2]; }
+    }
+    if (!dia || !mes || !ano) return '';
+    const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const m = parseInt(mes, 10);
+    const d = parseInt(dia, 10);
+    const a = parseInt(ano, 10);
+    if (!m || m < 1 || m > 12 || !d || d < 1 || d > 31 || !a) return '';
+    return `${d} de ${meses[m - 1]} de ${a}`;
+}
+
 function gerarNotificacaoExtrajudicial(p) {
 
     // Formatação de valor monetário (aceita "R$ 1.000,00", "1000", "1000,50", "1000.50", "1.000")
@@ -919,7 +942,7 @@ exports.handler = async function(event) {
 
         } else if (tipo === 'recibo') {
             const espacoForcado = '\n \n \n \n';
-            const dataPagamento = formatarDataBR(p.data_pagamento) || getTodayFormatted();
+            const dataPagamento = formatarDataExtenso(p.data_pagamento) || getTodaySimple();
             const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${dataPagamento}.`;
             const docRecebedor = formatarDoc(p.recebedor_doc);
             const assinatura = `\n\n\n\n\n__________________________________________________\n${p.recebedor_nome || 'Recebedor'}${docRecebedor ? '\nCPF/CNPJ: ' + docRecebedor : ''}\n(Recebedor)`;
