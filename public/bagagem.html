@@ -582,10 +582,12 @@
     function validateStep(step) {
       var p = getPayload();
       var msg = '';
+      var cpfErrStep = document.getElementById('err_cpf');
+      if (cpfErrStep) cpfErrStep.style.display = 'none';
 
       if (step === 1) {
         if (!p.nome || !p.cpf) msg = 'Preencha nome e CPF.';
-        else if (!isValidCPF(p.cpf)) msg = 'CPF inválido.';
+        else if (!isValidCPF(p.cpf)) { msg = 'CPF inválido.'; if (cpfErrStep) cpfErrStep.style.display = 'block'; }
       } else if (step === 2) {
         if (!p.cia || !p.voo || !p.data_voo || !p.origem || !p.destino) {
           msg = 'Preencha os dados principais do voo (companhia, nº do voo, data, origem e destino).';

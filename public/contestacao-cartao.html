@@ -648,12 +648,15 @@
         function c_validateStep(step) {
             var p = c_getPayload();
             var msg = '';
+            var cpfErrStep = document.getElementById('c_err_cpf');
+            if (cpfErrStep) cpfErrStep.style.display = 'none';
 
             if (step === 1) {
                 if (!p.nome || !p.cpf || !p.endereco || !p.cidade_uf) {
                     msg = 'Preencha nome, CPF, endereço e cidade/UF.';
                 } else if (!c_isValidCPF(p.cpf)) {
                     msg = 'CPF inválido.';
+                    if (cpfErrStep) cpfErrStep.style.display = 'block';
                 }
             } else if (step === 2) {
                 if (!p.banco_emissor || !p.bandeira || !p.ultimos_digitos || !p.mes_ano_fatura) {

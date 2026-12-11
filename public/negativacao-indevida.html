@@ -620,12 +620,15 @@
         function validateStep(step) {
             var p = getPayload();
             var msg = '';
+            var cpfErrStep = document.getElementById('err_cpf');
+            if (cpfErrStep) cpfErrStep.style.display = 'none';
 
             if (step === 1) {
                 if (!p.nome || !p.cpf || !p.endereco || !p.cidade_uf) {
                     msg = 'Preencha nome, CPF, endereço e cidade/UF.';
                 } else if (!isValidCPF(p.cpf)) {
                     msg = 'CPF inválido.';
+                    if (cpfErrStep) cpfErrStep.style.display = 'block';
                 }
             } else if (step === 2) {
                 if (!p.empresa || !p.orgao_cadastro || !p.data_negativacao) {
