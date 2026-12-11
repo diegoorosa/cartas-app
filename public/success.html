@@ -831,6 +831,15 @@
 
         <!-- ===== SEGURO VIAGEM (só para autorização de viagem) ===== -->
         <style>
+            @keyframes seguro-box-in {
+                from { opacity: 0; transform: translateY(8px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes seguro-cta-pulse {
+                0% { box-shadow: 0 0 0 0 var(--seguro-pulse, rgba(20, 33, 61, 0.28)); }
+                70% { box-shadow: 0 0 0 10px rgba(20, 33, 61, 0); }
+                100% { box-shadow: 0 0 0 0 rgba(20, 33, 61, 0); }
+            }
             #seguro-box {
                 display: none;
                 margin-top: 20px;
@@ -840,6 +849,7 @@
                 border-left: 4px solid #14213D;
                 border-radius: 12px;
                 box-shadow: var(--shadow-md);
+                animation: seguro-box-in 0.5s ease-out;
             }
             .seguro-eyebrow {
                 display: inline-block;
@@ -894,10 +904,18 @@
                 border-radius: 8px;
                 text-decoration: none;
                 transition: background 0.2s ease;
+                --seguro-pulse: rgba(20, 33, 61, 0.28);
+                animation: seguro-cta-pulse 2s ease-out infinite;
             }
             #seguro-box .seguro-cta:hover {
                 background: #1e315c;
                 color: #ffffff;
+                animation: none;
+            }
+            #seguro-box .seguro-cta:focus-visible {
+                animation: none;
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(20, 33, 61, 0.35);
             }
             .seguro-trust {
                 margin: 10px 0 0;
@@ -914,6 +932,16 @@
             }
             html[data-theme="dark"] #seguro-box .seguro-checks li::before {
                 color: #93c5fd;
+            }
+            html[data-theme="dark"] #seguro-box .seguro-cta {
+                --seguro-pulse: rgba(147, 197, 253, 0.35);
+            }
+            html[data-theme="dark"] #seguro-box .seguro-cta:focus-visible {
+                box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.45);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #seguro-box { animation: none; }
+                #seguro-box .seguro-cta { animation: none; }
             }
         </style>
         <div id="seguro-box" style="display:none;">
