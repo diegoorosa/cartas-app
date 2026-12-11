@@ -31,6 +31,17 @@ exports.handler = async (event) => {
     return { statusCode: 401, body: 'Unauthorized' };
   }
 
+  // Roteamento de jobs: ?job=pos-venda executa o e-mail pós-venda de seguro
+  // viagem (lógica em ./_pos-venda-seguro.js). O endpoint próprio foi removido
+  // para respeitar o limite de 12 funções do plano Hobby da Vercel. Sem o
+  // parâmetro, roda o job normal de carrinho abandonado. A autenticação acima
+  // já foi verificada para os dois jobs.
+  const _job = (event.queryStringParameters && event.queryStringParameters.job) || '';
+  if (_job === 'pos-venda') {
+    const { runPosVendaSeguro } = require('./_pos-venda-seguro');
+    return runPosVendaSeguro();
+  }
+
   console.log('[cron-abandoned-cart] Iniciando verificação de carrinhos abandonados...');
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
