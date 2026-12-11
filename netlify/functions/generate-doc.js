@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const crypto = require('crypto');
 const { JSDOM } = require('jsdom');
 const DOMPurify = require('dompurify')(new JSDOM('').window);
 const { GoogleGenerativeAI } = require('@google/generative-ai');
@@ -388,6 +389,72 @@ REGRAS OBRIGATÓRIAS: (1) Baseie-se EXCLUSIVAMENTE nos fatos relatados; NÃO inv
     };
 }
 
+// --- SEGURANÇA: verificação de pedido aprovado (dez/2026) ---
+// Comparação em tempo constante via hash (não vaza o tamanho do segredo).
+function safeEqualHash(a, b) {
+    const ha = crypto.createHash('sha256').update(String(a)).digest();
+    const hb = crypto.createHash('sha256').update(String(b)).digest();
+    return crypto.timingSafeEqual(ha, hb);
+}
+
+// O webhook (api/mp-webhook.js) chama este endpoint com o header
+// x-internal-secret = INTERNAL_FUNCTION_SECRET (ou SERVICE_ROLE_KEY quando
+// aquele não está configurado). Aceita exatamente o mesmo segredo aqui.
+function hasInternalSecret(event) {
+    const h = (event && event.headers) || {};
+    const sent = h['x-internal-secret'] || h['X-Internal-Secret'] || '';
+    const secret = process.env.INTERNAL_FUNCTION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+    if (!sent || !secret) return false;
+    return safeEqualHash(sent, secret);
+}
+
+// Sessão do acesso de teste (admin): cookie assinado criado em /admin.html
+// com o token de CARTASAPP_ADMIN_TOKEN. O require é defensivo — se o arquivo
+// ./_admin ainda não existir, não há bypass e o fluxo segue normal.
+function isAdminRequestSafe(event) {
+    try {
+        const _admin = require('./_admin');
+        return !!(_admin && _admin.isAdminRequest(event));
+    } catch (e) {
+        return false;
+    }
+}
+
+// Verifica no Supabase / Mercado Pago se o pedido foi APROVADO.
+// 1) checkout_intents.payload._payment_status === 'approved' (o webhook
+//    grava isso em todo evento do MP); 2) _payment_id consultado direto na
+//    API do MP; 3) busca por external_reference na API do MP (cobre a
+//    corrida em que o webhook ainda não processou o evento de aprovação).
+async function pedidoAprovado(ordId) {
+    if (!ordId) return false;
+    try {
+        const { data: intent } = await supabase.from('checkout_intents').select('payload').eq('order_id', ordId).maybeSingle();
+        const pay = intent && intent.payload;
+        if (pay && pay._payment_status === 'approved') return true;
+        const mpToken = process.env.MP_ACCESS_TOKEN || '';
+        if (!mpToken) return false;
+        const pid = pay && pay._payment_id;
+        if (pid) {
+            try {
+                const r = await fetch('https://api.mercadopago.com/v1/payments/' + encodeURIComponent(pid), { headers: { Authorization: 'Bearer ' + mpToken } });
+                if (r.ok) { const j = await r.json(); if (j && j.status === 'approved') return true; }
+            } catch (e) { /* segue para a busca por external_reference */ }
+        }
+        try {
+            const url = 'https://api.mercadopago.com/v1/payments/search?external_reference=' + encodeURIComponent(ordId) + '&limit=5&sort=date_created&criteria=desc';
+            const r = await fetch(url, { headers: { Authorization: 'Bearer ' + mpToken } });
+            if (r.ok) {
+                const j = await r.json();
+                const results = Array.isArray(j.results) ? j.results : [];
+                if (results.some(function (it) { return it && it.status === 'approved'; })) return true;
+            }
+        } catch (e) { /* não aprovado */ }
+    } catch (e) {
+        console.warn('[generate-doc] pedidoAprovado falhou:', e.message);
+    }
+    return false;
+}
+
 // --- HANDLER PRINCIPAL ---
 exports.handler = async function(event) {
     try {
@@ -395,6 +462,21 @@ exports.handler = async function(event) {
         const p = sanitizePayload(payload);
 
         const ordId = order_id || p.order_id || p.orderId || null;
+
+        // --- SEGURANÇA (dez/2026): geração final (preview=false) só com
+        // pedido APROVADO, chamada interna (webhook) ou sessão admin válida.
+        // Antes, um POST direto com preview:false e qualquer order_id inventado
+        // gerava o documento e o cacheava — contornava o pagamento.
+        // A prévia (preview=true) continua gratuita, como sempre.
+        // O cache hit abaixo continua valendo: order_id é UUID aleatório e o
+        // documento cacheado só existe se o webhook já o gerou após aprovar.
+        const isAdminReq = isAdminRequestSafe(event);
+        const hasSecret = hasInternalSecret(event);
+        // Só calcula a aprovação quando é geração final (preview=false).
+        let autorizadoFinal = !!preview;
+        if (!preview) {
+            autorizadoFinal = isAdminReq || hasSecret || await pedidoAprovado(ordId);
+        }
 
         // --- CACHE LOOKUP: busca doc já gerado pelo webhook ---
         if (ordId && !preview) {
@@ -410,9 +492,11 @@ exports.handler = async function(event) {
             // BLOQUEIO: geração final (preview=false) só com ghost fields + lookup checkout_intents
             // NÃO deve gerar doc - o checkout_intents tem o payload ANTES do pagamento.
             // O success.html envia payload completo do localStorage; o docReady() do polling manda só order_id.
+            // (A negação em si fica no GATE abaixo, que verifica a aprovação;
+            // aqui só cai fora o caso sem dados E sem autorização.)
             const FIELDS_FANTASMA = ['order_id', 'orderId', 'ultima_tentativa', 'slug'];
             const temFieldsReais = p && Object.keys(p).some(k => !FIELDS_FANTASMA.includes(k) && p[k]);
-            if (!temFieldsReais && !preview) {
+            if (!temFieldsReais && !preview && !autorizadoFinal) {
                 // Geração final sem dados reais = polling ou acesso direto sem pagar
                 // NÃO busca em checkout_intents (payload pré-pagamento)
                 return { statusCode: 200, body: JSON.stringify({
@@ -446,6 +530,42 @@ exports.handler = async function(event) {
                         ai_pendente: true,
                         motivo: 'lookup_falhou'
                     }) };
+                }
+            }
+        }
+
+        // --- GATE DE PAGAMENTO (dez/2026): geração final sem autorização
+        // não prossegue. Vale para: POST direto sem pagar, success.html sem
+        // order_id, recuperar.html sem cache e sem aprovação.
+        // O webhook passa (x-internal-secret), o admin passa (sessão válida) e
+        // o comprador passa (pedido aprovado). A prévia (preview=true) não
+        // entra aqui e continua gratuita.
+        if (!preview) {
+            if (!autorizadoFinal) {
+                return { statusCode: 200, body: JSON.stringify({ output: null, ai_pendente: true, motivo: 'pagamento_nao_confirmado' }) };
+            }
+            // Pedido autorizado mas payload vazio (ex.: localStorage perdido ou
+            // recuperar.html sem cache): carrega o payload do checkout_intents.
+            // Assim a geração final usa sempre o payload do pedido — e o cache
+            // (ordId) garante UMA única versão do parágrafo de IA por pedido:
+            // quem gerar primeiro cacheia; os demais recebem o cache.
+            const FIELDS_FANTASMA2 = ['order_id', 'orderId', 'ultima_tentativa', 'slug'];
+            const temDados = p && Object.keys(p).some(k => !FIELDS_FANTASMA2.includes(k) && p[k]);
+            if (!temDados) {
+                if (!ordId) {
+                    return { statusCode: 200, body: JSON.stringify({ output: null, ai_pendente: true, motivo: 'pagamento_nao_confirmado' }) };
+                }
+                try {
+                    const { data: intent2 } = await supabase.from('checkout_intents').select('payload').eq('order_id', ordId).maybeSingle();
+                    if (intent2 && intent2.payload && Object.keys(intent2.payload).some(k => !FIELDS_FANTASMA2.includes(k))) {
+                        Object.assign(p, intent2.payload);
+                        p.order_id = ordId;
+                    } else {
+                        return { statusCode: 200, body: JSON.stringify({ output: null, ai_pendente: true, motivo: 'payload_incompleto' }) };
+                    }
+                } catch (e) {
+                    console.warn('[generate-doc] lookup checkout_intents (final) falhou:', e.message);
+                    return { statusCode: 200, body: JSON.stringify({ output: null, ai_pendente: true, motivo: 'lookup_falhou' }) };
                 }
             }
         }
@@ -521,7 +641,7 @@ exports.handler = async function(event) {
 
         // --- SALVAR NO SUPABASE ---
         const ultimaTentativa = !!p.ultima_tentativa;
-        const podeCachear = ordId && (!preview) && (aiOk || ultimaTentativa);
+        const podeCachear = ordId && (!preview) && (aiOk || ultimaTentativa) && !isAdminReq;
 
         if (podeCachear) {
             await supabase.from('generations').upsert({
