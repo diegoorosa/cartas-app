@@ -579,7 +579,7 @@
             }
 
             // Email obrigatório
-            if (!p.a_email || !p.a_email.includes('@')) {
+            if (!p.email || !p.email.includes('@')) {
                 ok = false;
                 var emailInput = document.getElementById('a_email');
                 if (emailInput) emailInput.style.borderColor = 'var(--accent-error)';
