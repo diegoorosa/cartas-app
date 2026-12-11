@@ -496,6 +496,11 @@
                   placeholder="000.000.000-00 ou 00.000.000/0000-00" inputmode="numeric" maxlength="18"
                   oninput="this.value=maskCPFCNPJ(this.value)" />
 
+                <label class="label" for="outorgante_rg">RG do outorgante (opcional)</label>
+                <input class="input" id="outorgante_rg" placeholder="Ex.: 12.345.678-9" />
+                <label class="label" for="outorgante_endereco">Endereço do outorgante (opcional)</label>
+                <input class="input" id="outorgante_endereco" placeholder="Ex.: Rua São Paulo, 1007, Blumenau/SC" />
+
                 <label class="label" for="cidade">Cidade <span class="required-star">*</span></label>
                 <input class="input input-icon input-icon-location" id="cidade" placeholder="Ex.: São Paulo/SP"
                   list="lista_cidades" autocomplete="off" />
@@ -519,6 +524,10 @@
                 <label class="label" for="outorgado_doc">CPF / CNPJ do outorgado (Opcional)</label>
                 <input class="input input-icon input-icon-cpf" id="outorgado_doc"
                   placeholder="000.000.000-00 ou 00.000.000/0000-00" inputmode="numeric" maxlength="18" />
+                <label class="label" for="outorgado_rg">RG do outorgado (opcional)</label>
+                <input class="input" id="outorgado_rg" placeholder="Ex.: 98.765.432-1" />
+                <label class="label" for="outorgado_endereco">Endereço do outorgado (opcional)</label>
+                <input class="input" id="outorgado_endereco" placeholder="Ex.: Rua XV de Novembro, 500, Blumenau/SC" />
                 <div class="form-navigation"><button type="button" class="btn btn-secondary"
                     id="prevStep2">Voltar</button><button type="button" class="btn btn-primary" id="nextStep2">Próximo
                     Passo →</button></div>
@@ -534,6 +543,14 @@
                 <label class="label" for="poderes">Poderes conferidos (opcional)</label>
                 <textarea class="input" id="poderes" rows="3"
                   placeholder="Ex.: assinar requerimentos, receber informações e praticar todos os atos necessários. Se deixar em branco, usamos os poderes padrão para a finalidade informada."></textarea>
+                <label class="label" for="substabelecimento">Substabelecimento (opcional)</label>
+                <select class="input" id="substabelecimento">
+                  <option value="">Não mencionar</option>
+                  <option value="vedado">Vedado</option>
+                  <option value="com-reserva">Permitido, com reserva de poderes</option>
+                  <option value="sem-reserva">Permitido, sem reserva de poderes</option>
+                </select>
+                <p class="small" style="margin-top:4px; color:var(--text-muted);">Atenção: para vender ou hipotecar imóvel acima de 30 salários mínimos, ou se o outorgante não puder assinar, a procuração precisa ser pública (em cartório). Para o INSS, o procurador também assina um Termo de Responsabilidade.</p>
 
                 <div class="form-navigation"><button type="button" class="btn btn-secondary"
                     id="prevStep3">Voltar</button><button class="btn btn-primary" id="btnPreview"
@@ -769,7 +786,7 @@
     function isValidCPF(cpf) { var s = (cpf || '').replace(/\D/g, ''); if (s.length !== 11) return false; if (/^(\d)\1{10}$/.test(s)) return false; var i, sum = 0, rest; for (i = 1; i <= 9; i++)sum += parseInt(s.substring(i - 1, i)) * (11 - i); rest = (sum * 10) % 11; if (rest === 10 || rest === 11) rest = 0; if (rest !== parseInt(s.substring(9, 10))) return false; sum = 0; for (i = 1; i <= 10; i++)sum += parseInt(s.substring(i - 1, i)) * (12 - i); rest = (sum * 10) % 11; if (rest === 10 || rest === 11) rest = 0; if (rest !== parseInt(s.substring(10, 11))) return false; return true; }
     function formatDateBR(dateVal) { if (!dateVal) return ''; if (dateVal.includes('/')) return dateVal; var parts = dateVal.split('-'); if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0]; return dateVal; }
 
-    var ids = ['outorgante_nome', 'outorgante_doc', 'cidade', 'outorgado_nome', 'outorgado_doc', 'finalidade', 'poderes', 'email'];
+    var ids = ['outorgante_nome', 'outorgante_doc', 'outorgante_rg', 'outorgante_endereco', 'cidade', 'outorgado_nome', 'outorgado_doc', 'outorgado_rg', 'outorgado_endereco', 'finalidade', 'poderes', 'substabelecimento', 'email'];
     var SAVE_KEY = 'procuracao_form_v1';
     function saveForm() { var o = {}; for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (!el) continue; o[ids[i]] = el.type === 'checkbox' ? el.checked : el.value; } localStorage.setItem(SAVE_KEY, JSON.stringify(o)); }
     function loadForm() { try { var o = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); for (var k in o) { var el = document.getElementById(k); if (!el) continue; if (el.type === 'checkbox') { el.checked = !!o[k]; } else if (el.type === 'date') { el.value = o[k].includes('-') ? o[k] : (o[k].substr(6, 4) + '-' + o[k].substr(3, 2) + '-' + o[k].substr(0, 2)); } else { el.value = o[k]; } } } catch (e) { } }
@@ -788,7 +805,7 @@
     function clearErrors() { document.querySelectorAll('.input-error').forEach(function (el) { el.classList.remove('input-error'); }); }
     function markError(id) { var el = document.getElementById(id); if (el) el.classList.add('input-error'); }
 
-    function getPayload() { return { slug: 'procuracao-simples', tipo: 'procuracao', outorgante_nome: document.getElementById('outorgante_nome').value.trim(), outorgante_doc: document.getElementById('outorgante_doc').value.trim(), cidade: document.getElementById('cidade').value.trim(), outorgado_nome: document.getElementById('outorgado_nome').value.trim(), outorgado_doc: document.getElementById('outorgado_doc').value.trim(), finalidade: document.getElementById('finalidade').value.trim(), poderes: document.getElementById('poderes').value.trim(), email: document.getElementById('email').value.trim(), accepted_terms: document.getElementById('aceite_termos') ? document.getElementById('aceite_termos').checked : false, terms_version: document.getElementById('terms_version') ? document.getElementById('terms_version').value : null, accepted_at: new Date().toISOString(), utm: (window.LMUTM ? LMUTM.get() : {}) }; }
+    function getPayload() { return { slug: 'procuracao-simples', tipo: 'procuracao', outorgante_nome: document.getElementById('outorgante_nome').value.trim(), outorgante_doc: document.getElementById('outorgante_doc').value.trim(), outorgante_rg: document.getElementById('outorgante_rg').value.trim(), outorgante_endereco: document.getElementById('outorgante_endereco').value.trim(), cidade: document.getElementById('cidade').value.trim(), outorgado_nome: document.getElementById('outorgado_nome').value.trim(), outorgado_doc: document.getElementById('outorgado_doc').value.trim(), outorgado_rg: document.getElementById('outorgado_rg').value.trim(), outorgado_endereco: document.getElementById('outorgado_endereco').value.trim(), finalidade: document.getElementById('finalidade').value.trim(), poderes: document.getElementById('poderes').value.trim(), substabelecimento: document.getElementById('substabelecimento').value, email: document.getElementById('email').value.trim(), accepted_terms: document.getElementById('aceite_termos') ? document.getElementById('aceite_termos').checked : false, terms_version: document.getElementById('terms_version') ? document.getElementById('terms_version').value : null, accepted_at: new Date().toISOString(), utm: (window.LMUTM ? LMUTM.get() : {}) }; }
 
     function validateStep(step) { clearStepError(); clearErrors(); var p = getPayload(); var msg = ''; if (step === 1) { if (!p.outorgante_nome) { msg = 'Digite o nome do outorgante.'; markError('outorgante_nome'); } else if (!p.outorgante_doc) { msg = 'Informe o CPF/CNPJ do outorgante.'; markError('outorgante_doc'); } else if (!p.cidade) { msg = 'Informe a cidade.'; markError('cidade'); } else if (!p.email || !p.email.includes('@')) { msg = 'Informe um e-mail válido.'; markError('email'); } } else if (step === 2) { if (!p.outorgado_nome) { msg = 'Digite o nome do outorgado.'; markError('outorgado_nome'); } } else if (step === 3) { if (!p.finalidade) { msg = 'Informe a finalidade da procuração.'; markError('finalidade'); } } if (msg) { showStepError(msg); return false; } return true; }
 
@@ -803,16 +820,36 @@
     function gerarPreviewClientSide(p) {
       var hoje = new Date(); var dataHoje = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
       var poderesTexto = (p.poderes || '').trim();
+      function qualif(doc, rg, end) {
+        var s = doc ? ', CPF/CNPJ nº ' + doc : ', portador(a) de documento de identificação';
+        if ((rg || '').trim()) s += ', RG nº ' + rg.trim();
+        if ((end || '').trim()) s += ', residente e domiciliado(a) em ' + end.trim();
+        return s;
+      }
+      var substTxt = String(p.substabelecimento || '').toLowerCase();
+      var substParagrafo = '';
+      if (substTxt === 'vedado') substParagrafo = 'É vedado o substabelecimento dos poderes ora conferidos.\n\n';
+      else if (substTxt === 'com-reserva') substParagrafo = 'É permitido o substabelecimento dos poderes ora conferidos, com reserva de iguais poderes.\n\n';
+      else if (substTxt === 'sem-reserva') substParagrafo = 'É permitido o substabelecimento dos poderes ora conferidos, sem reserva de poderes.\n\n';
+      var finLower = String(p.finalidade || '').toLowerCase();
+      var ehINSS = finLower.indexOf('inss') >= 0;
+      var ehRecebimento = /receb(er|imento)|pagamento de benef/i.test(finLower);
+      var prazoTxt = (ehINSS && !ehRecebimento) ? 'A presente procuração é válida até a conclusão do procedimento administrativo a que se destina, podendo ser revogada a qualquer tempo mediante comunicação expressa do(a) OUTORGANTE.' : 'A presente procuração tem prazo de validade de 1 (um) ano, contado da data de sua assinatura, salvo revogação expressa do(a) OUTORGANTE.';
+      var termoTxt = '';
+      if (ehINSS) {
+        termoTxt = 'TERMO DE RESPONSABILIDADE DO PROCURADOR (IN PRES/INSS nº 128/2022, Anexo XXII): Pelo presente Termo de Responsabilidade, comprometo-me a comunicar ao INSS qualquer evento que possa anular a presente procuração, no prazo de 30 (trinta) dias, a contar da data em que o evento ocorra. Os eventos a comunicar são: óbito do titular/dependente do benefício ou cessação da representação legal. Estou ciente de que o descumprimento do compromisso ora assumido, além da obrigação à devolução de importâncias recebidas indevidamente, quando for o caso, estarei sujeito às penalidades previstas nos artigos 171 e 299 do Código Penal.\n\n______________________________\n' + (p.outorgado_nome || '____________________') + '\nOutorgado / Procurador\n\n';
+      }
       var texto = 'PROCURAÇÃO SIMPLES\n\n' +
-        'Pelo presente instrumento particular de procuração, ' + (p.outorgante_nome || '____________________') + ', ' + ((p.outorgante_doc) ? ('CPF/CNPJ nº ' + p.outorgante_doc) : 'portador(a) de documento de identificação') + ', doravante denominado(a) OUTORGANTE, nomeia e constitui como seu bastante procurador(a) ' + (p.outorgado_nome || '____________________') + ', ' + ((p.outorgado_doc) ? ('CPF/CNPJ nº ' + p.outorgado_doc) : 'portador(a) de documento de identificação') + ', doravante denominado(a) OUTORGADO(A).\n\n' +
+        'Pelo presente instrumento particular de procuração, ' + (p.outorgante_nome || '____________________') + qualif(p.outorgante_doc, p.outorgante_rg, p.outorgante_endereco) + ', doravante denominado(a) OUTORGANTE, nomeia e constitui como seu bastante procurador(a) ' + (p.outorgado_nome || '____________________') + qualif(p.outorgado_doc, p.outorgado_rg, p.outorgado_endereco) + ', doravante denominado(a) OUTORGADO(A).\n\n' +
         'A presente procuração é outorgada com a finalidade de: ' + (p.finalidade || '____________________') + '.\n\n' +
         (poderesTexto ? 'Para tanto, confere ao(à) OUTORGADO(A) os seguintes poderes: ' + poderesTexto + '.\n\n' : 'Para tanto, confere ao(à) OUTORGADO(A) os poderes necessários para representar o(a) OUTORGANTE perante o órgão ou entidade competente, podendo assinar documentos, requerer, prestar declarações e praticar todos os atos necessários ao cumprimento desta finalidade.\n\n') +
-        'A presente procuração tem prazo de validade de 1 (um) ano, contado da data de sua assinatura, salvo revogação expressa do(a) OUTORGANTE.\n\n' +
+        substParagrafo +
+        prazoTxt + '\n\n' +
+        termoTxt +
         (p.cidade || '____________________') + ', ' + dataHoje + '.\n\n' +
         '______________________________\n' + (p.outorgante_nome || '____________________') + '\nOutorgante';
       return texto;
     }
-
     if (btnPreview) { btnPreview.addEventListener('click', function () { if (!validateStep(1)) { showStep(1); return; } if (!validateStep(2)) { showStep(2); return; } if (!validateStep(3)) { return; } var payload = getPayload(); if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; } captureLead(payload); saveForm(); var texto = gerarPreviewClientSide(payload); previewBox.innerHTML = ''; var header = document.createElement('div'); header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;'; header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Procuração Simples</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Instrumento particular de procuração</p>'; previewBox.appendChild(header); var body = document.createElement('div'); body.className = 'preview-body'; body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;'; var paragrafos = texto.split('\n\n'); var n = paragrafos.length; paragrafos.forEach(function (para, idx) { if (idx >= n - 2) { return; } var p = document.createElement('p'); p.textContent = para; p.style.margin = '0 0 12pt 0'; body.appendChild(p); }); previewBox.appendChild(body); var hoje = new Date(); var dataAssinatura = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear(); var cidade = payload.cidade || '____________________'; var nomeNotificante = payload.outorgante_nome || '____________________'; var sigDiv = document.createElement('div'); sigDiv.style.cssText = 'margin-top:30px;text-align:center;'; var pData = document.createElement('p'); pData.style.cssText = 'margin:0 0 40px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;'; pData.textContent = 'Feito em ' + cidade + ', ' + dataAssinatura + '.'; sigDiv.appendChild(pData); var line = document.createElement('div'); line.style.cssText = 'border-top:1px solid #000;width:280px;margin:0 auto 8px auto;'; sigDiv.appendChild(line); var pNome = document.createElement('p'); pNome.style.cssText = 'margin:0 0 4px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;font-weight:bold;color:#000;'; pNome.textContent = nomeNotificante; sigDiv.appendChild(pNome); var pLabel = document.createElement('p'); pLabel.style.cssText = 'margin:0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;color:#000;'; pLabel.textContent = 'Outorgante'; sigDiv.appendChild(pLabel); previewBox.appendChild(sigDiv); var sampleNote = document.createElement('div'); sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;'; sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir e assinar.</div>'; previewBox.appendChild(sampleNote); var footer = document.createElement('div'); footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;'; footer.textContent = 'Pré-visualização gerada por CartasApp.com.br'; previewBox.appendChild(footer); previewBox.style.whiteSpace = 'normal'; previewBox.style.userSelect = 'none'; previewWrap.style.display = 'block'; paySection.style.display = 'block'; btnPreview.style.display = 'none'; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.add('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.add('sb-hidden'); setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); localStorage.setItem('pendingPayload', JSON.stringify(payload)); btnPagar.disabled = false; }); }
 
     if (btnPagar) btnPagar.addEventListener('click', function () { document.getElementById('modalTermos').style.display = 'flex'; });

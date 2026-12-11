@@ -491,6 +491,10 @@
                   <input class="input input-icon input-icon-location" id="imovel_endereco" placeholder="Ex.: Rua São Paulo, 1007, Blumenau/SC" />
                   <label class="label" for="mes_referencia">Mês de referência do aluguel <span class="required-star">*</span></label>
                   <input class="input" id="mes_referencia" placeholder="Ex.: dezembro/2026" />
+                  <div class="input-row">
+                    <div><label class="label" for="valor_condominio">Condomínio incluído no valor (opcional)</label><input class="input input-icon input-icon-money" id="valor_condominio" placeholder="R$ 0,00" inputmode="numeric" oninput="this.value=maskCurrency(this.value)" /></div>
+                    <div><label class="label" for="valor_outros_encargos">Outros encargos incluídos — IPTU etc. (opcional)</label><input class="input input-icon input-icon-money" id="valor_outros_encargos" placeholder="R$ 0,00" inputmode="numeric" oninput="this.value=maskCurrency(this.value)" /></div>
+                  </div>
                 </div>
                 <div id="campos_servico" style="display:none;">
                   <label class="label" for="servico_descricao">Descrição do serviço prestado <span class="required-star">*</span></label>
@@ -554,6 +558,24 @@
                         class="required-star">*</span></label><input class="input input-icon input-icon-calendar"
                       type="date" id="data_pagamento" required /></div>
                 </div>
+
+                <div class="input-row">
+                  <div><label class="label" for="meio_pagamento">Meio de pagamento (opcional)</label><select class="input" id="meio_pagamento">
+                    <option value="">Selecione (opcional)</option>
+                    <option value="pix">Pix</option>
+                    <option value="transferencia">Transferência bancária</option>
+                    <option value="dinheiro">Dinheiro em espécie</option>
+                    <option value="boleto">Boleto bancário</option>
+                    <option value="cartao">Cartão</option>
+                    <option value="outro">Outro</option>
+                  </select></div>
+                  <div><label class="label" for="quitacao">Este valor quita (opcional)</label><select class="input" id="quitacao">
+                    <option value="">Selecione (opcional)</option>
+                    <option value="integral">Integralmente o item descrito</option>
+                    <option value="parcial">Parcialmente (só este valor)</option>
+                  </select></div>
+                </div>
+                <p class="small" style="margin-top:4px; color:var(--text-muted);">Atenção: o recibo comprova o pagamento (art. 320 do Código Civil), mas não substitui a Nota Fiscal de Serviços (NFS-e) quando a legislação exigir documento fiscal.</p>
 
                 <div class="form-navigation"><button type="button" class="btn btn-secondary"
                     id="prevStep3">Voltar</button><button class="btn btn-primary" id="btnPreview"
@@ -792,7 +814,7 @@
     function isValidCPF(cpf) { var s = (cpf || '').replace(/\D/g, ''); if (s.length !== 11) return false; if (/^(\d)\1{10}$/.test(s)) return false; var i, sum = 0, rest; for (i = 1; i <= 9; i++)sum += parseInt(s.substring(i - 1, i)) * (11 - i); rest = (sum * 10) % 11; if (rest === 10 || rest === 11) rest = 0; if (rest !== parseInt(s.substring(9, 10))) return false; sum = 0; for (i = 1; i <= 10; i++)sum += parseInt(s.substring(i - 1, i)) * (12 - i); rest = (sum * 10) % 11; if (rest === 10 || rest === 11) rest = 0; if (rest !== parseInt(s.substring(10, 11))) return false; return true; }
     function formatDateBR(dateVal) { if (!dateVal) return ''; if (dateVal.includes('/')) return dateVal; var parts = dateVal.split('-'); if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0]; return dateVal; }
 
-    var ids = ['recebedor_nome', 'recebedor_doc', 'cidade', 'pagador_nome', 'pagador_doc', 'valor', 'referente', 'data_pagamento', 'imovel_endereco', 'mes_referencia', 'servico_descricao', 'periodo_servico', 'email'];
+    var ids = ['recebedor_nome', 'recebedor_doc', 'cidade', 'pagador_nome', 'pagador_doc', 'valor', 'referente', 'data_pagamento', 'meio_pagamento', 'quitacao', 'imovel_endereco', 'mes_referencia', 'valor_condominio', 'valor_outros_encargos', 'servico_descricao', 'periodo_servico', 'email'];
     var SAVE_KEY = 'recibo_form_v1';
     function getTipoRecibo() { var r = document.querySelector('input[name="tipo_recibo"]:checked'); return r ? r.value : 'pagamento'; }
     function toggleTipoRecibo() { var t = getTipoRecibo(); var a = document.getElementById('campos_aluguel'); var b = document.getElementById('campos_servico'); if (a) a.style.display = t === 'aluguel' ? 'block' : 'none'; if (b) b.style.display = t === 'prestacao-servicos' ? 'block' : 'none'; }
@@ -813,7 +835,7 @@
     function clearErrors() { document.querySelectorAll('.input-error').forEach(function (el) { el.classList.remove('input-error'); }); }
     function markError(id) { var el = document.getElementById(id); if (el) el.classList.add('input-error'); }
 
-    function getPayload() { return { slug: 'recibo', tipo: 'recibo', tipo_recibo: getTipoRecibo(), recebedor_nome: document.getElementById('recebedor_nome').value.trim(), recebedor_doc: document.getElementById('recebedor_doc').value.trim(), cidade: document.getElementById('cidade').value.trim(), pagador_nome: document.getElementById('pagador_nome').value.trim(), pagador_doc: document.getElementById('pagador_doc').value.trim(), valor: document.getElementById('valor').value.trim(), referente: document.getElementById('referente').value.trim(), data_pagamento: document.getElementById('data_pagamento').value, imovel_endereco: document.getElementById('imovel_endereco').value.trim(), mes_referencia: document.getElementById('mes_referencia').value.trim(), servico_descricao: document.getElementById('servico_descricao').value.trim(), periodo_servico: document.getElementById('periodo_servico').value.trim(), email: document.getElementById('email').value.trim(), accepted_terms: document.getElementById('aceite_termos') ? document.getElementById('aceite_termos').checked : false, terms_version: document.getElementById('terms_version') ? document.getElementById('terms_version').value : null, accepted_at: new Date().toISOString(), utm: (window.LMUTM ? LMUTM.get() : {}) }; }
+    function getPayload() { return { slug: 'recibo', tipo: 'recibo', tipo_recibo: getTipoRecibo(), recebedor_nome: document.getElementById('recebedor_nome').value.trim(), recebedor_doc: document.getElementById('recebedor_doc').value.trim(), cidade: document.getElementById('cidade').value.trim(), pagador_nome: document.getElementById('pagador_nome').value.trim(), pagador_doc: document.getElementById('pagador_doc').value.trim(), valor: document.getElementById('valor').value.trim(), referente: document.getElementById('referente').value.trim(), data_pagamento: document.getElementById('data_pagamento').value, meio_pagamento: document.getElementById('meio_pagamento').value, quitacao: document.getElementById('quitacao').value, valor_condominio: document.getElementById('valor_condominio').value.trim(), valor_outros_encargos: document.getElementById('valor_outros_encargos').value.trim(), imovel_endereco: document.getElementById('imovel_endereco').value.trim(), mes_referencia: document.getElementById('mes_referencia').value.trim(), servico_descricao: document.getElementById('servico_descricao').value.trim(), periodo_servico: document.getElementById('periodo_servico').value.trim(), email: document.getElementById('email').value.trim(), accepted_terms: document.getElementById('aceite_termos') ? document.getElementById('aceite_termos').checked : false, terms_version: document.getElementById('terms_version') ? document.getElementById('terms_version').value : null, accepted_at: new Date().toISOString(), utm: (window.LMUTM ? LMUTM.get() : {}) }; }
 
     function validateStep(step) { clearStepError(); clearErrors(); var p = getPayload(); var msg = ''; if (step === 1) { if (!p.recebedor_nome) { msg = 'Digite o nome de quem recebe o pagamento.'; markError('recebedor_nome'); } else if (!p.recebedor_doc) { msg = 'Informe o CPF/CNPJ de quem recebe.'; markError('recebedor_doc'); } else if (p.tipo_recibo === 'aluguel' && !p.imovel_endereco) { msg = 'Informe o endereço do imóvel alugado.'; markError('imovel_endereco'); } else if (p.tipo_recibo === 'aluguel' && !p.mes_referencia) { msg = 'Informe o mês de referência do aluguel.'; markError('mes_referencia'); } else if (p.tipo_recibo === 'prestacao-servicos' && !p.servico_descricao) { msg = 'Descreva o serviço prestado.'; markError('servico_descricao'); } else if (p.tipo_recibo === 'prestacao-servicos' && !p.periodo_servico) { msg = 'Informe o período do serviço.'; markError('periodo_servico'); } else if (!p.cidade) { msg = 'Informe a cidade.'; markError('cidade'); } else if (!p.email || !p.email.includes('@')) { msg = 'Informe um e-mail válido.'; markError('email'); } } else if (step === 2) { if (!p.pagador_nome) { msg = 'Digite o nome de quem paga.'; markError('pagador_nome'); } } else if (step === 3) { if (!p.valor) { msg = 'Informe o valor do recibo.'; markError('valor'); } else if (!p.referente) { msg = 'Informe a que se refere o pagamento.'; markError('referente'); } else if (!p.data_pagamento) { msg = 'Selecione a data do pagamento.'; markError('data_pagamento'); } } if (msg) { showStepError(msg); return false; } return true; }
 
@@ -825,6 +847,31 @@
 
     function editarDados() { previewWrap.style.display = 'none'; paySection.style.display = 'none'; btnPreview.style.display = 'block'; btnPagar.disabled = true; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.remove('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.remove('sb-hidden'); document.getElementById('formArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
+    function valorPorExtenso(v) {
+      var unidades = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+      var dezenas = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+      var centenas = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+      function ate999(n) { if (n === 0) return ''; if (n === 100) return 'cem'; var c = Math.floor(n / 100), r = n % 100; var s = c ? centenas[c] : ''; if (r) { if (r < 20) s += (s ? ' e ' : '') + unidades[r]; else { var d = Math.floor(r / 10), u = r % 10; s += (s ? ' e ' : '') + dezenas[d]; if (u) s += ' e ' + unidades[u]; } } return s; }
+      var limpo = String(v == null ? '' : v).replace(/[^\d.,-]/g, '');
+      if (!limpo) return '';
+      if (limpo.indexOf(',') >= 0) limpo = limpo.replace(/\./g, '').replace(',', '.');
+      else { var pp = limpo.split('.'); if (pp.length > 2 || (pp.length === 2 && pp[1].length === 3)) limpo = limpo.replace(/\./g, ''); }
+      var num = parseFloat(limpo);
+      if (isNaN(num) || num < 0 || num >= 1e12) return '';
+      num = Math.round(num * 100) / 100;
+      var reais = Math.floor(num), cents = Math.round((num - reais) * 100);
+      var grupos = [];
+      var bilhoes = Math.floor(reais / 1e9), milhoes = Math.floor((reais % 1e9) / 1e6), milhares = Math.floor((reais % 1e6) / 1e3), resto = reais % 1e3;
+      if (bilhoes) grupos.push(bilhoes === 1 ? 'um bilhão' : ate999(bilhoes) + ' bilhões');
+      if (milhoes) grupos.push(milhoes === 1 ? 'um milhão' : ate999(milhoes) + ' milhões');
+      if (milhares) grupos.push(milhares === 1 ? 'mil' : ate999(milhares) + ' mil');
+      if (resto || grupos.length === 0) grupos.push(ate999(resto) || 'zero');
+      var ext = grupos.join(' e ');
+      ext += reais === 1 ? ' real' : ' reais';
+      if (cents) ext += ' e ' + (cents === 1 ? 'um centavo' : ate999(cents) + ' centavos');
+      return ext;
+    }
+    function rotuloMeio(v) { var m = { pix: 'Pix', transferencia: 'transferência bancária', dinheiro: 'dinheiro em espécie', boleto: 'boleto bancário', cartao: 'cartão', outro: 'outro meio de pagamento' }; return m[String(v || '').toLowerCase()] || ''; }
     function gerarPreviewClientSide(p) {
       var hoje = new Date(); var dataHoje = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
       var dataPagFormatada = formatDateBR(p.data_pagamento);
@@ -836,15 +883,40 @@
       } else {
         referenteTexto = 'referente a ' + (p.referente || '____________________') + '.';
       }
+      var valorTxt = p.valor || 'R$ __________';
+      var extenso = valorPorExtenso(p.valor);
+      var meioTxt = rotuloMeio(p.meio_pagamento);
+      var quitacaoTxt = String(p.quitacao || '').toLowerCase();
+      var quitacaoSentenca;
+      if (p.tipo_recibo === 'prestacao-servicos') {
+        if (quitacaoTxt === 'parcial') quitacaoSentenca = 'Dou quitação parcial, exclusivamente quanto à importância acima especificada, referente aos serviços e ao período acima descritos.';
+        else if (quitacaoTxt === 'integral') quitacaoSentenca = 'Dou quitação integral quanto aos serviços prestados no período acima descrito e à importância acima especificada.';
+        else quitacaoSentenca = 'Dou quitação quanto aos serviços prestados no período acima descrito e à importância acima especificada.';
+      } else {
+        if (quitacaoTxt === 'parcial') quitacaoSentenca = 'Dou quitação parcial, exclusivamente quanto à importância acima especificada.';
+        else if (quitacaoTxt === 'integral') quitacaoSentenca = 'Dou quitação integral quanto à importância acima especificada.';
+        else quitacaoSentenca = 'Dou quitação quanto à importância acima especificada.';
+      }
+      if (p.tipo_recibo === 'aluguel') quitacaoSentenca += ' Ressalvam-se eventuais débitos de competências anteriores não incluídos neste recibo.';
+      var discriminacao = '';
+      if (p.tipo_recibo === 'aluguel') {
+        var condNum = parseInt(String(p.valor_condominio || '').replace(/[^0-9]/g, '') || '0', 10);
+        var outNum = parseInt(String(p.valor_outros_encargos || '').replace(/[^0-9]/g, '') || '0', 10);
+        var partesDisc = [];
+        if (condNum > 0) partesDisc.push('condomínio: ' + p.valor_condominio);
+        if (outNum > 0) partesDisc.push('outros encargos: ' + p.valor_outros_encargos);
+        if (partesDisc.length) discriminacao = 'Deste total, discriminam-se as seguintes parcelas, na forma do art. 22, VI, da Lei nº 8.245/1991: ' + partesDisc.join('; ') + '.\n\n';
+      }
       var texto = 'RECIBO\n\n' +
-        'Eu, ' + (p.recebedor_nome || '____________________') + ', ' + ((p.recebedor_doc) ? ('CPF/CNPJ nº ' + p.recebedor_doc) : 'portador(a) de documento de identificação') + ', recebi de ' + (p.pagador_nome || '____________________') + ', ' + ((p.pagador_doc) ? ('CPF/CNPJ nº ' + p.pagador_doc) : 'portador(a) de documento de identificação') + ', a importância de ' + (p.valor || 'R$ __________') + ', ' + referenteTexto + '\n\n' +
-        (dataPagFormatada ? 'Pagamento efetuado em ' + dataPagFormatada + '.\n\n' : '') +
+        'Eu, ' + (p.recebedor_nome || '____________________') + ', ' + ((p.recebedor_doc) ? ('CPF/CNPJ nº ' + p.recebedor_doc) : 'portador(a) de documento de identificação') + ', recebi de ' + (p.pagador_nome || '____________________') + ', ' + ((p.pagador_doc) ? ('CPF/CNPJ nº ' + p.pagador_doc) : 'portador(a) de documento de identificação') + ', a importância de ' + valorTxt + (extenso ? ' (' + extenso + ')' : '') + ', ' + referenteTexto + '\n\n' +
+        discriminacao +
+        (dataPagFormatada ? 'Pagamento efetuado em ' + dataPagFormatada + (meioTxt ? ' por meio de ' + meioTxt : '') + '.\n\n' : (meioTxt ? 'Pagamento efetuado por meio de ' + meioTxt + '.\n\n' : '')) +
+        quitacaoSentenca + '\n\n' +
         'E, por ser verdade, firmo o presente recibo, para que produza os seus efeitos legais.\n\n' +
         (p.cidade || '____________________') + ', ' + dataHoje + '.\n\n' +
         '______________________________\n' + (p.recebedor_nome || '____________________') + '\nRecebedor';
       return texto;
     }
-
     if (btnPreview) { btnPreview.addEventListener('click', function () { if (!validateStep(1)) { showStep(1); return; } if (!validateStep(2)) { showStep(2); return; } if (!validateStep(3)) { return; } var payload = getPayload(); if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; } captureLead(payload); saveForm(); var texto = gerarPreviewClientSide(payload); previewBox.innerHTML = ''; var header = document.createElement('div'); header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;'; header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Recibo</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Comprovante de pagamento</p>'; previewBox.appendChild(header); var body = document.createElement('div'); body.className = 'preview-body'; body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;'; var paragrafos = texto.split('\n\n'); var n = paragrafos.length; paragrafos.forEach(function (para, idx) { if (idx >= n - 2) { return; } var p = document.createElement('p'); p.textContent = para; p.style.margin = '0 0 12pt 0'; body.appendChild(p); }); previewBox.appendChild(body); var hoje = new Date(); var dataAssinatura = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear(); var cidade = payload.cidade || '____________________'; var nomeNotificante = payload.recebedor_nome || '____________________'; var sigDiv = document.createElement('div'); sigDiv.style.cssText = 'margin-top:30px;text-align:center;'; var pData = document.createElement('p'); pData.style.cssText = 'margin:0 0 40px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;'; pData.textContent = 'Feito em ' + cidade + ', ' + dataAssinatura + '.'; sigDiv.appendChild(pData); var line = document.createElement('div'); line.style.cssText = 'border-top:1px solid #000;width:280px;margin:0 auto 8px auto;'; sigDiv.appendChild(line); var pNome = document.createElement('p'); pNome.style.cssText = 'margin:0 0 4px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;font-weight:bold;color:#000;'; pNome.textContent = nomeNotificante; sigDiv.appendChild(pNome); var pLabel = document.createElement('p'); pLabel.style.cssText = 'margin:0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;color:#000;'; pLabel.textContent = 'Recebedor'; sigDiv.appendChild(pLabel); previewBox.appendChild(sigDiv); var sampleNote = document.createElement('div'); sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;'; sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir e assinar.</div>'; previewBox.appendChild(sampleNote); var footer = document.createElement('div'); footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;'; footer.textContent = 'Pré-visualização gerada por CartasApp.com.br'; previewBox.appendChild(footer); previewBox.style.whiteSpace = 'normal'; previewBox.style.userSelect = 'none'; previewWrap.style.display = 'block'; paySection.style.display = 'block'; btnPreview.style.display = 'none'; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.add('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.add('sb-hidden'); setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); localStorage.setItem('pendingPayload', JSON.stringify(payload)); btnPagar.disabled = false; }); }
 
     if (btnPagar) btnPagar.addEventListener('click', function () { document.getElementById('modalTermos').style.display = 'flex'; });
