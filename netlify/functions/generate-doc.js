@@ -11,6 +11,37 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
 const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-2.5-flash-lite,gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash')
     .split(',').map(s => s.trim()).filter(Boolean);
+// --- RATE LIMIT DA PRÉVIA GRATUITA (dez/2026) ---
+// A prévia (preview=true) é gratuita e chama o Gemini (multa e cartas de
+// consumo). O cooldown de 30s existe só no navegador (localStorage) e é
+// burlável por chamada direta ao endpoint. Mesmo padrão em memória do
+// mp-checkout.js (10 req/min/IP), mais restritivo aqui porque a prévia
+// é gratuita e cada chamada pode custar uma geração de IA.
+// Só vale para a prévia: a geração final (webhook/success) e o modo
+// admin não entram aqui. Em memória = por instância (aproximado).
+const previewRateLimitStore = new Map();
+const PREVIEW_RATE_LIMIT_WINDOW = 60 * 1000; // 1 min
+const PREVIEW_RATE_LIMIT_MAX = 5; // 5 prévias/min/IP
+
+function getClientIp(event) {
+    const h = (event && event.headers) || {};
+    const forwarded = (h['x-forwarded-for'] || '').split(',')[0].trim();
+    if (forwarded) return forwarded;
+    if (h['x-nf-client-connection-ip']) return h['x-nf-client-connection-ip'];
+    if (h['x-real-ip']) return h['x-real-ip'];
+    return 'unknown';
+}
+
+function checkPreviewRateLimit(ip) {
+    const now = Date.now();
+    const windowStart = now - PREVIEW_RATE_LIMIT_WINDOW;
+    const requests = (previewRateLimitStore.get(ip) || []).filter(t => t > windowStart);
+    if (requests.length >= PREVIEW_RATE_LIMIT_MAX) return false;
+    requests.push(now);
+    previewRateLimitStore.set(ip, requests);
+    return true;
+}
+
 
 // --- IA: GERAÇÃO DO PARÁGRAFO DE ARGUMENTAÇÃO (com fallback rápido) ---
 function withTimeout(promise, ms) {
@@ -697,6 +728,15 @@ exports.handler = async function(event) {
         // nem documento recuperável por order_id sem a sessão admin).
         let isAdmin = false;
         try { const _admin = require('./_admin'); isAdmin = !!(_admin && _admin.isAdminRequest(event)); } catch (e) { /* segue o fluxo normal */ }
+
+        // --- RATE LIMIT DA PRÉVIA (dez/2026) ---
+        // Só na prévia gratuita (preview=true). Admin passa livre (testes do
+        // Diego) e a geração final também (webhook/success não usam preview).
+        if (preview && !isAdmin) {
+            if (!checkPreviewRateLimit(getClientIp(event))) {
+                return { statusCode: 429, headers: { 'Retry-After': '60' }, body: JSON.stringify({ error: 'Muitas tentativas seguidas. Aguarde 1 minuto e tente de novo.', body: 'Muitas tentativas seguidas. Aguarde 1 minuto e tente de novo.' }) };
+            }
+        }
 
 
         // --- SEGURANÇA (dez/2026): geração final (preview=false) só com
