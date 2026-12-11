@@ -734,10 +734,34 @@
             }).catch(err => console.log('Lead capture bg error', err));
         }
 
+        function mostrarAvisoCooldown(segundos) {
+            var antigo = document.getElementById('cooldownMsg');
+            if (antigo) antigo.remove();
+            var div = document.createElement('div');
+            div.id = 'cooldownMsg';
+            div.setAttribute('role', 'status');
+            div.style.cssText = 'margin:12px 0;padding:10px 14px;background:#fff7e6;border:1px solid #e8b64c;color:#7a5b00;border-radius:8px;font-size:14px;text-align:center;';
+            var anchor = null;
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') anchor = document.activeElement;
+            if (!anchor) anchor = document.getElementById('btnPreview') || document.getElementById('a_btnPreview') || document.getElementById('c_btnPreview') || document.getElementById('ps_btnPreview');
+            if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(div, anchor.nextSibling);
+            else if (document.getElementById('formArea')) document.getElementById('formArea').appendChild(div);
+            else document.body.appendChild(div);
+            var fim = Date.now() + segundos * 1000;
+            var iv = null;
+            function tick() {
+                var s = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+                div.textContent = 'Aguarde ' + s + (s === 1 ? ' segundo' : ' segundos') + ' para gerar outra prévia.';
+                if (s <= 0) { if (iv) clearInterval(iv); div.remove(); }
+            }
+            tick();
+            iv = setInterval(tick, 1000);
+        }
+        
         function ps_checkCooldown() {
             var last = localStorage.getItem('last_preview_ts_plano');
             if (last && (Date.now() - parseInt(last)) < 30000) {
-                alert('Por favor, aguarde alguns segundos antes de gerar outra prévia.');
+                mostrarAvisoCooldown(Math.ceil((30000 - (Date.now() - parseInt(last))) / 1000));
                 return false;
             }
             return true;
