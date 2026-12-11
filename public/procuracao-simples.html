@@ -814,43 +814,163 @@
     function validateAll(p) { var ok = true; clearErrors(); if (!p.outorgante_nome) { ok = false; document.getElementById('outorgante_nome').classList.add('input-error'); } if (!p.outorgante_doc) { ok = false; document.getElementById('outorgante_doc').classList.add('input-error'); } if (!p.cidade) { ok = false; document.getElementById('cidade').classList.add('input-error'); } if (!p.outorgado_nome) { ok = false; document.getElementById('outorgado_nome').classList.add('input-error'); } if (!p.finalidade) { ok = false; document.getElementById('finalidade').classList.add('input-error'); } if (!p.email || !p.email.includes('@')) { ok = false; document.getElementById('email').classList.add('input-error'); } return ok; }
 
     var btnPreview = document.getElementById('btnPreview'); var btnPagar = document.getElementById('btnPagar'); var previewWrap = document.getElementById('previewWrap'); var previewBox = document.getElementById('previewBox'); var paySection = document.getElementById('paySection');
+        var previewGerada = false;
 
-    function editarDados() { previewWrap.style.display = 'none'; paySection.style.display = 'none'; btnPreview.style.display = 'block'; btnPagar.disabled = true; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.remove('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.remove('sb-hidden'); document.getElementById('formArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        function checkCooldown() {
+            var last = localStorage.getItem('last_preview_ts');
+            if (last && (Date.now() - parseInt(last)) < 30000) {
+                alert('Por favor, aguarde alguns segundos antes de gerar outra prévia.');
+                return false;
+            }
+            return true;
+        }
 
-    function gerarPreviewClientSide(p) {
-      var hoje = new Date(); var dataHoje = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
-      var poderesTexto = (p.poderes || '').trim();
-      function qualif(doc, rg, end) {
-        var s = doc ? ', CPF/CNPJ nº ' + doc : ', portador(a) de documento de identificação';
-        if ((rg || '').trim()) s += ', RG nº ' + rg.trim();
-        if ((end || '').trim()) s += ', residente e domiciliado(a) em ' + end.trim();
-        return s;
-      }
-      var substTxt = String(p.substabelecimento || '').toLowerCase();
-      var substParagrafo = '';
-      if (substTxt === 'vedado') substParagrafo = 'É vedado o substabelecimento dos poderes ora conferidos.\n\n';
-      else if (substTxt === 'com-reserva') substParagrafo = 'É permitido o substabelecimento dos poderes ora conferidos, com reserva de iguais poderes.\n\n';
-      else if (substTxt === 'sem-reserva') substParagrafo = 'É permitido o substabelecimento dos poderes ora conferidos, sem reserva de poderes.\n\n';
-      var finLower = String(p.finalidade || '').toLowerCase();
-      var ehINSS = finLower.indexOf('inss') >= 0;
-      var ehRecebimento = /receb(er|imento)|pagamento de benef/i.test(finLower);
-      var prazoTxt = (ehINSS && !ehRecebimento) ? 'A presente procuração é válida até a conclusão do procedimento administrativo a que se destina, podendo ser revogada a qualquer tempo mediante comunicação expressa do(a) OUTORGANTE.' : 'A presente procuração tem prazo de validade de 1 (um) ano, contado da data de sua assinatura, salvo revogação expressa do(a) OUTORGANTE.';
-      var termoTxt = '';
-      if (ehINSS) {
-        termoTxt = 'TERMO DE RESPONSABILIDADE DO PROCURADOR (IN PRES/INSS nº 128/2022, Anexo XXII): Pelo presente Termo de Responsabilidade, comprometo-me a comunicar ao INSS qualquer evento que possa anular a presente procuração, no prazo de 30 (trinta) dias, a contar da data em que o evento ocorra. Os eventos a comunicar são: óbito do titular/dependente do benefício ou cessação da representação legal. Estou ciente de que o descumprimento do compromisso ora assumido, além da obrigação à devolução de importâncias recebidas indevidamente, quando for o caso, estarei sujeito às penalidades previstas nos artigos 171 e 299 do Código Penal.\n\n______________________________\n' + (p.outorgado_nome || '____________________') + '\nOutorgado / Procurador\n\n';
-      }
-      var texto = 'PROCURAÇÃO SIMPLES\n\n' +
-        'Pelo presente instrumento particular de procuração, ' + (p.outorgante_nome || '____________________') + qualif(p.outorgante_doc, p.outorgante_rg, p.outorgante_endereco) + ', doravante denominado(a) OUTORGANTE, nomeia e constitui como seu bastante procurador(a) ' + (p.outorgado_nome || '____________________') + qualif(p.outorgado_doc, p.outorgado_rg, p.outorgado_endereco) + ', doravante denominado(a) OUTORGADO(A).\n\n' +
-        'A presente procuração é outorgada com a finalidade de: ' + (p.finalidade || '____________________') + '.\n\n' +
-        (poderesTexto ? 'Para tanto, confere ao(à) OUTORGADO(A) os seguintes poderes: ' + poderesTexto + '.\n\n' : 'Para tanto, confere ao(à) OUTORGADO(A) os poderes necessários para representar o(a) OUTORGANTE perante o órgão ou entidade competente, podendo assinar documentos, requerer, prestar declarações e praticar todos os atos necessários ao cumprimento desta finalidade.\n\n') +
-        substParagrafo +
-        prazoTxt + '\n\n' +
-        termoTxt +
-        (p.cidade || '____________________') + ', ' + dataHoje + '.\n\n' +
-        '______________________________\n' + (p.outorgante_nome || '____________________') + '\nOutorgante';
-      return texto;
-    }
-    if (btnPreview) { btnPreview.addEventListener('click', function () { if (!validateStep(1)) { showStep(1); return; } if (!validateStep(2)) { showStep(2); return; } if (!validateStep(3)) { return; } var payload = getPayload(); if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; } captureLead(payload); saveForm(); var texto = gerarPreviewClientSide(payload); previewBox.innerHTML = ''; var header = document.createElement('div'); header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;'; header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Procuração Simples</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Instrumento particular de procuração</p>'; previewBox.appendChild(header); var body = document.createElement('div'); body.className = 'preview-body'; body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;'; var paragrafos = texto.split('\n\n'); var n = paragrafos.length; paragrafos.forEach(function (para, idx) { if (idx >= n - 2) { return; } var p = document.createElement('p'); p.textContent = para; p.style.margin = '0 0 12pt 0'; body.appendChild(p); }); previewBox.appendChild(body); var hoje = new Date(); var dataAssinatura = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear(); var cidade = payload.cidade || '____________________'; var nomeNotificante = payload.outorgante_nome || '____________________'; var sigDiv = document.createElement('div'); sigDiv.style.cssText = 'margin-top:30px;text-align:center;'; var pData = document.createElement('p'); pData.style.cssText = 'margin:0 0 40px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;'; pData.textContent = 'Feito em ' + cidade + ', ' + dataAssinatura + '.'; sigDiv.appendChild(pData); var line = document.createElement('div'); line.style.cssText = 'border-top:1px solid #000;width:280px;margin:0 auto 8px auto;'; sigDiv.appendChild(line); var pNome = document.createElement('p'); pNome.style.cssText = 'margin:0 0 4px 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;font-weight:bold;color:#000;'; pNome.textContent = nomeNotificante; sigDiv.appendChild(pNome); var pLabel = document.createElement('p'); pLabel.style.cssText = 'margin:0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.3;color:#000;'; pLabel.textContent = 'Outorgante'; sigDiv.appendChild(pLabel); previewBox.appendChild(sigDiv); var sampleNote = document.createElement('div'); sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;'; sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir e assinar.</div>'; previewBox.appendChild(sampleNote); var footer = document.createElement('div'); footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;'; footer.textContent = 'Pré-visualização gerada por CartasApp.com.br'; previewBox.appendChild(footer); previewBox.style.whiteSpace = 'normal'; previewBox.style.userSelect = 'none'; previewWrap.style.display = 'block'; paySection.style.display = 'block'; btnPreview.style.display = 'none'; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.add('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.add('sb-hidden'); setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); localStorage.setItem('pendingPayload', JSON.stringify(payload)); btnPagar.disabled = false; }); }
+    function editarDados() { previewGerada = false; previewWrap.style.display = 'none'; paySection.style.display = 'none'; btnPreview.style.display = 'block'; btnPagar.disabled = true; var wa = document.querySelector('.whatsapp-float'); if (wa) wa.classList.remove('wa-hidden'); var sb = document.querySelector('.sticky-bottom-bar'); if (sb) sb.classList.remove('sb-hidden'); document.getElementById('formArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+        
+        // --- PRÉVIA VIA SERVIDOR (mesmo texto do documento final) ---
+        if (btnPreview) {
+            btnPreview.addEventListener('click', async function () {
+                if (!checkCooldown()) return;
+                if (!validateStep(1)) { showStep(1); return; }
+                if (!validateStep(2)) { showStep(2); return; }
+                if (!validateStep(3)) { return; }
+                var payload = getPayload();
+                if (!validateAll(payload)) { showStepError('Verifique os campos destacados em vermelho.'); return; }
+                saveForm();
+
+                btnPreview.disabled = true;
+                btnPreview.style.opacity = '0.5';
+                btnPreview.style.cursor = 'not-allowed';
+                btnPreview.textContent = '⏳ Gerando prévia...';
+
+                async function tentarGerar(tentativa) {
+                    var vaiTentarDeNovo = false;
+                    try {
+                        if (tentativa === 1) captureLead(payload);
+
+                        var r = await fetch('/api/generate-doc', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ payload: payload, preview: true })
+                        });
+
+                        if (r.status === 503 && tentativa === 1) {
+                            console.log('Servidor ocupado, tentando de novo...');
+                            btnPreview.textContent = '↻ Reconectando...';
+                            vaiTentarDeNovo = true;
+                            await new Promise(function (res) { setTimeout(res, 2000); });
+                            return tentarGerar(2);
+                        }
+
+                        if (!r.ok) throw new Error('Falha ao gerar');
+
+                        var d = await r.json();
+                        var out = d.output || d;
+
+                        previewBox.innerHTML = '';
+                        var header = document.createElement('div');
+                        header.style.cssText = 'text-align:center;border-bottom:2px solid #000;padding-bottom:15px;margin-bottom:25px;';
+                        header.innerHTML = '<div style="font-size:32px;margin-bottom:5px;">⚖️</div><h2 style="font-family:\'Times New Roman\',serif;text-transform:uppercase;margin:0;font-size:18px;color:#000;">Procuração Simples</h2><p style="font-family:Arial,sans-serif;font-size:11px;margin:5px 0 0 0;color:#555;">Instrumento particular de procuração</p>';
+                        previewBox.appendChild(header);
+
+                        var body = document.createElement('div');
+                        body.className = 'preview-body';
+                        body.style.cssText = 'font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;text-align:justify;color:#000;';
+                        (out.corpo_paragrafos || []).forEach(function (para) {
+                            var p = document.createElement('p');
+                            p.innerHTML = para;
+                            p.style.margin = '0 0 12pt 0';
+                            body.appendChild(p);
+                        });
+                        previewBox.appendChild(body);
+
+                        // Fechamento (assinatura) vindo do servidor — igual ao documento final
+                        if (out.fechamento) {
+                            var sigDiv = document.createElement('div');
+                            sigDiv.style.cssText = 'margin-top:30px;text-align:center;';
+                            out.fechamento.split(/\n\n+/).forEach(function (bloco) {
+                                var txt = bloco.replace(/^\s+/, '').replace(/\n/g, '<br/>');
+                                if (!txt.replace(/<br\/>/g, '').trim()) return;
+                                var p = document.createElement('p');
+                                p.innerHTML = txt;
+                                p.style.cssText = 'margin:0 0 12pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
+                                sigDiv.appendChild(p);
+                            });
+                            previewBox.appendChild(sigDiv);
+                        }
+
+                        var sampleNote = document.createElement('div');
+                        sampleNote.style.cssText = 'margin-top:25px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;text-align:center;';
+                        sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#065f46;line-height:1.5;"><strong>Prévia completa do seu documento.</strong><br>Após o pagamento, você baixa em PDF e Word, pronto para imprimir e assinar.</div>';
+                        previewBox.appendChild(sampleNote);
+
+                        var footer = document.createElement('div');
+                        footer.style.cssText = 'margin-top:20px;text-align:center;font-family:Arial,sans-serif;font-size:10px;color:#999;';
+                        footer.textContent = 'Pré-visualização gerada por CartasApp.com.br';
+                        previewBox.appendChild(footer);
+
+                        previewBox.style.whiteSpace = 'normal';
+                        previewBox.style.userSelect = 'none';
+                        previewWrap.style.display = 'block';
+                        paySection.style.display = 'block';
+                        btnPreview.style.display = 'none';
+                        var wa = document.querySelector('.whatsapp-float');
+                        if (wa) wa.classList.add('wa-hidden');
+                        var sb = document.querySelector('.sticky-bottom-bar');
+                        if (sb) sb.classList.add('sb-hidden');
+                        setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+
+                        localStorage.setItem('pendingPayload', JSON.stringify(payload));
+                        localStorage.setItem('last_preview_ts', Date.now());
+                        btnPagar.disabled = false;
+                        previewGerada = true;
+
+                    } catch (e) {
+                        if (!vaiTentarDeNovo) {
+                            if (e.message !== 'Inválido') alert('Erro: ' + e.message);
+                            btnPreview.disabled = false;
+                            btnPreview.style.opacity = '1';
+                            btnPreview.style.cursor = 'pointer';
+                            btnPreview.textContent = '" + btn_label + "';
+                        }
+                    }
+                }
+                tentarGerar(1);
+            });
+        }
+// Se o usuário mudar qualquer campo depois de gerar a prévia,
+        // a prévia antiga fica desatualizada: esconde ela e mostra o botão
+        // de novo, para gerar outra prévia com os dados novos.
+        var previewBtnAreaEl = document.getElementById('previewBtnArea');
+        var previewBtnAreaDisplay = previewBtnAreaEl ? (window.getComputedStyle ? getComputedStyle(previewBtnAreaEl).display : 'block') : '';
+        function marcarPreviaDesatualizada() {
+            if (!previewGerada) return;
+            previewGerada = false;
+            previewWrap.style.display = 'none';
+            paySection.style.display = 'none';
+            btnPagar.disabled = true;
+            if (previewBtnAreaEl) previewBtnAreaEl.style.display = previewBtnAreaDisplay;
+            btnPreview.style.display = 'block';
+            btnPreview.disabled = false;
+            btnPreview.style.opacity = '1';
+            btnPreview.style.cursor = 'pointer';
+            btnPreview.textContent = '↻ Gerar outra prévia';
+            var wa = document.querySelector('.whatsapp-float');
+            if (wa) wa.classList.remove('wa-hidden');
+            var sb = document.querySelector('.sticky-bottom-bar');
+            if (sb) sb.classList.remove('sb-hidden');
+        }
+        (function () {
+            var formArea = document.getElementById('formArea');
+            if (!formArea) return;
+            var campos = formArea.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < campos.length; i++) {
+                campos[i].addEventListener('input', marcarPreviaDesatualizada);
+                campos[i].addEventListener('change', marcarPreviaDesatualizada);
+            }
+        })();
+
 
     if (btnPagar) btnPagar.addEventListener('click', function () { document.getElementById('modalTermos').style.display = 'flex'; });
 

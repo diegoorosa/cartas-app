@@ -743,11 +743,13 @@
 
         var prevStep2 = document.getElementById('prevStep2');
         if (prevStep2) prevStep2.addEventListener('click', function () {
+            marcarPreviaDesatualizada();
             showStep(1);
         });
 
         var prevStep3 = document.getElementById('prevStep3');
         if (prevStep3) prevStep3.addEventListener('click', function () {
+            marcarPreviaDesatualizada();
             showStep(2);
         });
 
@@ -865,25 +867,37 @@
             tentarGerar(1);
         });
 
-        // Se o usuário mudar a situação ou o relato depois de gerar a prévia,
+        // Se o usuário mudar qualquer campo depois de gerar a prévia,
         // a prévia antiga fica desatualizada: esconde ela e mostra o botão
         // de novo, para gerar outra prévia com os dados novos.
+        var previewBtnAreaEl = document.getElementById('previewBtnArea');
+        var previewBtnAreaDisplay = previewBtnAreaEl ? (window.getComputedStyle ? getComputedStyle(previewBtnAreaEl).display : 'block') : '';
         function marcarPreviaDesatualizada() {
             if (!previewGerada) return;
             previewGerada = false;
             previewWrap.style.display = 'none';
-            var area = document.getElementById('previewBtnArea');
-            if (area) area.style.display = 'flex';
+            paySection.style.display = 'none';
+            btnPagar.disabled = true;
+            if (previewBtnAreaEl) previewBtnAreaEl.style.display = previewBtnAreaDisplay;
+            btnPreview.style.display = 'block';
             btnPreview.disabled = false;
             btnPreview.style.opacity = '1';
             btnPreview.style.cursor = 'pointer';
             btnPreview.textContent = '↻ Gerar outra prévia';
+            var wa = document.querySelector('.whatsapp-float');
+            if (wa) wa.classList.remove('wa-hidden');
+            var sb = document.querySelector('.sticky-bottom-bar');
+            if (sb) sb.classList.remove('sb-hidden');
         }
-        if (situacaoEl) situacaoEl.addEventListener('change', marcarPreviaDesatualizada);
-        var motivoEl = document.getElementById('motivo');
-        if (motivoEl) motivoEl.addEventListener('input', marcarPreviaDesatualizada);
-        var cidadeUfEl = document.getElementById('cidade_uf');
-        if (cidadeUfEl) cidadeUfEl.addEventListener('input', marcarPreviaDesatualizada);
+        (function () {
+            var formArea = document.getElementById('formArea');
+            if (!formArea) return;
+            var campos = formArea.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < campos.length; i++) {
+                campos[i].addEventListener('input', marcarPreviaDesatualizada);
+                campos[i].addEventListener('change', marcarPreviaDesatualizada);
+            }
+        })();
 
         // PAGAR - Abre modal de termos igual ao viagem.html
         btnPagar.addEventListener('click', function () {

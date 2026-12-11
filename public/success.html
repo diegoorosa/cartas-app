@@ -1234,6 +1234,9 @@
             "carta-ecommerce": "Reclamação — E-commerce",
             "carta-negativacao-indevida": "Carta — Negativação Indevida",
             "carta-negativa-plano-saude": "Carta — Negativa de Atendimento (Plano de Saúde)"
+            "recibo": "Recibo",
+            "procuracao-simples": "Procuração Simples",
+            "distrato": "Distrato de Contrato",
         };
 
         function getDocTitleFromSlug(slugStr) {
@@ -1380,8 +1383,8 @@
             btnCopiar.onclick = async function () { try { await navigator.clipboard.writeText(docLink); btnCopiar.textContent = 'Copiado!'; setTimeout(function () { btnCopiar.textContent = 'Copiar'; }, 1200); } catch (e) { } };
 
             // Aqui passamos o "filename" dinâmico para as funções de download
-            btnDoc.onclick = function () { LMRecovery.doc(bodyHtml, filename); };
-            btnPdf.onclick = function () { LMRecovery.pdf(bodyHtml, filename); };
+            btnDoc.onclick = function () { LMRecovery.doc(bodyHtml, filename, null, slug); };
+            btnPdf.onclick = function () { LMRecovery.pdf(bodyHtml, filename, null, slug); };
 
             var docTitleZap = getDocTitleFromSlug(slug) || 'Documento';
             btnZap.onclick = function () { var msgZap = 'Olá! Gerei meu documento "' + docTitleZap + '" no CartasApp. Acesse aqui: ' + docLink; window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msgZap), '_blank'); };

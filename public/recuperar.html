@@ -130,14 +130,14 @@
       }
     }
 
-    function attachActions(fullText) {
+    function attachActions(fullText, saudacaoDoc) {
       var bodyHtml = htmlBodyFromText(fullText);
       var filename = 'Documento_CartasApp';
       if (orderId) filename += '_' + orderId.substring(0, 5);
 
       btnCopiar.onclick = async function () { try { await navigator.clipboard.writeText(fullText); btnCopiar.textContent = 'Copiado!'; setTimeout(function () { btnCopiar.textContent = 'Copiar texto'; }, 1200); } catch (e) { } };
-      btnDoc.onclick = function () { LMRecovery.doc(bodyHtml, filename); };
-      btnPdf.onclick = function () { LMRecovery.pdf(bodyHtml, filename); };
+      btnDoc.onclick = function () { LMRecovery.doc(bodyHtml, filename, saudacaoDoc); };
+      btnPdf.onclick = function () { LMRecovery.pdf(bodyHtml, filename, saudacaoDoc); };
       btnZap.onclick = function () { var url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(fullText); window.open(url, '_blank'); };
       btnSuporte.href = 'https://wa.me/5547988616874?text=' + encodeURIComponent('Oi! Preciso de ajuda. Pedido: ' + (orderId || ''));
     }
@@ -169,13 +169,12 @@
               info.style.display = 'none';
 
               // --- INICIO BLOCO VISUAL PREMIUM ---
-              // Tenta detectar o título dinamicamente
-              var tituloDoc = "AUTORIZAÇÃO DE VIAGEM";
-              var textoLower = fullText.toLowerCase();
-              if (textoLower.includes("viagem internacional")) tituloDoc += " INTERNACIONAL";
-              else if (textoLower.includes("viagem nacional")) tituloDoc += " NACIONAL";
-              else if (textoLower.includes("multa") || textoLower.includes("recurso")) tituloDoc = "RECURSO DE MULTA";
-              else if (textoLower.includes("reembolso")) tituloDoc = "SOLICITAÇÃO DE REEMBOLSO";
+              // Título único (mesma regra da prévia, do PDF e do DOC):
+              // saudacao explícita do servidor primeiro, senão palavras-chave.
+              var saudacaoDoc = (js.output && js.output.saudacao) || '';
+              var tituloDoc = (window.LMRecovery && LMRecovery.detectarTitulo)
+                  ? LMRecovery.detectarTitulo(saudacaoDoc, fullText)
+                  : "MODELO DE DOCUMENTO";
 
               var htmlBonito = `
                   <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:15px; margin-bottom:25px;">
@@ -210,7 +209,7 @@
               actions.style.display = 'flex';
 
               // 3. Ativa os botões
-              attachActions(fullText);
+              attachActions(fullText, saudacaoDoc);
 
               // 4. Verifica se precisa mostrar o aviso amarelo
               checkAndShowWarnings(fullText);

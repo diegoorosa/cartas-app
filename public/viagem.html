@@ -2503,8 +2503,19 @@
         var previewWrap = document.getElementById('previewWrap');
         var previewBox = document.getElementById('previewBox');
         var paySection = document.getElementById('paySection');
+        var previewGerada = false;
+
+        function checkCooldown() {
+            var last = localStorage.getItem('last_preview_ts');
+            if (last && (Date.now() - parseInt(last)) < 30000) {
+                alert('Por favor, aguarde alguns segundos antes de gerar outra prévia.');
+                return false;
+            }
+            return true;
+        }
 
         function editarDados() {
+            previewGerada = false;
             previewWrap.style.display = 'none';
             paySection.style.display = 'none';
             btnPreview.style.display = 'block';
@@ -2531,135 +2542,173 @@
             }).catch(err => console.log('Lead capture bg error', err));
         }
 
-        // --- GERAÇÃO DO TEXTO DA PRÉVIA (CLIENT-SIDE, MESMO TEMPLATE DO generate-doc.js) ---
-        function formatarDocumentoCliente(cpf, doc) {
-            var partes = [];
-            if (cpf && cpf.trim() !== '') partes.push('CPF nº ' + cpf);
-            if (doc && doc.trim() !== '') partes.push('documento de identificação nº ' + doc);
-            if (partes.length === 0) return 'portador(a) do CPF nº ____________________';
-            if (partes.length === 1) return 'portador(a) do ' + partes[0];
-            return 'portador(a) do ' + partes[0] + ' e do ' + partes[1];
-        }
 
-        function gerarViagemPreviewClientSide(p) {
-            var paragrafos = [];
-
-            var docResp1 = formatarDocumentoCliente(p.resp1_cpf, p.resp1_doc);
-            var textoQualificacao = 'Eu, ' + (p.resp1_nome || '____________________') + ', ' + docResp1;
-
-            if (p.dois_resps && p.resp2_nome) {
-                var docResp2 = formatarDocumentoCliente(p.resp2_cpf, p.resp2_doc);
-                textoQualificacao += ', e eu, ' + (p.resp2_nome || '____________________') + ', ' + docResp2;
-            }
-
-            var docMenor = p.menor_doc ? ('portador(a) do documento de identificação nº ' + p.menor_doc) : 'portador(a) do documento de identificação nº ____________________';
-            var tipoViagem = (p.viagem_tipo && p.viagem_tipo.toLowerCase() === 'internacional') ? 'internacional' : 'nacional';
-
-            textoQualificacao += ', na qualidade de pais/responsáveis legais do(a) menor ' + (p.menor_nome || '____________________') + ', nascido(a) em ' + (p.menor_nascimento || '___/___/____') + ', ' + docMenor + ', AUTORIZO(AMOS) EXPRESSAMENTE a referida criança/adolescente a realizar viagem ' + tipoViagem + ', conforme as especificações descritas nesta autorização.';
-            paragrafos.push(textoQualificacao);
-
-            var destino = p.destino || '____________________';
-            var dataIda = p.data_ida || '___/___/____';
-            var dataVolta = p.data_volta || '___/___/____';
-            paragrafos.push('A presente autorização é válida exclusivamente para a viagem com destino a ' + destino + ', com partida em ' + dataIda + ' e retorno previsto para ' + dataVolta + '. Qualquer alteração nas datas ou destino requer uma nova autorização formal.');
-
-            if (p.acompanhante_tipo === 'desacompanhado') {
-                paragrafos.push('O(A) menor viajará desacompanhado(a), sob os cuidados e responsabilidade da companhia de transporte, conforme as normas vigentes.');
-            } else {
-                var docAcomp = formatarDocumentoCliente(p.acompanhante_cpf, p.acompanhante_doc);
-                var nomeAcomp = p.acompanhante_nome || '____________________';
-                var parentescoAcomp = p.acompanhante_parentesco || '____________________';
-                paragrafos.push('O(A) menor viajará acompanhado(a) por ' + nomeAcomp + ', ' + docAcomp + ', que possui parentesco/vínculo de ' + parentescoAcomp + ' com o(a) menor, sendo este(a) responsável por sua segurança, saúde e bem-estar durante toda a viagem.');
-            }
-
-            paragrafos.push('Ressalto que esta autorização é concedida em caráter específico para o trajeto e período supramencionados, não conferindo poderes gerais ou irrestritos, devendo ser apresentada às autoridades competentes sempre que solicitada.');
-
-            return { corpo_paragrafos: paragrafos };
-        }
-
+        
         // --- BOTÃO PRÉVIA (VERSÃO "PAYWALL" - BLOQUEIA O RESTO) ---
+        
+        // --- PRÉVIA VIA SERVIDOR (mesmo texto do documento final) ---
         if (btnPreview) {
-            btnPreview.addEventListener('click', function () {
-
+            btnPreview.addEventListener('click', async function () {
+                if (!checkCooldown()) return;
                 if (!validateStep(1)) { showStep(1); return; }
                 if (!validateStep(2)) { showStep(2); return; }
                 if (!validateStep(3)) { return; }
-
                 var payload = getPayload();
                 if (!validateAll(payload)) {
                     showStepError('Verifique os campos destacados em vermelho.');
                     return;
                 }
-
                 saveForm();
-                if (payload.email || payload.telefone) captureLead(payload);
 
-                var out = gerarViagemPreviewClientSide(payload);
+                btnPreview.disabled = true;
+                btnPreview.style.opacity = '0.5';
+                btnPreview.style.cursor = 'not-allowed';
+                btnPreview.textContent = '⏳ Gerando prévia...';
 
-                // --- PRÉVIA COMPLETA DO DOCUMENTO ---
-                var paragraphs = out.corpo_paragrafos || [];
-                var textContent = paragraphs.join('\n\n');
+                async function tentarGerar(tentativa) {
+                    var vaiTentarDeNovo = false;
+                    try {
+                        if (tentativa === 1 && (payload.email || payload.telefone)) captureLead(payload);
 
-                var pBox = document.getElementById('previewBox');
-                pBox.innerHTML = '';
+                        var r = await fetch('/api/generate-doc', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ payload: payload, preview: true })
+                        });
 
-                var header = document.createElement('div');
-                header.style.cssText = 'text-align:center; border-bottom:2px solid #000; padding-bottom:15px; margin-bottom:25px;';
-                header.innerHTML = '<div style="font-size:32px; margin-bottom:5px;">⚖️</div>' +
+                        if (r.status === 503 && tentativa === 1) {
+                            console.log('Servidor ocupado, tentando de novo...');
+                            btnPreview.textContent = '↻ Reconectando...';
+                            vaiTentarDeNovo = true;
+                            await new Promise(function (res) { setTimeout(res, 2000); });
+                            return tentarGerar(2);
+                        }
+
+                        if (!r.ok) throw new Error('Falha ao gerar');
+
+                        var d = await r.json();
+                        var out = d.output || d;
+
+                        var pBox = document.getElementById('previewBox');
+                        pBox.innerHTML = '';
+
+                        var header = document.createElement('div');
+                        header.style.cssText = 'text-align:center; border-bottom:2px solid #000; padding-bottom:15px; margin-bottom:25px;';
+                        header.innerHTML = '<div style="font-size:32px; margin-bottom:5px;">⚖️</div>' +
                     '<h2 style="font-family:\'Times New Roman\',serif; text-transform:uppercase; margin:0; font-size:18px; color:#000;">Autorização de Viagem</h2>' +
                     '<p style="font-family:Arial,sans-serif; font-size:11px; margin:5px 0 0 0; color:#555;">Conforme Resolução CNJ nº 295/2019 e Estatuto da Criança e do Adolescente</p>';
-                pBox.appendChild(header);
+                        pBox.appendChild(header);
 
-                var body = document.createElement('div');
-                body.className = 'preview-body';
-                body.style.cssText = 'font-family:\'Times New Roman\',serif; font-size:15px; line-height:1.6; text-align:justify; color:#000;';
-                textContent.split('\n\n').forEach(function (para) {
-                    var p = document.createElement('p');
-                    p.textContent = para;
-                    body.appendChild(p);
-                });
-                pBox.appendChild(body);
+                        var body = document.createElement('div');
+                        body.className = 'preview-body';
+                        body.style.cssText = 'font-family:\'Times New Roman\',serif; font-size:15px; line-height:1.6; text-align:justify; color:#000;';
+                        (out.corpo_paragrafos || []).forEach(function (para) {
+                            var p = document.createElement('p');
+                            p.innerHTML = para;
+                            p.style.margin = '0 0 12pt 0';
+                            body.appendChild(p);
+                        });
+                        pBox.appendChild(body);
 
-                var sampleNote = document.createElement('div');
-                sampleNote.style.cssText = 'margin-top:25px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:12px 16px; text-align:center;';
-                sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif; font-size:12px; color:#065f46; line-height:1.5;">' +
+                        // Fechamento (assinatura) vindo do servidor — igual ao documento final
+                        if (out.fechamento) {
+                            var sigDiv = document.createElement('div');
+                            sigDiv.style.cssText = 'margin-top:30px;text-align:center;';
+                            out.fechamento.split(/\n\n+/).forEach(function (bloco) {
+                                var txt = bloco.replace(/^\s+/, '').replace(/\n/g, '<br/>');
+                                if (!txt.replace(/<br\/>/g, '').trim()) return;
+                                var p = document.createElement('p');
+                                p.innerHTML = txt;
+                                p.style.cssText = 'margin:0 0 12pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
+                                sigDiv.appendChild(p);
+                            });
+                            pBox.appendChild(sigDiv);
+                        }
+
+                        var sampleNote = document.createElement('div');
+                        sampleNote.style.cssText = 'margin-top:25px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:12px 16px; text-align:center;';
+                        sampleNote.innerHTML = '<div style="font-family:Arial,sans-serif; font-size:12px; color:#065f46; line-height:1.5;">' +
                     '<strong>Prévia completa do seu documento.</strong><br>' +
                     'Após o pagamento, você baixa em PDF e Word, pronto para imprimir e reconhecer firma em cartório.</div>';
-                pBox.appendChild(sampleNote);
+                        pBox.appendChild(sampleNote);
 
-                var footer = document.createElement('div');
-                footer.style.cssText = 'margin-top:20px; text-align:center; font-family:Arial,sans-serif; font-size:10px; color:#999;';
-                footer.textContent = 'Pré-visualização gerada por CartasApp.com.br';
-                pBox.appendChild(footer);
+                        var footer = document.createElement('div');
+                        footer.style.cssText = 'margin-top:20px; text-align:center; font-family:Arial,sans-serif; font-size:10px; color:#999;';
+                        footer.textContent = 'Pré-visualização gerada por CartasApp.com.br';
+                        pBox.appendChild(footer);
 
-                pBox.style.whiteSpace = 'normal';
-                pBox.style.userSelect = 'none';
-                pBox.style.webkitUserSelect = 'none';
-                pBox.style.msUserSelect = 'none';
+                        pBox.style.whiteSpace = 'normal';
+                        pBox.style.userSelect = 'none';
+                        pBox.style.webkitUserSelect = 'none';
+                        pBox.style.msUserSelect = 'none';
 
-                // -------------------------------------
+                        previewWrap.style.display = 'block';
+                        paySection.style.display = 'block';
+                        btnPreview.style.display = 'none';
+                        var wa = document.querySelector('.whatsapp-float');
+                        if (wa) wa.classList.add('wa-hidden');
+                        var sb = document.querySelector('.sticky-bottom-bar');
+                        if (sb) sb.classList.add('sb-hidden');
 
-                previewWrap.style.display = 'block';
-                paySection.style.display = 'block';
-                btnPreview.style.display = 'none';
-                var wa = document.querySelector('.whatsapp-float');
-                if (wa) wa.classList.add('wa-hidden');
-                var sb = document.querySelector('.sticky-bottom-bar');
-                if (sb) sb.classList.add('sb-hidden');
+                        setTimeout(function () {
+                            if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 300);
 
-                setTimeout(function () {
-                    if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 300);
+                        if (typeof gtag === 'function') {
+                            var tipoViagemLabel = (document.getElementById('viagem_tipo') || {}).value || 'nacional';
+                            gtag('event', 'generate_lead', { 'event_category': 'engagement', 'event_label': 'viagem_' + tipoViagemLabel, 'value': 2.00, 'currency': 'BRL' });
+                        }
 
-                if (typeof gtag === 'function') {
-                    var tipoViagemLabel = (document.getElementById('viagem_tipo') || {}).value || 'nacional';
-                    gtag('event', 'generate_lead', { 'event_category': 'engagement', 'event_label': 'viagem_' + tipoViagemLabel, 'value': 2.00, 'currency': 'BRL' });
+                        localStorage.setItem('pendingPayload', JSON.stringify(payload));
+                        localStorage.setItem('last_preview_ts', Date.now());
+                        btnPagar.disabled = false;
+                        previewGerada = true;
+
+                    } catch (e) {
+                        if (!vaiTentarDeNovo) {
+                            if (e.message !== 'Inválido') alert('Erro: ' + e.message);
+                            btnPreview.disabled = false;
+                            btnPreview.style.opacity = '1';
+                            btnPreview.style.cursor = 'pointer';
+                            btnPreview.textContent = '" + btn_label + "';
+                        }
+                    }
                 }
-
-                localStorage.setItem('pendingPayload', JSON.stringify(payload));
-                btnPagar.disabled = false;
+                tentarGerar(1);
             });
         }
+// Se o usuário mudar qualquer campo depois de gerar a prévia,
+        // a prévia antiga fica desatualizada: esconde ela e mostra o botão
+        // de novo, para gerar outra prévia com os dados novos.
+        var previewBtnAreaEl = document.getElementById('previewBtnArea');
+        var previewBtnAreaDisplay = previewBtnAreaEl ? (window.getComputedStyle ? getComputedStyle(previewBtnAreaEl).display : 'block') : '';
+        function marcarPreviaDesatualizada() {
+            if (!previewGerada) return;
+            previewGerada = false;
+            previewWrap.style.display = 'none';
+            paySection.style.display = 'none';
+            btnPagar.disabled = true;
+            if (previewBtnAreaEl) previewBtnAreaEl.style.display = previewBtnAreaDisplay;
+            btnPreview.style.display = 'block';
+            btnPreview.disabled = false;
+            btnPreview.style.opacity = '1';
+            btnPreview.style.cursor = 'pointer';
+            btnPreview.textContent = '↻ Gerar outra prévia';
+            var wa = document.querySelector('.whatsapp-float');
+            if (wa) wa.classList.remove('wa-hidden');
+            var sb = document.querySelector('.sticky-bottom-bar');
+            if (sb) sb.classList.remove('sb-hidden');
+        }
+        (function () {
+            var formArea = document.getElementById('formArea');
+            if (!formArea) return;
+            var campos = formArea.querySelectorAll('input, select, textarea');
+            for (var i = 0; i < campos.length; i++) {
+                campos[i].addEventListener('input', marcarPreviaDesatualizada);
+                campos[i].addEventListener('change', marcarPreviaDesatualizada);
+            }
+        })();
+
 
         if (btnPagar) btnPagar.addEventListener('click', function () {
             document.getElementById('modalTermos').style.display = 'flex';

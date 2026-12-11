@@ -34,28 +34,114 @@
         }
     }
 
-    function downloadDocFromHtml(html, filename) {
+
+    // Título único do documento — mesma regra na prévia, na recuperação, no
+    // PDF e no DOC. Prioridade: (1) título explícito do servidor (saudacao,
+    // ex.: 'RECIBO'); (2) slug/tipo; (3) palavras-chave no texto. Saudações
+    // que não são títulos (ex.: 'Ao Ilmo. Sr. Diretor...', 'À empresa X...')
+    // caem para o slug/palavras-chave.
+    var TITULOS_EXPLICITOS = {
+        'RECIBO': 'RECIBO',
+        'PROCURAÇÃO SIMPLES': 'PROCURAÇÃO SIMPLES',
+        'DISTRATO DE CONTRATO': 'DISTRATO DE CONTRATO',
+        'NOTIFICAÇÃO EXTRAJUDICIAL': 'NOTIFICAÇÃO EXTRAJUDICIAL',
+        'AUTORIZAÇÃO DE VIAGEM': 'AUTORIZAÇÃO DE VIAGEM',
+        'RECURSO DE MULTA': 'RECURSO DE MULTA',
+        'SOLICITAÇÃO DE REEMBOLSO': 'SOLICITAÇÃO DE REEMBOLSO',
+        'RECLAMAÇÃO DE BAGAGEM': 'RECLAMAÇÃO DE BAGAGEM'
+    };
+    var TITULOS_SLUG = {
+        'recibo': 'RECIBO',
+        'procuracao': 'PROCURAÇÃO SIMPLES',
+        'procuracao-simples': 'PROCURAÇÃO SIMPLES',
+        'distrato': 'DISTRATO DE CONTRATO',
+        'notificacao': 'NOTIFICAÇÃO EXTRAJUDICIAL',
+        'notificacao-extrajudicial': 'NOTIFICAÇÃO EXTRAJUDICIAL',
+        'cobranca': 'NOTIFICAÇÃO EXTRAJUDICIAL',
+        'multa': 'RECURSO DE MULTA',
+        'viagem': 'AUTORIZAÇÃO DE VIAGEM',
+        'autorizacao-viagem-menor': 'AUTORIZAÇÃO DE VIAGEM',
+        'reembolso': 'SOLICITAÇÃO DE REEMBOLSO',
+        'reembolso-passagem': 'SOLICITAÇÃO DE REEMBOLSO',
+        'reembolso-cancelamento-passagem': 'SOLICITAÇÃO DE REEMBOLSO',
+        'bagagem': 'RECLAMAÇÃO DE BAGAGEM',
+        'contestacao': 'CONTESTAÇÃO DE COBRANÇA',
+        'contestacao-cartao': 'CONTESTAÇÃO DE COBRANÇA',
+        'negativacao': 'CARTA — NEGATIVAÇÃO INDEVIDA',
+        'negativacao-indevida': 'CARTA — NEGATIVAÇÃO INDEVIDA',
+        'plano-saude': 'RECLAMAÇÃO — NEGATIVA DE ATENDIMENTO (PLANO DE SAÚDE)',
+        'plano-saude-negativa': 'RECLAMAÇÃO — NEGATIVA DE ATENDIMENTO (PLANO DE SAÚDE)',
+        'arrependimento': 'CARTA — DIREITO DE ARREPENDIMENTO',
+        'arrependimento-compra-online': 'CARTA — DIREITO DE ARREPENDIMENTO',
+        'ecommerce': 'RECLAMAÇÃO — E-COMMERCE',
+        'consumo': 'NOTIFICAÇÃO EXTRAJUDICIAL',
+        'consumo-generico': 'NOTIFICAÇÃO EXTRAJUDICIAL',
+        'cancelamento': 'CARTA DE CANCELAMENTO'
+    };
+    function detectarTituloDoc(tituloExplicito, html, slugHint) {
+        if (tituloExplicito) {
+            var t = String(tituloExplicito).trim().toUpperCase();
+            if (TITULOS_EXPLICITOS[t]) return TITULOS_EXPLICITOS[t];
+        }
+        if (slugHint) {
+            var s = String(slugHint).trim().toLowerCase().replace(/_/g, '-');
+            if (TITULOS_SLUG[s]) return TITULOS_SLUG[s];
+            var partes = s.split('-');
+            for (var i = 0; i < partes.length; i++) {
+                if (TITULOS_SLUG[partes[i]]) return TITULOS_SLUG[partes[i]];
+            }
+        }
+        var lower = (html || '').toLowerCase();
+        if (lower.indexOf('auto de infração') !== -1 || lower.indexOf('autuação de trânsito') !== -1 || lower.indexOf('cnh nº') !== -1) return 'RECURSO DE MULTA';
+        if (lower.indexOf('viagem internacional') !== -1) return 'AUTORIZAÇÃO DE VIAGEM INTERNACIONAL';
+        if (lower.indexOf('viagem nacional') !== -1) return 'AUTORIZAÇÃO DE VIAGEM NACIONAL';
+        if (lower.indexOf('menor') !== -1 || lower.indexOf('responsáve') !== -1) return 'AUTORIZAÇÃO DE VIAGEM';
+        if (lower.indexOf('reembolso') !== -1) return 'SOLICITAÇÃO DE REEMBOLSO';
+        if (lower.indexOf('bagagem') !== -1) return 'RECLAMAÇÃO DE BAGAGEM';
+        if (lower.indexOf('notificação extrajudicial') !== -1 || lower.indexOf('notificante (credor)') !== -1 || lower.indexOf('artigo 389') !== -1 || lower.indexOf('artigo 395') !== -1 || lower.indexOf('chave pix para quitação') !== -1) return 'NOTIFICAÇÃO EXTRAJUDICIAL';
+        if (lower.indexOf('recibo') !== -1) return 'RECIBO';
+        if (lower.indexOf('procuração') !== -1) return 'PROCURAÇÃO SIMPLES';
+        if (lower.indexOf('distrato') !== -1) return 'DISTRATO DE CONTRATO';
+        if (lower.indexOf('contestação') !== -1 || lower.indexOf('contestacao') !== -1) return 'CONTESTAÇÃO DE COBRANÇA';
+        if (lower.indexOf('negativação') !== -1 || lower.indexOf('negativacao') !== -1) return 'CARTA — NEGATIVAÇÃO INDEVIDA';
+        if (lower.indexOf('plano de saúde') !== -1) return 'RECLAMAÇÃO — NEGATIVA DE ATENDIMENTO (PLANO DE SAÚDE)';
+        if (lower.indexOf('arrependimento') !== -1) return 'CARTA — DIREITO DE ARREPENDIMENTO';
+        if (lower.indexOf('cancelamento') !== -1) return 'CARTA DE CANCELAMENTO';
+        return 'MODELO DE DOCUMENTO';
+    }
+
+    // O fechamento é um único <p> com <br/> — se o Word/PDF quebrar a página
+    // no meio dele, a assinatura fica separada da data. Envolve o parágrafo
+    // da assinatura (o último <p> com a linha de underscores) num bloco que
+    // não pode ser dividido entre páginas.
+    function protegerBlocoAssinatura(html) {
+        try {
+            if (!html || typeof document === 'undefined') return html;
+            var wrap = document.createElement('div');
+            wrap.innerHTML = html;
+            var paras = wrap.querySelectorAll('p');
+            for (var i = paras.length - 1; i >= 0; i--) {
+                if (/_{5,}/.test(paras[i].textContent || '')) {
+                    var div = document.createElement('div');
+                    div.setAttribute('style', 'page-break-inside:avoid;break-inside:avoid;');
+                    paras[i].parentNode.insertBefore(div, paras[i]);
+                    div.appendChild(paras[i]);
+                    break;
+                }
+            }
+            return wrap.innerHTML;
+        } catch (e) {
+            return html;
+        }
+    }
+
+    function downloadDocFromHtml(html, filename, tituloExplicito, slugHint) {
         // Usa o MESMO conteúdo visual do PDF (título, bordas, subtítulo, rodapé)
         html = leftAlignSignatureBlocks(html);
-        var tituloViagem = "MODELO DE DOCUMENTO";
-        var htmlLower = html.toLowerCase();
-        if (htmlLower.includes("auto de infração") || htmlLower.includes("autuação de trânsito") || htmlLower.includes("cnh nº")) {
-            tituloViagem = "RECURSO DE MULTA";
-        } else if (htmlLower.includes("viagem internacional")) {
-            tituloViagem = "AUTORIZAÇÃO DE VIAGEM INTERNACIONAL";
-        } else if (htmlLower.includes("viagem nacional")) {
-            tituloViagem = "AUTORIZAÇÃO DE VIAGEM NACIONAL";
-        } else if (htmlLower.includes("menor") || htmlLower.includes("responsáve")) {
-            tituloViagem = "AUTORIZAÇÃO DE VIAGEM";
-        } else if (htmlLower.includes("reembolso")) {
-            tituloViagem = "SOLICITAÇÃO DE REEMBOLSO";
-        } else if (htmlLower.includes("bagagem")) {
-            tituloViagem = "RECLAMAÇÃO DE BAGAGEM";
-        } else if (htmlLower.includes("notificação extrajudicial") || htmlLower.includes("notificante (credor)") || htmlLower.includes("artigo 389") || htmlLower.includes("artigo 395") || htmlLower.includes("chave pix para quitação")) {
-            tituloViagem = "NOTIFICAÇÃO EXTRAJUDICIAL";
-        }
+        html = protegerBlocoAssinatura(html);
+        var tituloViagem = detectarTituloDoc(tituloExplicito, html, slugHint);
 
-        var full = '<html><head><meta charset="utf-8"><style>body{background:#fff;color:#000;font:12pt "Times New Roman",Times,Georgia,serif;line-height:1.6;margin:0;padding:18mm;box-sizing:border-box}@page{margin:18mm}div.doc-page{position:relative;padding:8mm 8mm 10mm;border:2px solid #000}div.doc-page::before{content:"";position:absolute;top:4mm;left:4mm;right:4mm;bottom:4mm;border:1px solid #000;pointer-events:none}.doc-header{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}.doc-header h1{font-size:16pt;margin:0;text-transform:uppercase;letter-spacing:1px;font-weight:bold}.doc-header p{font-size:8pt;margin:1px 0 0;font-style:italic}.doc-body{text-align:justify}.doc-body p{margin:0 0 12pt;text-indent:1.25cm}.doc-body p:first-child{text-indent:0}.doc-footer{margin-top:14px;border-top:1px dashed #666;padding-top:3px;text-align:center;font-size:8pt;color:#444}</style></head><body><div class="doc-page"><div class="doc-header"><div style="font-size:24px;line-height:1;margin-bottom:2px;">⚖️</div><h1>' + tituloViagem + '</h1>' + (tituloViagem.indexOf('AUTORIZAÇÃO DE VIAGEM') === 0 ? '<p>Conforme Resolução CNJ nº 295/2019</p>' : '') + '</div><div class="doc-body">' + html + '</div><div class="doc-footer">Este documento foi gerado digitalmente através da plataforma <strong>CartasApp.com.br</strong>.<br>Para validade legal, é necessário o reconhecimento de firma em cartório presencial.</div></div></body></html>';
+        var full = '<html><head><meta charset="utf-8"><style>body{background:#fff;color:#000;font:12pt "Times New Roman",Times,Georgia,serif;line-height:1.6;margin:0;padding:18mm;box-sizing:border-box}@page{margin:18mm}div.doc-page{padding:4mm;border:2px solid #000}div.doc-frame{border:1px solid #000;padding:8mm 8mm 10mm}.doc-header{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}.doc-header h1{font-size:16pt;margin:0;text-transform:uppercase;letter-spacing:1px;font-weight:bold}.doc-header p{font-size:8pt;margin:1px 0 0;font-style:italic}.doc-body{text-align:justify}.doc-body p{margin:0 0 12pt;text-indent:1.25cm}.doc-body p:first-child{text-indent:0}.doc-footer{margin-top:14px;border-top:1px dashed #666;padding-top:3px;text-align:center;font-size:8pt;color:#444}</style></head><body><div class="doc-page"><div class="doc-frame"><div class="doc-header"><h1>' + tituloViagem + '</h1>' + (tituloViagem.indexOf('AUTORIZAÇÃO DE VIAGEM') === 0 ? '<p>Conforme Resolução CNJ nº 295/2019</p>' : '') + '</div><div class="doc-body">' + html + '</div><div class="doc-footer">Este documento foi gerado digitalmente através da plataforma <strong>CartasApp.com.br</strong>.<br>Para validade legal, é necessário o reconhecimento de firma em cartório presencial.</div></div></div></body></html>';
         var blob = new Blob(['\ufeff', full], { type: 'application/msword' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -67,8 +153,9 @@
         URL.revokeObjectURL(url);
     }
 
-    function downloadPdfFromHtml(html, filename) {
+    function downloadPdfFromHtml(html, filename, tituloExplicito, slugHint) {
         html = leftAlignSignatureBlocks(html);
+        html = protegerBlocoAssinatura(html);
         ensureHtml2pdf().then(function () {
             // DETECTA SE É CELULAR (Android, iOS ou tela pequena)
             var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 800;
@@ -76,22 +163,7 @@
 
             // DETECTA TÍTULO pelo conteúdo real do documento (nesta função o texto final já chegou, não é placeholder)
             var htmlLower = html.toLowerCase();
-            var tituloViagem = "MODELO DE DOCUMENTO";
-            if (htmlLower.includes("auto de infração") || htmlLower.includes("autuação de trânsito") || htmlLower.includes("cnh nº")) {
-                tituloViagem = "RECURSO DE MULTA";
-            } else if (htmlLower.includes("viagem internacional")) {
-                tituloViagem = "AUTORIZAÇÃO DE VIAGEM INTERNACIONAL";
-            } else if (htmlLower.includes("viagem nacional")) {
-                tituloViagem = "AUTORIZAÇÃO DE VIAGEM NACIONAL";
-            } else if (htmlLower.includes("menor") || htmlLower.includes("responsáve")) {
-                tituloViagem = "AUTORIZAÇÃO DE VIAGEM";
-            } else if (htmlLower.includes("reembolso")) {
-                tituloViagem = "SOLICITAÇÃO DE REEMBOLSO";
-            } else if (htmlLower.includes("bagagem")) {
-                tituloViagem = "RECLAMAÇÃO DE BAGAGEM";
-            } else if (htmlLower.includes("notificação extrajudicial") || htmlLower.includes("notificante (credor)") || htmlLower.includes("artigo 389") || htmlLower.includes("artigo 395") || htmlLower.includes("chave pix para quitação")) {
-                tituloViagem = "NOTIFICAÇÃO EXTRAJUDICIAL";
-            }
+            var tituloViagem = detectarTituloDoc(tituloExplicito, html, slugHint);
 
             var host = document.createElement('div');
             host.style.position = 'fixed'; host.style.left = '-10000px'; host.style.top = '-10000px';
@@ -204,6 +276,6 @@
     }
 
     function injectStyles() { if (document.getElementById('lm-rec-css')) return; var s = document.createElement('style'); s.id = 'lm-rec-css'; s.textContent = '.lm-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999}.lm-card{background:#111;color:#fff;border:1px solid #333;border-radius:10px;max-width:520px;width:92%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);font:14px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Ubuntu,Arial}.lm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{padding:10px 14px;border-radius:8px;border:1px solid #444;background:#1e1e1e;color:#fff;cursor:pointer}.btn-primary{background:#2563eb;border-color:#1d4ed8}.btn-green{background:#22c55e;border-color:#16a34a}.btn-outline{background:transparent}'; document.head.appendChild(s); }
-    function offerRecover() { var state = loadGeneratedDoc(); if (!state) return; injectStyles(); var n = (state && state.meta && state.meta.filename) || 'documento'; var t = (state && state.meta && state.meta.type) || ''; var id = (state && state.meta && state.meta.orderId) || ''; var modal = document.createElement('div'); modal.className = 'lm-modal'; modal.innerHTML = '<div class="lm-card"><h3 style="margin:0 0 8px">Documento encontrado</h3><p>Temos um documento ' + (t ? ('(' + t + ') ') : '') + 'gerado recentemente' + (id ? (' • Pedido: ' + id) : '') + '. Deseja recuperar?</p><div class="lm-actions"><button class="btn btn-primary" id="lm-rec-doc">Baixar DOC</button><button class="btn" id="lm-rec-pdf">Baixar PDF</button><a class="btn btn-green" id="lm-rec-wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn btn-outline" id="lm-rec-clear">Descartar</button></div></div>'; document.body.appendChild(modal); document.getElementById('lm-rec-wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Oi! Preciso de ajuda com meu documento. Tipo: ' + t + ' | Pedido: ' + id); document.getElementById('lm-rec-doc').onclick = function () { downloadDocFromHtml(state.html, n); }; document.getElementById('lm-rec-pdf').onclick = function () { downloadPdfFromHtml(state.html, n); }; document.getElementById('lm-rec-clear').onclick = function () { clearGeneratedDoc(); modal.remove(); }; modal.onclick = function (e) { if (e.target === modal) modal.remove(); }; }
-    window.LMRecovery = { saveGeneratedDoc: saveGeneratedDoc, offerRecover: offerRecover, clearGeneratedDoc: clearGeneratedDoc, pdf: downloadPdfFromHtml, doc: downloadDocFromHtml };
+    function offerRecover() { var state = loadGeneratedDoc(); if (!state) return; injectStyles(); var n = (state && state.meta && state.meta.filename) || 'documento'; var t = (state && state.meta && state.meta.type) || ''; var id = (state && state.meta && state.meta.orderId) || ''; var modal = document.createElement('div'); modal.className = 'lm-modal'; modal.innerHTML = '<div class="lm-card"><h3 style="margin:0 0 8px">Documento encontrado</h3><p>Temos um documento ' + (t ? ('(' + t + ') ') : '') + 'gerado recentemente' + (id ? (' • Pedido: ' + id) : '') + '. Deseja recuperar?</p><div class="lm-actions"><button class="btn btn-primary" id="lm-rec-doc">Baixar DOC</button><button class="btn" id="lm-rec-pdf">Baixar PDF</button><a class="btn btn-green" id="lm-rec-wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn btn-outline" id="lm-rec-clear">Descartar</button></div></div>'; document.body.appendChild(modal); document.getElementById('lm-rec-wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Oi! Preciso de ajuda com meu documento. Tipo: ' + t + ' | Pedido: ' + id); document.getElementById('lm-rec-doc').onclick = function () { downloadDocFromHtml(state.html, n, state.meta && state.meta.titulo, state.meta && state.meta.type); }; document.getElementById('lm-rec-pdf').onclick = function () { downloadPdfFromHtml(state.html, n, state.meta && state.meta.titulo, state.meta && state.meta.type); }; document.getElementById('lm-rec-clear').onclick = function () { clearGeneratedDoc(); modal.remove(); }; modal.onclick = function (e) { if (e.target === modal) modal.remove(); }; }
+    window.LMRecovery = { saveGeneratedDoc: saveGeneratedDoc, offerRecover: offerRecover, clearGeneratedDoc: clearGeneratedDoc, pdf: downloadPdfFromHtml, doc: downloadDocFromHtml, detectarTitulo: detectarTituloDoc };
 })();
