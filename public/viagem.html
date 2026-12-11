@@ -2519,6 +2519,10 @@
             previewWrap.style.display = 'none';
             paySection.style.display = 'none';
             btnPreview.style.display = 'block';
+            btnPreview.disabled = false;
+            btnPreview.style.opacity = '1';
+            btnPreview.style.cursor = 'pointer';
+            btnPreview.textContent = 'Ver Prévia do Documento';
             btnPagar.disabled = true;
             var wa = document.querySelector('.whatsapp-float');
             if (wa) wa.classList.remove('wa-hidden');
@@ -2670,7 +2674,7 @@
                             btnPreview.disabled = false;
                             btnPreview.style.opacity = '1';
                             btnPreview.style.cursor = 'pointer';
-                            btnPreview.textContent = '" + btn_label + "';
+                            btnPreview.textContent = 'Ver Prévia do Documento';
                         }
                     }
                 }
