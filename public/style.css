@@ -3058,3 +3058,11 @@ html[data-theme="dark"] .verdict-fact h4 {
 #previewWrap {
   scroll-margin-top: 84px;
 }
+
+/* --- Mesma folga para os wrappers com prefixo (arrependimento, contestação, plano de saúde) ---
+   Os ids a_previewWrap / c_previewWrap / ps_previewWrap não são cobertos pela regra #previewWrap. */
+#a_previewWrap,
+#c_previewWrap,
+#ps_previewWrap {
+  scroll-margin-top: 84px;
+}
