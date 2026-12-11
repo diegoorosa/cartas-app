@@ -410,6 +410,35 @@
                                 style="display:none; margin-top:-8px; margin-bottom:20px; padding:12px 14px; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--border);">
                             </div>
 
+                            <!-- Datas das teses (dez/2026): o recurso só afirma o fato quando as
+                                 datas confirmam a tese. Os campos aparecem só quando a situação
+                                 correspondente é escolhida. -->
+                            <div id="campoDataExpedicao" style="display:none; margin-bottom:20px;">
+                                <label class="label">Data de expedição da notificação
+                                    <span class="required-star">*</span>
+                                </label>
+                                <input class="input" id="data_expedicao" placeholder="DD/MM/AAAA" inputmode="numeric"
+                                    maxlength="10" />
+                                <p class="small" style="margin-top:4px;">
+                                    Está na própria notificação da autuação. O recurso só afirma que o prazo de
+                                    30 dias foi ultrapassado se as datas confirmarem.
+                                </p>
+                            </div>
+                            <div id="campoDataVenda" style="display:none; margin-bottom:20px;">
+                                <label class="label">Data da venda / transferência do veículo
+                                    <span class="required-star">*</span>
+                                </label>
+                                <input class="input" id="data_venda" placeholder="DD/MM/AAAA" inputmode="numeric"
+                                    maxlength="10" />
+                                <p class="small" style="margin-top:4px;">
+                                    Data em que o veículo foi vendido/transferido. O recurso só afirma a venda
+                                    anterior à multa se as datas confirmarem.
+                                </p>
+                            </div>
+                            <div id="avisoDatas" class="small"
+                                style="display:none; margin-bottom:20px; padding:12px 14px; border-radius:10px; background:#fff8e1; border:1px solid #f0c36d; color:#7a5b00;">
+                            </div>
+
                             <label class="label">O que aconteceu? (seus argumentos)
                                 <span class="required-star">*</span>
                             </label>
@@ -615,7 +644,15 @@
         cpfEl.addEventListener('input', function () { cpfEl.value = maskCPF(cpfEl.value); });
         var dataMultaEl = document.getElementById('data_multa');
         if (dataMultaEl) {
-            dataMultaEl.addEventListener('input', function () { this.value = maskDate(this.value); });
+            dataMultaEl.addEventListener('input', function () { this.value = maskDate(this.value); atualizarAvisoDatas(); });
+        }
+        var dataExpedicaoEl = document.getElementById('data_expedicao');
+        if (dataExpedicaoEl) {
+            dataExpedicaoEl.addEventListener('input', function () { this.value = maskDate(this.value); atualizarAvisoDatas(); });
+        }
+        var dataVendaEl = document.getElementById('data_venda');
+        if (dataVendaEl) {
+            dataVendaEl.addEventListener('input', function () { this.value = maskDate(this.value); atualizarAvisoDatas(); });
         }
 
         // Documentos a anexar, por situação (dez/2026): orienta o usuário a
@@ -626,8 +663,58 @@
             veiculo_vendido: '<strong>Documentos para anexar:</strong> cópia do comprovante de transferência (CRV/ATPV-e) assinado e datado, ou documento eletrônico com assinatura válida, com os dados do comprador.',
             auto_inconsistente: '<strong>Documentos para anexar:</strong> cópia do auto de infração e do documento do veículo (CRLV) com os dados corretos, para mostrar o erro.',
             sinalizacao_deficiente: '<strong>Documentos para anexar:</strong> fotos ou vídeo da sinalização no local, feitos se possível em data próxima à da infração.',
-            outra: '<strong>Documentos para anexar:</strong> fotos, documentos ou qualquer prova do que você relatou.'
+            outra: '<strong>Documentos para anexar:</strong> fotos, documentos ou qualquer prova do que você relatou.<br><strong>Atenção:</strong> sem uma situação definida, o recurso sai com argumentação genérica — escolha uma das situações acima sempre que o seu caso se encaixar em alguma.'
         };
+        // Datas das teses (dez/2026): confere a situação escolhida com as datas
+        // informadas e avisa quando elas NÃO confirmam a tese — nesse caso o
+        // documento usa o parágrafo condicional, sem afirmar o fato.
+        function parseDataBR(s) {
+            var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim());
+            if (!m) return null;
+            var d = new Date(+m[3], +m[2] - 1, +m[1]);
+            if (d.getFullYear() !== +m[3] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[1]) return null;
+            return d;
+        }
+        function atualizarAvisoDatas() {
+            var box = document.getElementById('avisoDatas');
+            if (!box) return;
+            var sit = (document.getElementById('situacao') || {}).value || '';
+            var dMulta = parseDataBR((document.getElementById('data_multa') || {}).value);
+            var msg = '';
+            if (sit === 'prazo_30_dias') {
+                var dExp = parseDataBR((document.getElementById('data_expedicao') || {}).value);
+                if (dExp && dMulta) {
+                    var dias = Math.round((dExp - dMulta) / 86400000);
+                    if (dias <= 30) msg = 'Atenção: pelas datas informadas, a notificação saiu dentro do prazo de 30 dias (' + dias + ' dias) — essa tese pode não se aplicar ao seu caso. Confira as datas; o recurso vai pedir a conferência da data ao órgão.';
+                } else if (dExp && !dMulta) {
+                    msg = 'Sem a data da multa (passo 2) não dá para conferir os 30 dias — o recurso vai pedir a conferência da data ao órgão.';
+                }
+            } else if (sit === 'veiculo_vendido') {
+                var dVen = parseDataBR((document.getElementById('data_venda') || {}).value);
+                if (dVen && dMulta) {
+                    if (dVen >= dMulta) msg = 'Atenção: pelas datas informadas, a venda foi depois da multa (ou no mesmo dia) — essa tese pode não se aplicar ao seu caso. Confira as datas; o recurso vai pedir a conferência da data ao órgão.';
+                } else if (dVen && !dMulta) {
+                    msg = 'Sem a data da multa (passo 2) não dá para conferir se a venda foi antes da multa — o recurso vai pedir a conferência da data ao órgão.';
+                }
+            }
+            if (msg) {
+                box.textContent = msg;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+            }
+        }
+        function validarDatasSituacao(p) {
+            // Retorna mensagem de erro ou '' — as datas das teses de 30 dias e
+            // de veículo vendido são obrigatórias quando a situação é escolhida.
+            var dExp = (p.data_expedicao || '').trim();
+            var dVen = (p.data_venda || '').trim();
+            if (p.situacao === 'prazo_30_dias' && !dExp) return 'Informe a data de expedição da notificação — ela está na própria notificação.';
+            if (p.situacao === 'veiculo_vendido' && !dVen) return 'Informe a data da venda/transferência do veículo.';
+            if (dExp && !parseDataBR(dExp)) return 'Data de expedição inválida. Use DD/MM/AAAA.';
+            if (dVen && !parseDataBR(dVen)) return 'Data da venda inválida. Use DD/MM/AAAA.';
+            return '';
+        }
         var situacaoEl = document.getElementById('situacao');
         var anexosBox = document.getElementById('anexosBox');
         if (situacaoEl && anexosBox) {
@@ -639,6 +726,11 @@
                 } else {
                     anexosBox.style.display = 'none';
                 }
+                var campoExp = document.getElementById('campoDataExpedicao');
+                var campoVen = document.getElementById('campoDataVenda');
+                if (campoExp) campoExp.style.display = (situacaoEl.value === 'prazo_30_dias') ? 'block' : 'none';
+                if (campoVen) campoVen.style.display = (situacaoEl.value === 'veiculo_vendido') ? 'block' : 'none';
+                atualizarAvisoDatas();
             });
         }
 
@@ -659,6 +751,8 @@
                 orgao: document.getElementById('orgao').value.trim(),
                 auto_infracao: document.getElementById('auto_infracao').value.trim(),
                 data_multa: document.getElementById('data_multa').value.trim(),
+                data_expedicao: document.getElementById('data_expedicao').value.trim(),
+                data_venda: document.getElementById('data_venda').value.trim(),
 
                 motivo: document.getElementById('motivo').value.trim(),
                 situacao: document.getElementById('situacao').value,
@@ -721,6 +815,8 @@
             } else if (step === 3) {
                 if (!p.situacao || !p.motivo || !p.cidade_uf) {
                     msg = 'Escolha a situação, explique o que aconteceu e informe a cidade/UF.';
+                } else {
+                    msg = validarDatasSituacao(p);
                 }
             }
 
@@ -800,6 +896,15 @@
                 var vaiTentarDeNovo = false;
                 try {
                     var p = getPayload();
+                    var msgDatas = validarDatasSituacao(p);
+                    if (msgDatas) {
+                        alert(msgDatas);
+                        btnPreview.disabled = false;
+                        btnPreview.style.opacity = '1';
+                        btnPreview.style.cursor = 'pointer';
+                        btnPreview.textContent = 'Gerar prévia gratuita';
+                        return;
+                    }
                     if (!validateAll(p)) {
                         alert('Preencha os campos obrigatórios.');
                         btnPreview.disabled = false;
