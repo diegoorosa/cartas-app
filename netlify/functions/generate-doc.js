@@ -584,9 +584,37 @@ async function gerarMulta(p) {
     // Situação escolhida no formulário: argumentação pronta (template em código).
     const situacaoEscolhida = ARGUMENTOS_MULTA[(p.situacao || '').trim()] || null;
 
+    // Checagens situação × datas (dez/2026): os parágrafos fixos afirmam fatos
+    // (prazo estourado, venda anterior à infração) que o sistema nunca conferia.
+    // A tese só é afirmada quando as datas informadas a confirmam; sem
+    // confirmação, entra o parágrafo condicional (pede a conferência ao órgão)
+    // e o pedido final neutro — o documento nunca afirma um fato que as datas
+    // não confirmam. null = sem datas para conferir.
+    // Fica ANTES da chamada à IA: quando a venda NÃO está confirmada (venda
+    // depois da multa ou no mesmo dia), a IA não é chamada para o parágrafo
+    // de fatos — ela concluía que a venda "exime" o recorrente mesmo com a
+    // venda posterior à infração, contradizendo o trecho condicional. Nesse
+    // caso fica só o fallback (relato do condutor + texto genérico), sem
+    // nenhuma afirmação sobre a venda.
+    const situacaoKey = (p.situacao || '').trim();
+    const dataInfracao = parseDataBR(p.data_multa);
+    const dataExpedicao = parseDataBR(p.data_expedicao);
+    const dataVenda = parseDataBR(p.data_venda);
+    const DIAS_30_MS = 30 * 24 * 60 * 60 * 1000;
+    let prazoConfirmado = null;
+    if (situacaoKey === 'prazo_30_dias' && dataInfracao && dataExpedicao) {
+        prazoConfirmado = (dataExpedicao - dataInfracao) > DIAS_30_MS;
+    }
+    let vendaConfirmada = null;
+    if (situacaoKey === 'veiculo_vendido' && dataInfracao && dataVenda) {
+        vendaConfirmada = dataVenda < dataInfracao;
+    }
+    const vendaNaoConfirmada = situacaoKey === 'veiculo_vendido' && vendaConfirmada === false;
+
     let argumentoParagrafo = fallbackParagrafo;
-    let aiOk = !motivoBruto;
-    if (motivoBruto) {
+    // Sem IA, o texto é determinístico (fallback) — nada pendente.
+    let aiOk = !motivoBruto || vendaNaoConfirmada;
+    if (motivoBruto && !vendaNaoConfirmada) {
         let systemPrompt = `Você é especialista em defesa de autuações de trânsito no Brasil (Código de Trânsito Brasileiro - CTB). Escreva APENAS UM parágrafo de argumentação jurídica formal em português para um recurso/defesa prévia de multa de trânsito.
 INTERPRETE o relato do condutor (que pode ter erros de português ou linguagem informal) e redija DO ZERO com as SUAS palavras, corrigindo a linguagem e organizando os fatos.
 REGRAS OBRIGATÓRIAS: (1) Use exclusivamente os fatos descritos pelo condutor; NÃO invente fatos, datas, valores, locais ou circunstâncias que não foram informados. (2) Só cite número de artigo do CTB se tiver certeza de que ele existe e se aplica ao caso; na dúvida, refira-se de forma genérica ("conforme o Código de Trânsito Brasileiro", "princípios do devido processo legal, do contraditório e da ampla defesa") SEM inventar número. (3) NÃO prometa nem garanta resultado (cancelamento certo, absolvição); use linguagem de pedido e argumentação. (4) Se os fatos relatados forem vagos ou insuficientes, argumente de forma conservadora com base em vícios formais genéricos do auto de infração, sem fabricar detalhes. Não use saudação nem frases de abertura/encerramento — devolva só o parágrafo. Tom formal, técnico, objetivo.`;
@@ -600,26 +628,6 @@ REGRAS OBRIGATÓRIAS: (1) Use exclusivamente os fatos descritos pelo condutor; N
         const r = await gerarTextoIA(systemPrompt, userPrompt, fallbackParagrafo);
         argumentoParagrafo = r.text;
         aiOk = r.ok;
-    }
-
-    // Checagens situação × datas (dez/2026): os parágrafos fixos afirmam fatos
-    // (prazo estourado, venda anterior à infração) que o sistema nunca conferia.
-    // A tese só é afirmada quando as datas informadas a confirmam; sem
-    // confirmação, entra o parágrafo condicional (pede a conferência ao órgão)
-    // e o pedido final neutro — o documento nunca afirma um fato que as datas
-    // não confirmam. null = sem datas para conferir.
-    const situacaoKey = (p.situacao || '').trim();
-    const dataInfracao = parseDataBR(p.data_multa);
-    const dataExpedicao = parseDataBR(p.data_expedicao);
-    const dataVenda = parseDataBR(p.data_venda);
-    const DIAS_30_MS = 30 * 24 * 60 * 60 * 1000;
-    let prazoConfirmado = null;
-    if (situacaoKey === 'prazo_30_dias' && dataInfracao && dataExpedicao) {
-        prazoConfirmado = (dataExpedicao - dataInfracao) > DIAS_30_MS;
-    }
-    let vendaConfirmada = null;
-    if (situacaoKey === 'veiculo_vendido' && dataInfracao && dataVenda) {
-        vendaConfirmada = dataVenda < dataInfracao;
     }
 
     // Parágrafo da situação: o fixo só entra quando a tese está confirmada
