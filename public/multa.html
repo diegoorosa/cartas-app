@@ -109,7 +109,23 @@
           "name": "Qual o prazo para enviar o recurso de multa?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "O prazo consta na notificação de autuação ou de penalidade enviada pelo órgão de trânsito. Geralmente é de 15 ou 30 dias, contados da data de recebimento ou da notificação. Perder o prazo reduz bastante as chances de sucesso do recurso."
+            "text": "O prazo consta na notificação de autuação ou de penalidade enviada pelo órgão de trânsito. O prazo mínimo legal é de 30 (trinta) dias, tanto para a Defesa Prévia (art. 281-A do CTB) quanto para o recurso à JARI (art. 282, § 4º, do CTB). Perder o prazo reduz bastante as chances de sucesso do recurso."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Posso usar para qualquer tipo de infração?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O gerador atende à maioria das infrações administrativas de trânsito, como excesso de velocidade, avanço de sinal, estacionamento irregular, falhas formais no auto de infração, notificação fora do prazo ou veículo já vendido. Escolha a situação mais próxima do seu caso e descreva os fatos com detalhes no campo O que aconteceu? Atenção: ele não substitui o formulário próprio do órgão para Indicação de Condutor Infrator (art. 257, § 7º, do CTB) e não se aplica a processos de suspensão ou cassação da CNH. Em casos de bafômetro (Lei Seca) ou processo de suspensão da CNH, que exigem teses específicas, é recomendável buscar atendimento especializado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Serve para Defesa Prévia e também para recurso à JARI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Use o texto na Defesa Prévia quando você recebeu a Notificação da Autuação (ainda sem boleto para pagar) e no recurso à JARI quando já recebeu a Notificação de Penalidade (com o boleto da multa). Confira o endereçamento no cabeçalho do documento: Autoridade de Trânsito na Defesa Prévia e Presidente da JARI no recurso. Lembre-se de assinar o requerimento e anexar os documentos exigidos: cópia da notificação ou do auto, documento de identificação com assinatura e os comprovantes do que você alega."
           }
         },
         {
@@ -125,7 +141,7 @@
           "name": "Quais documentos devo anexar ao recurso?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Documentos típicos: cópia da CNH, cópia do documento do veículo, notificação da multa, comprovante de endereço, e provas do caso (fotos, vídeos, laudos, testemunhas). O CartasApp gera um recurso estruturado que já cita os artigos do CTB e jurisprudência relevantes — você só completa os dados do seu caso."
+            "text": "Documentos típicos: cópia da CNH, cópia do documento do veículo, notificação da multa, comprovante de endereço, e provas do caso (fotos, vídeos, laudos, testemunhas). O CartasApp gera um recurso estruturado com base nos artigos do CTB — você só completa os dados do seu caso."
           }
         }
       ]
@@ -371,7 +387,7 @@
                             <p class="small" style="margin-top:-8px; margin-bottom:12px;">
                                 Escolha a situação que mais se parece com o seu caso: o recurso inclui a
                                 fundamentação legal correspondente (artigos do CTB). Depois descreva o que
-                                aconteceu — a IA transforma sua explicação em termos jurídicos formais.
+                                aconteceu — a IA organiza a sua explicação de forma clara e objetiva no documento.
                             </p>
 
                             <label class="label">Qual situação mais se parece com a sua?
@@ -388,9 +404,11 @@
                             </select>
                             <p class="small" style="margin-top:4px; margin-bottom:20px;">
                                 A situação escolhida adiciona ao recurso a argumentação legal daquele caso.
-                                Se escolheu "veículo vendido", anexe o comprovante de venda ao protocolar.
                                 O prazo de 30 dias vale quando não houve abordagem do condutor no local.
                             </p>
+                            <div id="anexosBox" class="small"
+                                style="display:none; margin-top:-8px; margin-bottom:20px; padding:12px 14px; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--border);">
+                            </div>
 
                             <label class="label">O que aconteceu? (seus argumentos)
                                 <span class="required-star">*</span>
@@ -475,15 +493,26 @@
                         </p>
                         <p class="small" style="margin-top:8px;">
                             <strong>Serve para Defesa Prévia e também para recurso à JARI?</strong><br>
-                            Sim. Você pode usar o texto como base tanto para a <strong>Defesa Prévia</strong>
-                            quanto para o <strong>recurso em 1ª instância (JARI)</strong>, ajustando o cabeçalho
-                            conforme o formulário do órgão.
+                            Sim. Use o texto na <strong>Defesa Prévia</strong> quando você recebeu a
+                            Notificação da Autuação (ainda sem boleto para pagar) e no
+                            <strong>recurso à JARI</strong> quando já recebeu a Notificação de Penalidade
+                            (com o boleto da multa). Confira o endereçamento no cabeçalho do documento:
+                            Autoridade de Trânsito na Defesa Prévia e Presidente da JARI no recurso.
+                            Lembre-se de assinar o requerimento e anexar os documentos exigidos: cópia da
+                            notificação ou do auto, documento de identificação com assinatura e os
+                            comprovantes do que você alega.
                         </p>
                         <p class="small" style="margin-top:8px;">
                             <strong>Posso usar para qualquer tipo de infração?</strong><br>
-                            Em geral, sim. Escolha a situação que mais se parece com o seu caso e
-                            explique detalhadamente o que aconteceu no campo “O que aconteceu?” que o sistema adapta a argumentação. Em casos muito específicos ou
-                            complexos, é recomendável procurar um advogado.
+                            O gerador atende à maioria das infrações administrativas de trânsito, como
+                            excesso de velocidade, avanço de sinal, estacionamento irregular, falhas formais
+                            no auto de infração, notificação fora do prazo ou veículo já vendido. Escolha a
+                            situação mais próxima do seu caso e descreva os fatos com detalhes no campo
+                            “O que aconteceu?”. Atenção: ele não substitui o formulário próprio do órgão
+                            para Indicação de Condutor Infrator (art. 257, § 7º, do CTB) e não se aplica a
+                            processos de suspensão ou cassação da CNH. Em casos de bafômetro (Lei Seca) ou
+                            processo de suspensão da CNH, que exigem teses específicas, é recomendável
+                            buscar atendimento especializado.
                         </p>
                         <p class="small" style="margin-top:8px;">
                             <strong>É pagamento único?</strong><br>
@@ -518,6 +547,7 @@
                 style="flex: 1; min-height: 0; margin: 16px 0; background: #f0faf4; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;">
                 <div style="font-size:14px; color:var(--text-secondary); line-height:1.5;">
                     <p style="margin-bottom:10px; margin-top:0;">Você está adquirindo um <strong>modelo de carta/documento formal</strong> estruturado com base no Código de Defesa do Consumidor e legislação aplicável, preenchido com seus dados e pronto para imprimir.</p>
+                    <p style="margin-bottom:10px;">O documento é gerado automaticamente a partir das informações que você preencheu, e o deferimento depende exclusivamente da análise do órgão de trânsito.</p>
                     <p style="margin-bottom:0;">O documento <strong>não garante o resultado</strong> (cancelamento, estorno, etc.). A decisão final é da empresa ou, em último caso, do Judiciário. Este site não substitui advogado ou consultoria jurídica individual.</p>
                 </div>
             </div>
@@ -586,6 +616,30 @@
         var dataMultaEl = document.getElementById('data_multa');
         if (dataMultaEl) {
             dataMultaEl.addEventListener('input', function () { this.value = maskDate(this.value); });
+        }
+
+        // Documentos a anexar, por situação (dez/2026): orienta o usuário a
+        // protocolar o recurso com as provas certas — sem elas, a tese perde força.
+        var anexosPorSituacao = {
+            radar_sem_sinalizacao: '<strong>Documentos para anexar:</strong> fotos do local e da sinalização (ou da falta dela) e, se houver, da placa R-19 no trecho.',
+            prazo_30_dias: '<strong>Documentos para anexar:</strong> cópia da notificação da autuação, onde consta a data de expedição — é ela que prova o atraso.',
+            veiculo_vendido: '<strong>Documentos para anexar:</strong> cópia do comprovante de transferência (CRV/ATPV-e) assinado e datado, ou documento eletrônico com assinatura válida, com os dados do comprador.',
+            auto_inconsistente: '<strong>Documentos para anexar:</strong> cópia do auto de infração e do documento do veículo (CRLV) com os dados corretos, para mostrar o erro.',
+            sinalizacao_deficiente: '<strong>Documentos para anexar:</strong> fotos ou vídeo da sinalização no local, feitos se possível em data próxima à da infração.',
+            outra: '<strong>Documentos para anexar:</strong> fotos, documentos ou qualquer prova do que você relatou.'
+        };
+        var situacaoEl = document.getElementById('situacao');
+        var anexosBox = document.getElementById('anexosBox');
+        if (situacaoEl && anexosBox) {
+            situacaoEl.addEventListener('change', function () {
+                var txt = anexosPorSituacao[situacaoEl.value] || '';
+                if (txt) {
+                    anexosBox.innerHTML = txt;
+                    anexosBox.style.display = 'block';
+                } else {
+                    anexosBox.style.display = 'none';
+                }
+            });
         }
 
         function getPayload() {
