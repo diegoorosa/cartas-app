@@ -492,6 +492,123 @@ function gerarDistrato(p) {
     return { saudacao: 'DISTRATO DE CONTRATO', corpo_paragrafos: paragrafos };
 }
 
+
+function gerarLocacao(p) {
+    // Contrato de locação residencial — Lei nº 8.245/1991 (Lei do Inquilinato).
+    // Modelo conservador: só cláusulas previstas na lei; sem promessa de
+    // validade absoluta. A data de término é calculada (início + prazo).
+    const locador = p.locador_nome || '____________________';
+    const docLocador = formatarDoc(p.locador_doc);
+    const locatario = p.locatario_nome || '____________________';
+    const docLocatario = formatarDoc(p.locatario_doc);
+    const qual = (nome, doc, rg, ec, prof) => {
+        let q = `<strong>${nome}</strong>`;
+        if (ec) q += `, ${ec}`;
+        if (prof) q += `, ${prof}`;
+        if (doc) q += `, inscrito(a) sob o CPF/CNPJ nº ${doc}`;
+        if (rg) q += `, RG nº ${rg}`;
+        return q;
+    };
+    const qLocador = qual(locador, docLocador, p.locador_rg, p.locador_estado_civil, p.locador_profissao);
+    const qLocatario = qual(locatario, docLocatario, p.locatario_rg, p.locatario_estado_civil, p.locatario_profissao);
+    const enderecoLocador = p.locador_endereco || '____________________';
+    const enderecoLocatario = p.locatario_endereco || '____________________';
+    const imovel = p.imovel_endereco || '____________________';
+    const tipoImovel = (p.imovel_tipo || '').trim();
+    const descImovel = (p.imovel_descricao || '').trim();
+    const prazo = parseInt(p.prazo_meses, 10) || 30;
+    const dataInicio = formatarDataBR(p.data_inicio) || '___/___/____';
+    const dataTermino = somarMeses(p.data_inicio, prazo) || '___/___/____';
+    const valor = formatarValorBR(p.valor_aluguel);
+    const extenso = valorPorExtenso(p.valor_aluguel);
+    const dia = parseInt(p.dia_vencimento, 10) || 10;
+    const meio = p.meio_pagamento === 'deposito' ? 'depósito bancário' : rotuloMeioPagamento(p.meio_pagamento);
+    const indice = (p.indice_reajuste || 'IPCA').toUpperCase();
+    const multaMora = (p.multa_mora || '2').toString().replace('.', ',');
+    const jurosMora = (p.juros_mora || '1').toString().replace('.', ',');
+    const multaResc = (p.multa_rescisoria || '3').toString().replace('.', ',');
+
+    const garantia = (p.garantia || 'sem-garantia').toLowerCase();
+    let clausulaGarantia = '';
+    if (garantia === 'caucao') {
+        const valorCaucao = formatarValorBR(p.caucao_valor);
+        clausulaGarantia = `Como garantia locatícia, o(a) LOCATÁRIO(A) deposita a quantia de ${valorCaucao}, a título de caução, em caderneta de poupança, na forma do art. 38 da Lei nº 8.245/1991, a ser devolvida ao fim da locação, com os rendimentos, após a verificação da quitação de todos os aluguéis e encargos.`;
+    } else if (garantia === 'fiador') {
+        const fiador = p.fiador_nome || '____________________';
+        const docFiador = formatarDoc(p.fiador_doc);
+        const ecFiador = p.fiador_estado_civil || '';
+        const endFiador = p.fiador_endereco || '____________________';
+        clausulaGarantia = `Como garantia locatícia, <strong>${fiador}</strong>${ecFiador ? ', ' + ecFiador : ''}${docFiador ? ', inscrito(a) sob o CPF nº ' + docFiador : ''}, residente e domiciliado(a) em ${endFiador}, assume a condição de FIADOR(A) e principal pagador(a), renunciando expressamente ao benefício de ordem (art. 828, I, do Código Civil), responsabilizando-se solidariamente por todas as obrigações deste contrato, inclusive aluguéis, encargos e multa rescisória, até a efetiva entrega das chaves.`;
+    } else if (garantia === 'seguro-fianca') {
+        clausulaGarantia = `Como garantia locatícia, o(a) LOCATÁRIO(A) contratará seguro-fiança, cuja apólice deverá ser apresentada ao(à) LOCADOR(A) antes da entrega das chaves e mantida vigente durante toda a locação.`;
+    } else if (garantia === 'titulo-capitalizacao') {
+        clausulaGarantia = `Como garantia locatícia, o(a) LOCATÁRIO(A) apresentará título de capitalização, a ser mantido vigente durante toda a locação.`;
+    } else {
+        clausulaGarantia = `As partes acordam que a presente locação não conta com garantia locatícia.`;
+    }
+
+    const paragrafos = [
+        `Pelo presente instrumento particular de contrato de locação residencial, regido pela Lei nº 8.245/1991 (Lei do Inquilinato) e, subsidiariamente, pelo Código Civil, as partes abaixo qualificadas celebram o presente contrato, mediante as cláusulas e condições seguintes.`,
+        `${qLocador}, residente e domiciliado(a) em ${enderecoLocador}, doravante denominado(a) <strong>LOCADOR(A)</strong>, e ${qLocatario}, residente e domiciliado(a) em ${enderecoLocatario}, doravante denominado(a) <strong>LOCATÁRIO(A)</strong>.`,
+        `<strong>CLÁUSULA 1ª — DO OBJETO:</strong> O objeto deste contrato é a locação do imóvel residencial situado em ${imovel}${tipoImovel ? ', ' + tipoImovel : ''}${descImovel ? ' (' + descImovel + ')' : ''}, destinado exclusivamente à moradia do(a) LOCATÁRIO(A) e de sua família.`,
+        `<strong>CLÁUSULA 2ª — DO PRAZO:</strong> O prazo da locação é de ${prazo} meses, com início em ${dataInicio} e término em ${dataTermino}, independentemente de aviso ou notificação. Findo o prazo, a locação prorroga-se por prazo indeterminado, salvo manifestação em contrário de qualquer das partes, na forma da Lei nº 8.245/1991.`,
+        `<strong>CLÁUSULA 3ª — DO ALUGUEL:</strong> O aluguel mensal é de ${valor} (${extenso}), a ser pago até o dia ${dia} de cada mês${meio ? ', por meio de ' + meio : ''}.`,
+        `<strong>CLÁUSULA 4ª — DO REAJUSTE:</strong> O valor do aluguel será reajustado anualmente, na data de aniversário do contrato, pela variação acumulada do ${indice} no período.`,
+        `<strong>CLÁUSULA 5ª — DOS ENCARGOS:</strong> Além do aluguel, o(a) LOCATÁRIO(A) pagará o IPTU, as taxas condominiais e demais tributos e encargos incidentes sobre o imóvel, salvo disposição diversa neste contrato.`,
+        `<strong>CLÁUSULA 6ª — DA GARANTIA:</strong> ${clausulaGarantia}`,
+        `<strong>CLÁUSULA 7ª — DAS OBRIGAÇÕES DO(A) LOCATÁRIO(A):</strong> O(a) LOCATÁRIO(A) obriga-se a: (a) pagar pontualmente o aluguel e os encargos; (b) conservar o imóvel e devolvê-lo no estado em que o recebeu, salvo as deteriorações decorrentes do uso normal (art. 23, III, da Lei nº 8.245/1991); (c) não sublocar, ceder ou emprestar o imóvel, no todo ou em parte, sem consentimento prévio e por escrito do(a) LOCADOR(A) (art. 13 da Lei nº 8.245/1991); (d) permitir a vistoria do imóvel pelo(a) LOCADOR(A), mediante aviso prévio; (e) comunicar imediatamente ao(à) LOCADOR(A) qualquer defeito ou dano cuja reparação caiba ao locador.`,
+        `<strong>CLÁUSULA 8ª — DAS BENFEITORIAS:</strong> As benfeitorias necessárias serão indenizáveis, ainda que não autorizadas; as úteis, somente quando autorizadas por escrito pelo(a) LOCADOR(A); as voluptuárias não serão indenizáveis, podendo ser levantadas pelo(a) LOCATÁRIO(A) ao fim da locação, se possível sem dano ao imóvel (arts. 35 e 36 da Lei nº 8.245/1991).`,
+        `<strong>CLÁUSULA 9ª — DA MORA:</strong> O atraso no pagamento do aluguel sujeita o(a) LOCATÁRIO(A) à multa de ${multaMora}% sobre o valor devido, acrescida de juros de ${jurosMora}% ao mês e de correção monetária pelo índice de reajuste previsto neste contrato.`,
+        `<strong>CLÁUSULA 10ª — DA RESCISÃO ANTECIPADA:</strong> A parte que rescindir o presente contrato antes do prazo pagará à outra multa de ${multaResc} aluguéis, calculada de forma proporcional ao período restante do contrato (art. 4º da Lei nº 8.245/1991).`,
+        `<strong>CLÁUSULA 11ª — DA VISTORIA:</strong> O imóvel é entregue ao(à) LOCATÁRIO(A) no estado descrito no termo de vistoria, que integra este contrato. Ao fim da locação, o imóvel deverá ser restituído no mesmo estado, ressalvado o desgaste decorrente do uso normal.`,
+        `<strong>CLÁUSULA 12ª — DO FORO:</strong> Fica eleito o foro da comarca da situação do imóvel para dirimir quaisquer dúvidas ou litígios decorrentes deste contrato.`,
+    ];
+    return { saudacao: 'CONTRATO DE LOCAÇÃO RESIDENCIAL', corpo_paragrafos: paragrafos };
+}
+
+// Soma N meses a uma data "AAAA-MM-DD" (ou "DD/MM/AAAA") e devolve "DD/MM/AAAA".
+// Só manipulação de texto/números — o dia pode rolar para o mês seguinte em
+// meses curtos (ex.: 31/01 + 1 mês), o que é aceitável num modelo.
+function somarMeses(dataStr, meses) {
+    const v = String(dataStr || '').trim();
+    let d, m, a;
+    if (v.includes('/')) { const x = v.split('/'); d = +x[0]; m = +x[1]; a = +x[2]; }
+    else { const x = v.split('-'); if (x.length !== 3) return ''; a = +x[0]; m = +x[1]; d = +x[2]; }
+    if (!d || !m || !a || !meses) return '';
+    const dt = new Date(a, m - 1 + parseInt(meses, 10), d);
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    return `${dd}/${mm}/${dt.getFullYear()}`;
+}
+
+function gerarDeclaracaoResidencia(p) {
+    // Declaração de residência — Lei nº 7.115/1983 (prova de residência) e
+    // art. 299 do Código Penal (falsidade ideológica). Dois formatos: própria
+    // (o declarante declara a própria residência) ou de terceiro (declara que
+    // outra pessoa reside com ele).
+    const declarante = p.declarante_nome || '____________________';
+    const docDeclarante = formatarDoc(p.declarante_doc);
+    const rgDeclarante = p.declarante_rg ? `, RG nº ${p.declarante_rg}` : '';
+    const endereco = p.endereco_residencia || '____________________';
+    const tempo = (p.tempo_residencia || '').trim();
+    const tipo = (p.tipo_declaracao || 'propria').toLowerCase();
+    let finalidade = (p.finalidade || '').trim();
+    if (finalidade === 'outra') finalidade = (p.finalidade_outra || '').trim();
+    const paragrafos = [];
+    if (tipo === 'terceiro') {
+        const morador = p.morador_nome || '____________________';
+        const docMorador = formatarDoc(p.morador_doc);
+        const vinculo = (p.morador_parentesco || '').trim();
+        paragrafos.push(`Eu, <strong>${declarante}</strong>${docDeclarante ? ', inscrito(a) sob o CPF nº ' + docDeclarante : ''}${rgDeclarante}, DECLARO, para os devidos fins e sob as penas da lei, que <strong>${morador}</strong>${docMorador ? ', inscrito(a) sob o CPF nº ' + docMorador : ''}${vinculo ? ', ' + vinculo : ''}, reside comigo no endereço ${endereco}${tempo ? ', ' + tempo : ''}.`);
+    } else {
+        paragrafos.push(`Eu, <strong>${declarante}</strong>${docDeclarante ? ', inscrito(a) sob o CPF nº ' + docDeclarante : ''}${rgDeclarante}, DECLARO, para os devidos fins e sob as penas da lei, que resido no endereço ${endereco}${tempo ? ', ' + tempo : ''}.`);
+    }
+    if (finalidade) paragrafos.push(`A presente declaração destina-se a ${finalidade}.`);
+    paragrafos.push('Declaro, ainda, estar ciente de que a falsidade desta declaração configura o crime de falsidade ideológica, previsto no art. 299 do Código Penal, e que a presente declaração foi prestada nos termos da Lei nº 7.115/1983, que dispõe sobre a prova de residência.');
+    paragrafos.push('Por ser verdade, firmo a presente declaração.');
+    return { saudacao: 'DECLARAÇÃO DE RESIDÊNCIA', corpo_paragrafos: paragrafos };
+}
+
 function gerarViagem(p) {
     let paragrafos = [];
 
@@ -1003,6 +1120,10 @@ exports.handler = async function(event) {
             tipo = 'procuracao';
         } else if (effectiveSlug.includes('distrato') || p.parte_a_nome || p.parte_b_nome) {
             tipo = 'distrato';
+        } else if (effectiveSlug.includes('contrato-locacao') || effectiveSlug.includes('locacao') || p.locador_nome || p.locatario_nome) {
+            tipo = 'locacao';
+        } else if (effectiveSlug.includes('declaracao-residencia') || p.declarante_nome) {
+            tipo = 'declaracao_residencia';
         } else {
             tipo = 'consumo_generico';
         }
@@ -1027,6 +1148,10 @@ exports.handler = async function(event) {
             output = gerarProcuracao(p);
         } else if (tipo === 'distrato') {
             output = gerarDistrato(p);
+        } else if (tipo === 'locacao') {
+            output = gerarLocacao(p);
+        } else if (tipo === 'declaracao_residencia') {
+            output = gerarDeclaracaoResidencia(p);
         } else {
             const r = await gerarConsumoGenerico(p, tipo, slug);
             output = r.doc;
@@ -1079,6 +1204,27 @@ exports.handler = async function(event) {
             const docA = formatarDoc(p.parte_a_doc);
             const docB = formatarDoc(p.parte_b_doc);
             const assinatura = `\n\n\n\n\n__________________________________________________\n${p.parte_a_nome || 'Parte A'}${docA ? '\nCPF/CNPJ: ' + docA : ''}${p.parte_a_nome ? '\nParte A' : ''}\n\n\n\n\n__________________________________________________\n${p.parte_b_nome || 'Parte B'}${docB ? '\nCPF/CNPJ: ' + docB : ''}${p.parte_b_nome ? '\nParte B' : ''}\n\n\nTestemunhas:\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________`;
+            output.fechamento = `${cidadeData}${assinatura}`;
+
+        } else if (tipo === 'locacao') {
+            const espacoForcado = '\n \n \n \n';
+            const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${getTodaySimple()}.`;
+            const docLocador = formatarDoc(p.locador_doc);
+            const docLocatario = formatarDoc(p.locatario_doc);
+            let assinatura = `\n\n\n\n\n__________________________________________________\n${p.locador_nome || 'Locador'}${docLocador ? '\nCPF/CNPJ: ' + docLocador : ''}\n(LOCADOR)`;
+            assinatura += `\n\n\n\n\n__________________________________________________\n${p.locatario_nome || 'Locatário'}${docLocatario ? '\nCPF/CNPJ: ' + docLocatario : ''}\n(LOCATÁRIO)`;
+            if (p.fiador_nome) {
+                const docFiador = formatarDoc(p.fiador_doc);
+                assinatura += `\n\n\n\n\n__________________________________________________\n${p.fiador_nome}${docFiador ? '\nCPF: ' + docFiador : ''}\n(FIADOR)`;
+            }
+            assinatura += `\n\n\nTestemunhas:\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________\n\n\n__________________________________________________\nNome: ____________________\nCPF: ____________________`;
+            output.fechamento = `${cidadeData}${assinatura}`;
+
+        } else if (tipo === 'declaracao_residencia') {
+            const espacoForcado = '\n \n \n \n';
+            const cidadeData = `${espacoForcado}${p.cidade || 'Local'}, ${getTodaySimple()}.`;
+            const docDeclarante = formatarDoc(p.declarante_doc);
+            const assinatura = `\n\n\n\n\n__________________________________________________\n${p.declarante_nome || 'Declarante'}${docDeclarante ? '\nCPF: ' + docDeclarante : ''}\n(Declarante)`;
             output.fechamento = `${cidadeData}${assinatura}`;
 
         } else {

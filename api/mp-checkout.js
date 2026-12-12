@@ -72,6 +72,8 @@ const TITLE_MAP = {
     'recibo': 'Recibo de Pagamento / Aluguel / Prestação de Serviços',
     'procuracao-simples': 'Procuração Simples',
     'distrato': 'Distrato de Contrato',
+    'contrato-locacao-residencial': 'Contrato de Locação Residencial',
+    'declaracao-residencia': 'Declaração de Residência',
 };
 
 function tituloAmigavel(slug) {
