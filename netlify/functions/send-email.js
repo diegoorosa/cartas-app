@@ -15,7 +15,9 @@ const TOP_LEVEL_TITLES = {
   'reembolso-cancelamento-passagem': 'Reembolso de Passagem (Art. 740 CC)',
   'carta-bagagem': 'Carta de Bagagem Extraviada ou Danificada',
   'carta-consumo-generico': 'Notificação Extrajudicial de Consumo',
-  'carta-ecommerce': 'Carta de Reclamação — E-commerce'
+  'carta-ecommerce': 'Carta de Reclamação — E-commerce',
+  'contrato-locacao-residencial': 'Contrato de Locação Residencial',
+  'declaracao-residencia': 'Declaração de Residência'
 };
 
 function friendlyTitle(slug) {

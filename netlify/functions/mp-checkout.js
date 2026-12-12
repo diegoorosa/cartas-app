@@ -68,7 +68,9 @@ const COUPONS = {
 // Títulos amigáveis para o item exibido no checkout do Mercado Pago
 const TITLE_MAP = {
     'autorizacao-viagem-menor': 'Autorização de Viagem para Menor',
-    'notificacao-extrajudicial': 'Notificação Extrajudicial / Cobrança Formal'
+    'notificacao-extrajudicial': 'Notificação Extrajudicial / Cobrança Formal',
+    'contrato-locacao-residencial': 'Contrato de Locação Residencial',
+    'declaracao-residencia': 'Declaração de Residência'
 };
 
 function tituloAmigavel(slug) {

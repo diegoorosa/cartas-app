@@ -7,6 +7,8 @@ const PRICE_MAP = {
     'recibo': 9.90,
     'procuracao-simples': 9.90,
     'distrato': 9.90,
+    'contrato-locacao-residencial': 9.90,
+    'declaracao-residencia': 9.90,
     "recurso-multa-transito": 19.90,
     'reembolso-cancelamento-passagem': 19.90,
     'carta-bagagem': 19.90,
