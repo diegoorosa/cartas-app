@@ -61,6 +61,7 @@ const { PRICE_MAP } = require('./price-map');
 // Cupons válidos — % de desconto (0.10 = 10%)
 const COUPONS = {
     'VOLTA10': 0.10,      // 10% OFF - recuperação de abandono
+    'AGENCIA10': 0.10,    // 10% OFF - cliente de agência de viagem parceira (B2B, sem comissão)
     'BEMVINDO15': 0.15,   // 15% OFF - primeira compra (exemplo futuro)
     'INDICA20': 0.20,     // 20% OFF - indicação (exemplo futuro)
 };
