@@ -3128,3 +3128,398 @@ html[data-theme="dark"] .verdict-fact h4 {
   .article-body a.ca-btn{width:100%}
   .article-body .ca-cupom{width:100%;justify-content:center}
 }
+
+/* ==========================================================================
+   MODO ESCURO — correção de contraste (dez/2026)
+   Regras ADITIVAS no fim do arquivo: nada acima foi editado ou removido e
+   o modo claro não muda (tudo aqui é html[data-theme="dark"]).
+   Causa do problema: a identidade editorial definiu --ink/--navy/--gold só
+   com valores claros, então no escuro o corpo dos guias ficava #1e293b
+   sobre #0a0e1a (contraste 1,3:1). Além disso, as páginas de formulário/
+   hub forçam variáveis claras com !important no <style> da página, então
+   o dark nem ligava nelas (só a navbar escurecia). As variáveis abaixo
+   usam !important + seletor mais específico para valer também nessas
+   páginas. Meta: WCAG AA (4,5:1 texto corrido).
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #0a0e1a !important;
+  --bg-secondary: #101623 !important;
+  --card-bg: #151a26 !important;
+  --card-hover: #1c2333 !important;
+  --text-primary: #f4f6fb !important;
+  --text-secondary: #b6c2d4 !important;
+  --text-muted: #93a5bb !important;
+  --border: rgba(148, 163, 184, 0.18) !important;
+  --border-hover: rgba(148, 163, 184, 0.32) !important;
+  --accent-primary: #d9b36c !important;
+  --accent-success: #34d399 !important;
+  --accent-error: #f87171 !important;
+  --ink: #dbe4f0;
+  --gold: #f0b429;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* --- Guias editoriais: corpo, links, índice, caixas --- */
+html[data-theme="dark"] .article-body a,
+html[data-theme="dark"] .article-back-link,
+html[data-theme="dark"] .toc li a,
+html[data-theme="dark"] .footer-link {
+  color: #93c5fd;
+}
+html[data-theme="dark"] .article-body a:hover,
+html[data-theme="dark"] .toc li a:hover {
+  color: #bfdbfe;
+}
+html[data-theme="dark"] .article-body li::marker,
+html[data-theme="dark"] .checklist-icon {
+  color: #d9b36c;
+}
+html[data-theme="dark"] .article-cta,
+html[data-theme="dark"] .article-cta-secondary,
+html[data-theme="dark"] .callout,
+html[data-theme="dark"] .callout--info,
+html[data-theme="dark"] .box-alert,
+html[data-theme="dark"] .alert-box,
+html[data-theme="dark"] .box-success,
+html[data-theme="dark"] .success-box {
+  border-left-color: #4a6ea3;
+}
+html[data-theme="dark"] .article-cta-urgent {
+  border-left-color: #f0b429;
+}
+html[data-theme="dark"] .box-tip::before {
+  background: #8a6d2f;
+}
+html[data-theme="dark"] .verdict-myth,
+html[data-theme="dark"] .verdict-fact {
+  border-top-color: #4a6ea3;
+}
+html[data-theme="dark"] .comparison-table th,
+html[data-theme="dark"] .price-table th {
+  background: #24344d;
+}
+html[data-theme="dark"] .highlight-row {
+  background: rgba(217, 179, 108, 0.14);
+}
+/* Callout "Resposta direta": texto inline #0c4a6e sobre fundo escuro */
+html[data-theme="dark"] .callout [style*="#0c4a6e" i] {
+  color: #a5d8f5 !important;
+}
+
+/* --- Cards dos guias (ca-*): variantes escuras --- */
+html[data-theme="dark"] .article-body .ca-doc {
+  background: #151a26;
+  border-color: #2a3448;
+  border-top-color: #4a6ea3;
+  box-shadow: none;
+}
+html[data-theme="dark"] .article-body .ca-doc-head,
+html[data-theme="dark"] .article-body .ca-doc .ca-meta {
+  color: #93a5bb;
+}
+html[data-theme="dark"] .article-body .ca-doc .ca-title,
+html[data-theme="dark"] .article-body .ca-doc-price {
+  color: #f4f6fb;
+}
+html[data-theme="dark"] .article-body .ca-doc .ca-text {
+  color: #c3cedd;
+}
+html[data-theme="dark"] .article-body .ca-doc a.ca-btn {
+  background: #33507e;
+}
+html[data-theme="dark"] .article-body .ca-doc a.ca-btn:hover {
+  background: #3d5f94;
+}
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda {
+  background: #0d1f16;
+  border-color: #1f4d33;
+  border-left-color: #34d399;
+}
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda .ca-eyebrow,
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda .ca-seguro-icon {
+  background: #123524;
+  color: #86efac;
+}
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda .ca-title {
+  color: #e6f4ec;
+}
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda .ca-text {
+  color: #b7d8c2;
+}
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda .ca-checklist li {
+  color: #cfe6d8;
+}
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda .ca-checklist svg {
+  color: #34d399;
+}
+html[data-theme="dark"] .article-body .ca-seguro--esmeralda .ca-cupom {
+  color: #86efac;
+  background: #0a1710;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota {
+  background: #221108;
+  border-color: #4d2a17;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota .ca-seguro-icon {
+  background: #3a1c0d;
+  color: #fdba74;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota .ca-title {
+  color: #fdeadd;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota .ca-text {
+  color: #f0c9ae;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota .ca-checklist li {
+  color: #f5ddc9;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota .ca-checklist svg {
+  color: #fb923c;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota .ca-cupom {
+  color: #fdba74;
+  background: #180b04;
+}
+html[data-theme="dark"] .article-body .ca-seguro .ca-meta {
+  color: #9fb3a8;
+}
+html[data-theme="dark"] .article-body .ca-seguro--terracota .ca-meta {
+  color: #c9a68c;
+}
+
+/* --- Componentes gerais com cor fixa clara --- */
+html[data-theme="dark"] .legal-note {
+  background: #0c2436;
+  border-color: #1e4a66;
+  color: #bae6fd;
+}
+html[data-theme="dark"] .price-badge {
+  background: #2a1215;
+  border-color: #5b2126;
+  color: #fca5a5;
+}
+html[data-theme="dark"] .urgency-badge {
+  background: #2a2110;
+  border-color: #6b5518;
+  color: #fcd34d;
+}
+html[data-theme="dark"] .input-error {
+  background: #2a1215 !important;
+}
+html[data-theme="dark"] .price-old {
+  color: #f87171;
+}
+html[data-theme="dark"] .price-new {
+  color: #4ade80;
+}
+html[data-theme="dark"] .required-star {
+  color: #f87171;
+}
+html[data-theme="dark"] .guarantee-badge svg,
+html[data-theme="dark"] .verified-badge {
+  color: #34d399;
+}
+html[data-theme="dark"] .hero-badge,
+html[data-theme="dark"] .tag {
+  background: rgba(217, 179, 108, 0.12);
+  border-color: rgba(217, 179, 108, 0.35);
+}
+html[data-theme="dark"] .article-author-avatar {
+  background: #33507e;
+}
+
+/* --- Páginas de formulário/hub: componentes do <style> da página --- */
+html[data-theme="dark"] .letterhead {
+  background: #171410;
+  border-top-color: #d9b36c;
+  border-bottom-color: rgba(148, 163, 184, 0.18);
+}
+html[data-theme="dark"] .ticket-stub {
+  background: #151a26;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+html[data-theme="dark"] .ticket-stub::before,
+html[data-theme="dark"] .ticket-stub::after {
+  background: #171410;
+}
+html[data-theme="dark"] .step-indicator .step-item {
+  border-color: rgba(148, 163, 184, 0.3) !important;
+  color: #93a5bb !important;
+}
+html[data-theme="dark"] .step-indicator .step-item.active {
+  color: #f4f6fb !important;
+  border-color: #d9b36c !important;
+}
+html[data-theme="dark"] .step-indicator .step-item.completed {
+  color: #e3c078 !important;
+  border-color: #d9b36c !important;
+}
+html[data-theme="dark"] .sticky-bottom-bar {
+  background: #101623;
+  border-top-color: rgba(148, 163, 184, 0.25);
+}
+html[data-theme="dark"] .sticky-bottom-bar .sticky-price {
+  color: #f4f6fb;
+}
+html[data-theme="dark"] .sticky-bottom-bar .sticky-label {
+  color: #93a5bb;
+}
+html[data-theme="dark"] .sticky-bottom-bar .sticky-btn,
+html[data-theme="dark"] .hero-actions .btn-primary,
+html[data-theme="dark"] #btnPagar,
+html[data-theme="dark"] #btnConfirmarTermos {
+  background: #33507e !important;
+  border-color: #33507e !important;
+}
+html[data-theme="dark"] .calc-result {
+  background: #0c2318;
+  border-color: #1f4d33;
+}
+html[data-theme="dark"] .res-row {
+  border-bottom-color: #1f4d33;
+}
+html[data-theme="dark"] [fill="#14213D" i] {
+  fill: #d9b36c;
+}
+
+/* --- Cores inline escuras (texto) e caixas claras (fundo) ---
+   Nas páginas de formulário/hub e em caixas de destaque, cores fixas
+   inline pensadas para fundo claro. No escuro, texto clareia e a caixa
+   escurece junto, mantendo o par legível. */
+html[data-theme="dark"] [style*="color:#14213d" i],
+html[data-theme="dark"] [style*="color: #14213d" i],
+html[data-theme="dark"] [style*="color:#111827" i],
+html[data-theme="dark"] [style*="color: #111827" i],
+html[data-theme="dark"] [style*="color:#000;" i],
+html[data-theme="dark"] [style*="color: #000;" i] {
+  color: #e8edf5 !important;
+}
+html[data-theme="dark"] [style*="color:#334155" i],
+html[data-theme="dark"] [style*="color: #334155" i],
+html[data-theme="dark"] [style*="color:#475569" i],
+html[data-theme="dark"] [style*="color: #475569" i],
+html[data-theme="dark"] [style*="color:#5c6470" i],
+html[data-theme="dark"] [style*="color: #5c6470" i],
+html[data-theme="dark"] [style*="color:#64748b" i],
+html[data-theme="dark"] [style*="color: #64748b" i],
+html[data-theme="dark"] [style*="color:#6b7280" i],
+html[data-theme="dark"] [style*="color: #6b7280" i],
+html[data-theme="dark"] [style*="color:#555;" i],
+html[data-theme="dark"] [style*="color: #555;" i],
+html[data-theme="dark"] [style*="color:#777;" i],
+html[data-theme="dark"] [style*="color: #777;" i] {
+  color: #aebdd2 !important;
+}
+html[data-theme="dark"] [style*="color:#6b5523" i],
+html[data-theme="dark"] [style*="color: #6b5523" i],
+html[data-theme="dark"] [style*="color:#7a5b00" i],
+html[data-theme="dark"] [style*="color: #7a5b00" i],
+html[data-theme="dark"] [style*="color:#854d0e" i],
+html[data-theme="dark"] [style*="color: #854d0e" i],
+html[data-theme="dark"] [style*="color:#92400e" i],
+html[data-theme="dark"] [style*="color: #92400e" i] {
+  color: #e3c078 !important;
+}
+html[data-theme="dark"] [style*="color:#9c7a35" i],
+html[data-theme="dark"] [style*="color: #9c7a35" i] {
+  color: #d9b36c !important;
+}
+html[data-theme="dark"] [style*="color:#065f46" i],
+html[data-theme="dark"] [style*="color: #065f46" i],
+html[data-theme="dark"] [style*="color:#14532d" i],
+html[data-theme="dark"] [style*="color: #14532d" i],
+html[data-theme="dark"] [style*="color:#166534" i],
+html[data-theme="dark"] [style*="color: #166534" i],
+html[data-theme="dark"] [style*="color:#052e16" i],
+html[data-theme="dark"] [style*="color: #052e16" i] {
+  color: #6ee7b7 !important;
+}
+html[data-theme="dark"] [style*="color:#991b1b" i],
+html[data-theme="dark"] [style*="color: #991b1b" i],
+html[data-theme="dark"] [style*="color:#dc2626" i],
+html[data-theme="dark"] [style*="color: #dc2626" i] {
+  color: #fca5a5 !important;
+}
+html[data-theme="dark"] [style*="color:#3b82f6" i],
+html[data-theme="dark"] [style*="color: #3b82f6" i] {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] [style*="background:#14213d" i],
+html[data-theme="dark"] [style*="background: #14213d" i],
+html[data-theme="dark"] [style*="background-color:#14213d" i],
+html[data-theme="dark"] [style*="background-color: #14213d" i] {
+  background-color: #33507e !important;
+}
+html[data-theme="dark"] [style*="background:#f6f1e4" i],
+html[data-theme="dark"] [style*="background: #f6f1e4" i],
+html[data-theme="dark"] [style*="background:#fef3c7" i],
+html[data-theme="dark"] [style*="background: #fef3c7" i],
+html[data-theme="dark"] [style*="background:#fff8e1" i],
+html[data-theme="dark"] [style*="background: #fff8e1" i],
+html[data-theme="dark"] [style*="background:#fefce8" i],
+html[data-theme="dark"] [style*="background: #fefce8" i] {
+  background-color: #241d10 !important;
+}
+html[data-theme="dark"] [style*="background:#f0faf4" i],
+html[data-theme="dark"] [style*="background: #f0faf4" i],
+html[data-theme="dark"] [style*="background:#ecfdf5" i],
+html[data-theme="dark"] [style*="background: #ecfdf5" i],
+html[data-theme="dark"] [style*="background-color:#ecfdf5" i],
+html[data-theme="dark"] [style*="background-color: #ecfdf5" i],
+html[data-theme="dark"] [style*="background:#f0fdf4" i],
+html[data-theme="dark"] [style*="background: #f0fdf4" i] {
+  background-color: #0c2318 !important;
+}
+html[data-theme="dark"] [style*="background:#fef2f2" i],
+html[data-theme="dark"] [style*="background: #fef2f2" i] {
+  background-color: #2a1215 !important;
+}
+html[data-theme="dark"] [style*="background:#f8fafc" i],
+html[data-theme="dark"] [style*="background: #f8fafc" i],
+html[data-theme="dark"] [style*="background:#ffffff" i],
+html[data-theme="dark"] [style*="background: #ffffff" i],
+html[data-theme="dark"] [style*="background:#fff;" i],
+html[data-theme="dark"] [style*="background: #fff;" i] {
+  background-color: #151a26 !important;
+}
+html[data-theme="dark"] [style*="#e2e8f0" i],
+html[data-theme="dark"] [style*="#e3d9c2" i] {
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+html[data-theme="dark"] [style*="#a7f3d0" i] {
+  border-color: #1f4d33 !important;
+}
+html[data-theme="dark"] [style*="#fde68a" i] {
+  border-color: #6b5518 !important;
+}
+
+/* --- Prévia do documento: continua papel claro, como impresso --- */
+html[data-theme="dark"] #previewWrap [style*="background:#f8fafc" i],
+html[data-theme="dark"] #previewWrap [style*="background: #f8fafc" i],
+html[data-theme="dark"] #a_previewWrap [style*="background:#f8fafc" i],
+html[data-theme="dark"] #a_previewWrap [style*="background: #f8fafc" i],
+html[data-theme="dark"] #c_previewWrap [style*="background:#f8fafc" i],
+html[data-theme="dark"] #c_previewWrap [style*="background: #f8fafc" i],
+html[data-theme="dark"] #ps_previewWrap [style*="background:#f8fafc" i],
+html[data-theme="dark"] #ps_previewWrap [style*="background: #f8fafc" i] {
+  background-color: #f8fafc !important;
+}
+html[data-theme="dark"] #previewWrap [style*="color:#334155" i],
+html[data-theme="dark"] #previewWrap [style*="color: #334155" i],
+html[data-theme="dark"] #a_previewWrap [style*="color:#334155" i],
+html[data-theme="dark"] #a_previewWrap [style*="color: #334155" i],
+html[data-theme="dark"] #c_previewWrap [style*="color:#334155" i],
+html[data-theme="dark"] #c_previewWrap [style*="color: #334155" i],
+html[data-theme="dark"] #ps_previewWrap [style*="color:#334155" i],
+html[data-theme="dark"] #ps_previewWrap [style*="color: #334155" i] {
+  color: #334155 !important;
+}
+html[data-theme="dark"] #previewWrap [style*="background:#ecfdf5" i],
+html[data-theme="dark"] #previewWrap [style*="background: #ecfdf5" i] {
+  background-color: #ecfdf5 !important;
+}
+html[data-theme="dark"] #previewWrap [style*="color:#065f46" i],
+html[data-theme="dark"] #previewWrap [style*="color: #065f46" i] {
+  color: #065f46 !important;
+}
