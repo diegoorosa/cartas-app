@@ -3066,3 +3066,65 @@ html[data-theme="dark"] .verdict-fact h4 {
 #ps_previewWrap {
   scroll-margin-top: 84px;
 }
+
+/* --- Cards dos guias (dez/2026): autorização (documento) e seguro viagem (parceiro) ---
+   Modelos aprovados pelo Diego: carta estilo documento oficial; seguro modelo A
+   esmeralda (padrão) e modelo B terracota (Europa/Schengen). Classes novas ca-*,
+   sem alterar regras existentes. */
+.article-body .ca-doc{background:#FAF9F6;border:1px solid #D8D5CE;border-top:3px solid #14213D;border-radius:6px;
+  padding:28px;margin:36px 0;box-shadow:0 1px 2px rgba(20,33,61,.05);line-height:1.5;box-sizing:border-box}
+.article-body .ca-doc-head{display:flex;align-items:center;gap:10px;color:#475569;margin-bottom:10px}
+.article-body .ca-eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.article-body .ca-title{font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:1.25;margin:0 0 10px;font-weight:700}
+.article-body .ca-doc .ca-title{color:#14213D}
+.article-body .ca-text{font-size:15px;margin:0 0 18px}
+.article-body .ca-doc .ca-text{color:#334155}
+.article-body .ca-doc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.article-body a.ca-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:5px;
+  font-size:15px;font-weight:600;text-decoration:none;color:#fff;transition:background-color .15s ease;box-sizing:border-box}
+.article-body .ca-doc a.ca-btn{background:#14213D;color:#fff}
+.article-body .ca-doc a.ca-btn:hover{background:#1E2F54;color:#fff}
+.article-body .ca-doc-price{font-size:14px;font-weight:600;color:#14213D}
+.article-body .ca-meta{font-size:12.5px;margin:12px 0 0}
+.article-body .ca-doc .ca-meta{color:#475569}
+.article-body .ca-intro-link{font-size:15px}
+.article-body .ca-seguro{border-radius:6px;margin:36px 0;line-height:1.5;box-sizing:border-box}
+.article-body .ca-seguro-body{padding:26px 28px 28px;box-sizing:border-box}
+.article-body .ca-seguro-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.article-body .ca-seguro-icon{flex-shrink:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.article-body .ca-checklist{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px}
+.article-body .ca-checklist li{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;color:#1F2937;margin:0;padding:0}
+.article-body .ca-checklist li::marker{content:none}
+.article-body .ca-checklist svg{flex-shrink:0;margin-top:3px}
+.article-body .ca-seguro .ca-meta{color:#52525B}
+.article-body .ca-cupom{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;
+  border:1.5px dashed currentColor;border-radius:6px;padding:7px 12px;margin:0;box-sizing:border-box}
+.article-body .ca-cupom code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;letter-spacing:.04em}
+.article-body .ca-seguro-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.article-body .ca-seguro--esmeralda{background:#F2F8F4;border:1px solid #C5DDD0;border-left:4px solid #166534}
+.article-body .ca-seguro--esmeralda .ca-eyebrow{background:#DCFCE7;color:#14532D;padding:3px 9px;border-radius:999px}
+.article-body .ca-seguro--esmeralda .ca-seguro-icon{background:#DCFCE7;color:#166534}
+.article-body .ca-seguro--esmeralda .ca-title{color:#143322}
+.article-body .ca-seguro--esmeralda .ca-text{color:#2D4A3A}
+.article-body .ca-seguro--esmeralda .ca-checklist svg{color:#166534}
+.article-body .ca-seguro--esmeralda .ca-cupom{color:#166534;background:#fff}
+.article-body .ca-seguro--esmeralda a.ca-btn{background:#166534;color:#fff}
+.article-body .ca-seguro--esmeralda a.ca-btn:hover{background:#14532D;color:#fff}
+.article-body .ca-seguro--terracota{background:#FDF6F0;border:1px solid #EBD5C5;overflow:hidden}
+.article-body .ca-seguro-strip{background:#9A3412;color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:8px 28px}
+.article-body .ca-seguro--terracota .ca-seguro-icon{background:#FFEDD5;color:#9A3412}
+.article-body .ca-seguro--terracota .ca-title{color:#431407}
+.article-body .ca-seguro--terracota .ca-text{color:#5C2D1C}
+.article-body .ca-seguro--terracota .ca-checklist svg{color:#9A3412}
+.article-body .ca-seguro--terracota .ca-cupom{color:#9A3412;background:#fff}
+.article-body .ca-seguro--terracota a.ca-btn{background:#9A3412;color:#fff}
+.article-body .ca-seguro--terracota a.ca-btn:hover{background:#7C2D12;color:#fff}
+@media (max-width:600px){
+  .article-body .ca-doc,.article-body .ca-seguro{margin:28px 0}
+  .article-body .ca-doc,.article-body .ca-seguro-body{padding:20px}
+  .article-body .ca-seguro-strip{padding:8px 20px}
+  .article-body .ca-title{font-size:21px}
+  .article-body a.ca-btn{width:100%}
+  .article-body .ca-cupom{width:100%;justify-content:center}
+}
