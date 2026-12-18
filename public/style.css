@@ -3523,3 +3523,46 @@ html[data-theme="dark"] #previewWrap [style*="color:#065f46" i],
 html[data-theme="dark"] #previewWrap [style*="color: #065f46" i] {
   color: #065f46 !important;
 }
+
+/* =========================================
+   PRÉVIA DO DOCUMENTO — folha legível no mobile
+   (adições 2026-12-18: linha de assinatura contida,
+   respiro e fonte de documento sem espremer)
+   ========================================= */
+#previewBox,
+#a_previewBox,
+#c_previewBox,
+#ps_previewBox {
+  overflow-wrap: break-word;
+}
+.preview-sig-line {
+  display: block;
+  width: min(70%, 320px);
+  margin: 38px auto 8px;
+  border-top: 1.5px solid #1a1a1a;
+  height: 0;
+}
+@media (max-width: 768px) {
+  #previewWrap,
+  #a_previewWrap,
+  #c_previewWrap,
+  #ps_previewWrap {
+    padding: 18px 10px !important;
+  }
+  #previewBox,
+  #a_previewBox,
+  #c_previewBox,
+  #ps_previewBox {
+    padding: 24px 18px !important;
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+  }
+}
+#previewBox,
+#a_previewBox,
+#c_previewBox,
+#ps_previewBox {
+  font-family: 'Times New Roman', Georgia, serif !important;
+  color: #1a1a1a !important;
+  text-align: justify;
+}

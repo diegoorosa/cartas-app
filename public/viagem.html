@@ -1499,7 +1499,7 @@
                             FINALIZAR E BAIXAR DOCUMENTO (R$ 39,90)
                         </button>
 
-                        <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:12px; padding:24px; position:relative; user-select:none; -webkit-user-select:none; -ms-user-select:none;"
+                        <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:12px; padding:12px; position:relative; user-select:none; -webkit-user-select:none; -ms-user-select:none;"
                             oncopy="return false" oncut="return false" oncontextmenu="return false">
                             <div
                                 style="position:absolute; top:10px; right:10px; background:#ecfdf5; color:#065f46; padding:4px 8px; font-size:10px; border-radius:4px; font-weight:bold; text-transform:uppercase; z-index:2;">
@@ -2810,12 +2810,20 @@
                             var sigDiv = document.createElement('div');
                             sigDiv.style.cssText = 'margin-top:30px;text-align:center;';
                             out.fechamento.split(/\n\n+/).forEach(function (bloco) {
-                                var txt = bloco.replace(/^\s+/, '').replace(/\n/g, '<br/>');
-                                if (!txt.replace(/<br\/>/g, '').trim()) return;
-                                var p = document.createElement('p');
-                                p.innerHTML = txt;
-                                p.style.cssText = 'margin:0 0 12pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
-                                sigDiv.appendChild(p);
+                                bloco.split('\n').forEach(function (linha) {
+                                    var t = linha.trim();
+                                    if (!t) return;
+                                    if (/^_{10,}$/.test(t)) {
+                                        var sig = document.createElement('div');
+                                        sig.className = 'preview-sig-line';
+                                        sigDiv.appendChild(sig);
+                                        return;
+                                    }
+                                    var p = document.createElement('p');
+                                    p.textContent = t;
+                                    p.style.cssText = 'margin:0 0 6pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
+                                    sigDiv.appendChild(p);
+                                });
                             });
                             pBox.appendChild(sigDiv);
                         }
