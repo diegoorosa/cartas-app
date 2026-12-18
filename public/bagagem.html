@@ -483,7 +483,7 @@
     }
 
     var cpfEl = document.getElementById('cpf');
-    cpfEl.addEventListener('input', function () { cpfEl.value = maskCPF(cpfEl.value); });
+    cpfEl.addEventListener('input', function () { cpfEl.value = maskCPF(cpfEl.value); var _e = document.getElementById('err_cpf') || document.getElementById('cpfError'); if (_e && (!cpfEl.value || isValidCPF(cpfEl.value))) { _e.style.display = 'none'; cpfEl.classList.remove('input-error'); } });
     var dataVooEl = document.getElementById('data_voo');
     if (dataVooEl) { dataVooEl.addEventListener('input', function () { this.value = maskDate(this.value); }); }
 

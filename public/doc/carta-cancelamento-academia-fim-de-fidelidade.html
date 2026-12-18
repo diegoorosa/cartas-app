@@ -560,7 +560,7 @@
             cpfInput = document.getElementById('cpf'),
             cidadeInput = document.getElementById('cidade'),
             motivoInput = document.getElementById('motivo');
-        cpfInput.addEventListener('input', function () { this.value = maskCPF(this.value); });
+        cpfInput.addEventListener('input', function () { this.value = maskCPF(this.value); var _e = document.getElementById('cpfError') || document.getElementById('err_cpf') || document.getElementById('a_err_cpf'); var _v = typeof isValidCPF === 'function' ? isValidCPF : (typeof a_isValidCPF === 'function' ? a_isValidCPF : null); if (_e && (!this.value || (_v && _v(this.value)))) { _e.style.display = 'none'; this.classList.remove('input-error'); } });
 
         function getPayload() {
             cpfInput.value = maskCPF(cpfInput.value);

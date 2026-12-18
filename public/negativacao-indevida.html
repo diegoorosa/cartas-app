@@ -520,7 +520,7 @@
         function dateToISO(s) { var d = s.substr(0, 2), m = s.substr(3, 2), y = s.substr(6, 4); return y + '-' + m + '-' + d; }
 
         var cpfInput = document.getElementById('cpf');
-        if (cpfInput) { cpfInput.addEventListener('input', function () { this.value = maskCPF(this.value); }); }
+        if (cpfInput) { cpfInput.addEventListener('input', function () { this.value = maskCPF(this.value); var _e = document.getElementById('cpfError') || document.getElementById('err_cpf') || document.getElementById('a_err_cpf'); var _v = typeof isValidCPF === 'function' ? isValidCPF : (typeof a_isValidCPF === 'function' ? a_isValidCPF : null); if (_e && (!this.value || (_v && _v(this.value)))) { _e.style.display = 'none'; this.classList.remove('input-error'); } }); }
 
         var dIds = ['data_negativacao'];
         for (var i = 0; i < dIds.length; i++) { var e = document.getElementById(dIds[i]); if (e) { e.addEventListener('input', function (ev) { ev.target.value = maskDate(ev.target.value); }); } }
