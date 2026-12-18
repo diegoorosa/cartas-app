@@ -63,603 +63,432 @@
 }
 </script>
     <style>
-/* Menu mobile da home (o style.css esconde .nav-links no mobile) */
-@media (max-width: 768px){
-  #homeNavLinks{display:none}
-  #homeNavLinks.home-nav-open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:var(--bg-primary);border-bottom:1px solid var(--border);padding:12px 20px 18px;gap:4px;z-index:99}
-  #homeNavLinks.home-nav-open .nav-link{padding:10px 2px;font-size:16px}
-}
 
-/* ===== Homepage nova (dez/2026) — escopo .home-* =====
-   Identidade editorial dos guias: navy #14213D, Georgia nos títulos,
-   papel #FAF9F6 nos cartões-documento, dourado contido nos rótulos.
-   Sem gradiente, sem emoji como ícone. Mobile-first. */
-.home-wrap{overflow-x:clip;background:var(--bg-primary);color:var(--text-primary)}
-.home-wrap img{max-width:100%}
-.home-shell{max-width:1120px;margin:0 auto;padding:0 20px}
-.home-eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b45309;margin:0 0 14px}
-html[data-theme="dark"] .home-eyebrow{color:#f0b429}
-.home-h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(32px,6vw,52px);line-height:1.12;letter-spacing:-.01em;color:#14213d;margin:0 0 18px}
-html[data-theme="dark"] .home-h1{color:#f4f6fb}
-.home-lede{font-size:18px;line-height:1.65;color:#334155;margin:0 0 28px;max-width:34em}
-html[data-theme="dark"] .home-lede{color:#c3cede}
-.home-hero{padding:44px 0 40px;border-bottom:1px solid var(--border)}
-.home-hero-grid{display:grid;gap:36px}
-.home-cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.home-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 26px;border-radius:6px;font-size:16px;font-weight:600;text-decoration:none!important;box-sizing:border-box;transition:background-color .15s ease}
-.home-btn--navy{background:#14213d;color:#fff!important}
-.home-btn--navy:hover{background:#1e2f54}
-html[data-theme="dark"] .home-btn--navy{background:#33507e}
-html[data-theme="dark"] .home-btn--navy:hover{background:#3d5f94}
-.home-btn--ghost{background:transparent;color:#14213d!important;border:1.5px solid #14213d}
-.home-btn--ghost:hover{background:rgba(20,33,61,.06)}
-html[data-theme="dark"] .home-btn--ghost{color:#dbe4f0!important;border-color:#4a6ea3}
-html[data-theme="dark"] .home-btn--ghost:hover{background:rgba(74,110,163,.15)}
-.home-btn:focus-visible,.home-card:focus-visible,.home-link:focus-visible{outline:2px solid #b45309;outline-offset:2px}
-.home-trust{list-style:none;margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--border);display:grid;gap:8px;font-size:14.5px;color:#475569}
-html[data-theme="dark"] .home-trust{color:#b6c2d4}
-.home-trust li{display:flex;gap:9px;align-items:flex-start}
-.home-trust svg{flex-shrink:0;margin-top:3px;color:#14213d}
-html[data-theme="dark"] .home-trust svg{color:#d9b36c}
-/* Cartão-documento (mesma linguagem do .ca-doc dos guias) */
-.home-doc{background:#faf9f6;border:1px solid #d8d5ce;border-top:3px solid #14213d;border-radius:6px;padding:26px 24px;box-shadow:0 12px 32px rgba(20,33,61,.10);box-sizing:border-box}
-html[data-theme="dark"] .home-doc{background:#151a26;border-color:rgba(148,163,184,.25);border-top-color:#d9b36c;box-shadow:none}
-.home-doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
-.home-doc-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#475569}
-html[data-theme="dark"] .home-doc-kicker{color:#93a5bb}
-.home-doc-price{font-family:Georgia,serif;font-size:22px;font-weight:700;color:#14213d;white-space:nowrap}
-html[data-theme="dark"] .home-doc-price{color:#f4f6fb}
-.home-doc-price small{font-size:12px;font-weight:400;color:#475569;font-family:inherit}
-html[data-theme="dark"] .home-doc-price small{color:#93a5bb}
-.home-doc h2{font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;color:#14213d;margin:0 0 10px}
-html[data-theme="dark"] .home-doc h2{color:#f4f6fb}
-.home-doc p{font-size:15px;line-height:1.6;color:#334155;margin:0 0 18px}
-html[data-theme="dark"] .home-doc p{color:#c3cede}
-.home-doc-lines{border-top:1px solid #e3e0d8;margin:0 0 20px;padding-top:14px;display:grid;gap:10px;font-size:13.5px;color:#475569}
-html[data-theme="dark"] .home-doc-lines{border-top-color:rgba(148,163,184,.2);color:#93a5bb}
-.home-doc-lines span{display:flex;justify-content:space-between;gap:16px}
-.home-doc-lines b{color:#1e293b;font-weight:600;text-align:right}
-html[data-theme="dark"] .home-doc-lines b{color:#dbe4f0}
-.home-doc .home-btn{width:100%}
-.home-doc-meta{font-size:12.5px;color:#475569;margin:12px 0 0;text-align:center}
-html[data-theme="dark"] .home-doc-meta{color:#93a5bb}
-/* Prateleiras */
-.home-section{padding:52px 0 8px}
-.home-section-head{max-width:42em;margin-bottom:26px}
-.home-section-head h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,4vw,34px);line-height:1.2;color:#14213d;margin:0 0 10px}
-html[data-theme="dark"] .home-section-head h2{color:#f4f6fb}
-.home-section-head p{font-size:16px;line-height:1.65;color:#475569;margin:0}
-html[data-theme="dark"] .home-section-head p{color:#b6c2d4}
-.home-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-.home-card{display:flex;flex-direction:column;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:22px;text-decoration:none!important;box-sizing:border-box;transition:border-color .15s ease,transform .15s ease}
-.home-card:hover{border-color:#14213d;transform:translateY(-2px)}
-html[data-theme="dark"] .home-card:hover{border-color:#4a6ea3}
-.home-card-tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b45309;margin:0 0 10px}
-html[data-theme="dark"] .home-card-tag{color:#f0b429}
-.home-card h3{font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.3;color:#14213d;margin:0 0 8px}
-html[data-theme="dark"] .home-card h3{color:#f4f6fb}
-.home-card p{font-size:14.5px;line-height:1.6;color:#475569;margin:0 0 18px;flex:1}
-html[data-theme="dark"] .home-card p{color:#b6c2d4}
-.home-card-foot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--border);padding-top:14px}
-.home-price{font-family:Georgia,serif;font-size:19px;font-weight:700;color:#14213d}
-html[data-theme="dark"] .home-price{color:#f4f6fb}
-.home-price--free{color:#166534}
-html[data-theme="dark"] .home-price--free{color:#34d399}
-.home-go{font-size:14px;font-weight:600;color:#14213d;white-space:nowrap}
-html[data-theme="dark"] .home-go{color:#93c5fd}
-/* Lista editorial (variantes de viagem + guias) */
-.home-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
-.home-list li{border-bottom:1px solid var(--border)}
-.home-list a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 4px;text-decoration:none!important}
-.home-list a:hover .home-list-title{text-decoration:underline;text-underline-offset:3px}
-.home-list-title{font-family:Georgia,'Times New Roman',serif;font-size:17.5px;font-weight:700;color:#14213d;line-height:1.35}
-html[data-theme="dark"] .home-list-title{color:#f4f6fb}
-.home-list-sub{display:block;font-family:inherit;font-size:13.5px;font-weight:400;color:#475569;margin-top:3px;line-height:1.5}
-html[data-theme="dark"] .home-list-sub{color:#93a5bb}
-.home-list-arrow{color:#b45309;font-size:18px;flex-shrink:0}
-html[data-theme="dark"] .home-list-arrow{color:#f0b429}
-.home-more{margin:20px 0 0;font-size:15px}
-.home-link{color:#14213d;font-weight:600;text-underline-offset:3px}
-html[data-theme="dark"] .home-link{color:#93c5fd}
-/* Como funciona */
-.home-steps{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);counter-reset:passo}
-.home-step{background:var(--bg-secondary);border:1px solid var(--border);border-left:3px solid #14213d;border-radius:8px;padding:24px;box-sizing:border-box}
-html[data-theme="dark"] .home-step{border-left-color:#4a6ea3}
-.home-step-num{font-family:Georgia,serif;font-size:15px;font-weight:700;color:#b45309;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
-html[data-theme="dark"] .home-step-num{color:#f0b429}
-.home-step h3{font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#14213d;margin:0 0 8px}
-html[data-theme="dark"] .home-step h3{color:#f4f6fb}
-.home-step p{font-size:15px;line-height:1.65;color:#475569;margin:0}
-html[data-theme="dark"] .home-step p{color:#b6c2d4}
-/* Confiança */
-.home-assure{background:#14213d;border-radius:10px;padding:34px 26px;margin:56px 0 8px;color:#e8edf5}
-.home-assure h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(24px,4vw,32px);line-height:1.2;color:#fff;margin:0 0 12px}
-.home-assure>p{font-size:16px;line-height:1.65;color:#c3cede;margin:0 0 26px;max-width:40em}
-.home-assure-grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-.home-assure-item h3{font-size:15.5px;font-weight:700;color:#fff;margin:0 0 6px;display:flex;gap:9px;align-items:center}
-.home-assure-item h3 svg{color:#d9b36c;flex-shrink:0}
-.home-assure-item p{font-size:14.5px;line-height:1.6;color:#b6c2d4;margin:0}
-.home-assure .home-btn{margin-top:30px;background:#fff;color:#14213d!important}
-.home-assure .home-btn:hover{background:#f1f5f9}
+.home2{
+  --navy:#14213D; --navy-2:#1D3159; --gold:#C9A227; --gold-ink:#8A6D0F; --gold-soft:#F5ECD2;
+  --ink:#17202E; --muted:#46536A; --line:#D8DFEC; --bg:#F2F4F8; --card:#FFFFFF;
+  --emerald:#0B6B4F; --emerald-bg:#E4F2EC; --zebra:#F4F6FA;
+  --c-viagem:#A33F1F; --c-trabalho:#1F5C6B; --c-mei:#2E6B34; --c-imovel:#8A5A12;
+  --c-consumo:#5B3A8A; --c-familia:#9C3A5B; --c-transito:#8F1D22;
+  --radius:8px; --shadow:0 8px 24px rgba(20,33,61,.10);
+}
+html[data-theme="dark"] .home2{
+  --ink:#E9EDF6; --muted:#B3BDD1; --line:#2C3854; --bg:#0C1322; --card:#16203A;
+  --gold-ink:#E3C565; --gold-soft:#2A2410; --emerald:#4CC79B; --emerald-bg:#0E2A21;
+  --zebra:#131D33; --shadow:0 8px 24px rgba(0,0,0,.40);
+  --c-viagem:#E08A63; --c-trabalho:#6FB7C7; --c-mei:#7FC98A; --c-imovel:#D9A94E;
+  --c-consumo:#B79CE0; --c-familia:#E29AB6; --c-transito:#F2A9AE;
+}
+ .home2 *{box-sizing:border-box;margin:0;padding:0}
+.home2{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16.5px}
+.home2 a{text-decoration:none;color:inherit}
+.hv-wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.home2 h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,3.6vw,34px);line-height:1.18;margin:10px 0 10px}
+.hv-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
+.hv-eyebrow::before{content:"";width:26px;height:2px;background:var(--gold)}
+.hv-sub{color:var(--muted);max-width:680px}
+.home2 section{padding:56px 0 8px}
+/* Topbar */
+.hv-topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50}
+.hv-topbar-in{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:26px}
+.hv-brand{display:flex;align-items:center;gap:12px}
+.hv-brand .hv-chip{background:#fff;border-radius:10px;padding:4px;display:grid;place-items:center}
+.hv-brand .hv-chip img{width:38px;height:38px;display:block;border-radius:7px}
+.hv-brand .hv-name{font-family:Georgia,serif;font-size:23px;font-weight:700;color:#fff}
+.hv-brand .hv-name span{color:var(--gold)}
+.hv-topnav{display:none;gap:20px;font-size:15px}
+.hv-topnav a{color:#C9D4EA}
+.hv-topnav a:hover{color:#fff}
+.hv-topbar .hv-cta{margin-left:auto;background:transparent;border:1.5px solid #33477A;color:#fff;font-weight:700;padding:10px 18px;border-radius:8px;font-size:15px;white-space:nowrap}
+@media(min-width:900px){.hv-topnav{display:flex}}
+/* Hero */
+.hv-hero{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
+.hv-hero-in{max-width:1160px;margin:0 auto;padding:52px 20px 110px}
+.hv-hero .hv-eyebrow{color:var(--gold)}
+.home2 h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,5.6vw,54px);line-height:1.1;max-width:840px;margin:16px 0 16px}
+.home2 h1 em{font-style:normal;color:var(--gold)}
+.hv-lead{font-size:clamp(17px,2.4vw,20px);color:#C9D4EA;max-width:700px;line-height:1.55}
+.search{margin-top:32px;background:#fff;border-radius:10px;padding:8px;display:flex;gap:8px;max-width:760px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.search input{flex:1;border:0;outline:0;font-size:17px;padding:12px 14px;color:#17202E;min-width:0;background:transparent}
+.search button{background:var(--navy);color:#fff;border:0;font-weight:700;font-size:16px;padding:12px 26px;border-radius:8px;cursor:pointer}
+.hv-pains{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;max-width:860px}
+.hv-pains span{font-size:14px;color:#93A5C9;align-self:center}
+.hv-pains a{border:1px solid #33477A;color:#D7E0F2;padding:7px 15px;border-radius:8px;font-size:14.5px}
+.hv-pains a:hover{border-color:var(--gold);color:#fff}
+.hv-trust{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:34px;font-size:15px;color:#C9D4EA}
+.hv-trust b{color:#fff}
+.hv-trust li{list-style:none;display:flex;gap:9px;align-items:baseline}
+.hv-trust li::before{content:"✓";color:var(--gold);font-weight:800}
+/* Destaque sobreposto */
+.hv-feature{margin-top:-72px;position:relative;z-index:2;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:10px;box-shadow:var(--shadow);padding:28px;display:grid;gap:20px}
+@media(min-width:860px){.hv-feature{grid-template-columns:1fr auto;align-items:center;padding:34px 38px}}
+.hv-feature .hv-tag{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
+.hv-feature h3{font-family:Georgia,serif;font-size:clamp(23px,3.4vw,31px);line-height:1.2;margin:8px 0}
+.hv-feature p{color:var(--muted);max-width:620px}
+.hv-feature .hv-side{text-align:left}
+@media(min-width:860px){.hv-feature .hv-side{text-align:right}}
+.hv-feature .hv-price{font-size:15px;color:var(--muted)}
+.hv-feature .hv-price b{font-size:30px;color:var(--ink);font-family:Georgia,serif}
+.hv-feature .hv-btn{display:inline-block;margin-top:10px;background:var(--gold);color:#14213D;font-weight:800;padding:15px 30px;border-radius:8px;font-size:16.5px}
+.hv-feature .hv-mini{font-size:13.5px;color:var(--muted);margin-top:9px}
+/* Editorias */
+.hv-eds{display:grid;grid-template-columns:1fr;gap:16px;margin-top:30px}
+@media(min-width:680px){.hv-eds{grid-template-columns:1fr 1fr}}
+@media(min-width:1020px){.hv-eds{grid-template-columns:1fr 1fr 1fr}}
+.hv-ed{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--ec);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.hv-ed h3{font-family:Georgia,serif;font-size:21px;display:flex;justify-content:space-between;align-items:baseline}
+.hv-ed h3 small{font-family:-apple-system,sans-serif;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ec)}
+.hv-ed p{color:var(--muted);font-size:15px;margin:8px 0 14px}
+.hv-ed ul{list-style:none;border-top:1px solid var(--line)}
+.hv-ed li{border-bottom:1px solid var(--line)}
+.hv-ed li a{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;font-size:15.5px;font-weight:600}
+.hv-ed li a span{color:var(--ec);font-weight:800}
+.hv-ed .hv-all{display:inline-block;margin-top:14px;font-weight:700;color:var(--ec);border-bottom:2px solid var(--ec);font-size:15px}
+/* Calculadoras */
+.hv-band{background:var(--navy);color:#fff;margin-top:64px;padding:56px 0 64px;border-top:4px solid var(--gold)}
+.hv-band .hv-sub{color:#C9D4EA}
+.hv-band .hv-eyebrow{color:var(--gold)}
+.hv-calcs{display:grid;grid-template-columns:1fr;gap:14px;margin-top:30px}
+@media(min-width:680px){.hv-calcs{grid-template-columns:1fr 1fr}}
+@media(min-width:1020px){.hv-calcs{grid-template-columns:repeat(4,1fr)}}
+.hv-calc{background:#1B2A4A;border:1px solid #2C3E66;border-radius:var(--radius);padding:22px}
+.hv-calc .hv-free{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hv-calc h3{font-size:18px;margin:8px 0 6px;line-height:1.3}
+.hv-calc p{color:#A9BAD6;font-size:14.5px}
+.hv-calc a{display:inline-block;margin-top:14px;font-weight:700;color:#fff;border-bottom:2px solid var(--gold);font-size:15px}
+/* Geradores */
+.hv-docs{display:grid;grid-template-columns:1fr;gap:14px;margin-top:30px}
+@media(min-width:680px){.hv-docs{grid-template-columns:1fr 1fr}}
+@media(min-width:1020px){.hv-docs{grid-template-columns:repeat(4,1fr)}}
+.hv-doc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.hv-doc .hv-cat{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+.hv-doc h3{font-size:17.5px;line-height:1.32;margin:8px 0 6px}
+.hv-doc p{color:var(--muted);font-size:14.5px;flex:1}
+.hv-doc .hv-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.hv-doc .hv-p{font-family:Georgia,serif;font-weight:700;font-size:18px}
+.hv-doc .hv-go{font-weight:700;font-size:14.5px;border-bottom:2px solid var(--gold)}
+.hv-more{margin-top:22px;color:var(--muted)}
+.hv-more a{font-weight:700;border-bottom:2px solid var(--gold)}
+/* Pilares + guias */
+.hv-cols{display:grid;gap:40px;margin-top:8px}
+@media(min-width:1020px){.hv-cols{grid-template-columns:1fr 1fr}}
+.hv-pilar{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}
+.hv-pilar .hv-bar{flex:none;width:6px;border-radius:3px;background:var(--ec)}
+.hv-pilar h3{font-family:Georgia,serif;font-size:20px}
+.hv-pilar p{color:var(--muted);font-size:15px}
+.hv-guide{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.hv-guide .hv-n{font-family:Georgia,serif;font-size:24px;color:var(--gold-ink);font-weight:700;flex:none;width:38px}
+.hv-guide h3{font-size:17.5px;line-height:1.35}
+.hv-guide p{color:var(--muted);font-size:14.5px}
+.hv-guide .hv-ed-tag{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ec)}
+/* Como funciona + confiança */
+.hv-steps{display:grid;gap:16px;margin-top:30px}
+@media(min-width:860px){.hv-steps{grid-template-columns:repeat(3,1fr)}}
+.hv-step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.hv-step .hv-n{font-family:Georgia,serif;font-size:34px;color:var(--gold-ink);font-weight:700}
+.hv-step h3{font-size:18px;margin:6px 0}
+.hv-step p{color:var(--muted);font-size:15px}
+.hv-honest{margin-top:16px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:var(--radius);padding:24px 28px;font-size:16px}
+.hv-honest b{font-family:Georgia,serif;font-size:19px}
 /* FAQ */
-.home-faq details{border-bottom:1px solid var(--border)}
-.home-faq summary{cursor:pointer;padding:18px 4px;font-family:Georgia,'Times New Roman',serif;font-size:17.5px;font-weight:700;color:#14213d;list-style:none}
-html[data-theme="dark"] .home-faq summary{color:#f4f6fb}
-.home-faq summary::-webkit-details-marker{display:none}
-.home-faq summary::after{content:"+";float:right;color:#b45309;font-size:20px;line-height:1}
-html[data-theme="dark"] .home-faq summary::after{color:#f0b429}
-.home-faq details[open] summary::after{content:"–"}
-.home-faq details p{font-size:15px;line-height:1.7;color:#475569;margin:0 4px 20px;max-width:46em}
-html[data-theme="dark"] .home-faq details p{color:#b6c2d4}
-.home-final{padding:56px 0 64px;text-align:left}
-.home-final h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,4.5vw,36px);line-height:1.2;color:#14213d;margin:0 0 14px;max-width:18em}
-html[data-theme="dark"] .home-final h2{color:#f4f6fb}
-.home-final p{font-size:16.5px;line-height:1.65;color:#475569;margin:0 0 26px;max-width:38em}
-html[data-theme="dark"] .home-final p{color:#b6c2d4}
-@media (min-width:640px){
-  .home-grid--docs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .home-grid--calc{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .home-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .home-assure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .home-trust{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hv-faq{margin-top:26px;border-top:1px solid var(--line);max-width:820px}
+.hv-faq details{border-bottom:1px solid var(--line)}
+.hv-faq summary{cursor:pointer;list-style:none;padding:19px 36px 19px 0;font-weight:700;font-size:17px;position:relative}
+.hv-faq summary::-webkit-details-marker{display:none}
+.hv-faq summary::after{content:"+";position:absolute;right:4px;top:16px;font-size:22px;color:var(--gold-ink)}
+.hv-faq details[open] summary::after{content:"–"}
+.hv-faq details p{color:var(--muted);padding:0 0 19px;max-width:720px}
+/* CTA final + rodapé */
+.hv-final{background:var(--navy);color:#fff;margin-top:72px;padding:60px 0;border-top:4px solid var(--gold)}
+.hv-final h2{color:#fff;max-width:640px}
+.hv-final p{color:#C9D4EA;max-width:600px}
+.hv-final .hv-btn{display:inline-block;margin-top:24px;background:#fff;color:#14213D;font-weight:800;padding:16px 32px;border-radius:8px;font-size:17px}
+.home2 footer{background:#0D1730;color:#93A5C9;padding:44px 0 54px;font-size:14.5px}
+.hv-foot{display:grid;gap:30px}
+@media(min-width:860px){.hv-foot{grid-template-columns:2fr 1fr 1fr 1fr}}
+.home2 footer h4{color:#fff;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.home2 footer li{list-style:none;padding:4px 0}
+.home2 footer a:hover{color:#fff}
+.hv-legal{border-top:1px solid #22355E;margin-top:36px;padding-top:20px;font-size:13.5px}
+
+.home2{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16.5px}
+.hv-themebtn{margin-left:12px;background:transparent;border:1.5px solid #33477A;color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:17px;flex:none}
+@media(max-width:640px){.hv-topbar .hv-cta{display:none}}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Preciso pagar para ver o documento?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. A prévia é gratuita e mostra o documento completo, já com os seus dados. Você só paga se quiser baixar o PDF e o DOC finais."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como recebo o documento depois de pagar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Na hora. Assim que o Pix ou o cartão confirma pelo Mercado Pago, o download em PDF e DOC é liberado na tela e enviado para o seu e-mail."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "E se o documento não servir para o meu caso?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Você tem 7 dias de garantia: se não usar ou não servir, devolvemos 100% do valor pago."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "As calculadoras são gratuitas mesmo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "São. Sem cadastro, sem e-mail e sem limite de uso. Elas estimam com base nas regras vigentes e mostram como o número foi calculado."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O CartasApp é um escritório de advocacia?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. É uma ferramenta de geração e formatação de documentos, com guias informativos. Não prestamos aconselhamento jurídico e não temos vínculo com governo, Polícia Federal, tribunais ou cartórios. Para casos complexos, procure um advogado."
+      }
+    }
+  ]
 }
-@media (min-width:900px){
-  .home-hero{padding:72px 0 64px}
-  .home-hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:56px}
-  .home-grid--docs{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .home-grid--calc{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .home-assure{padding:44px 40px}
-  .home-assure-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media (max-width:480px){
-  .home-cta-row .home-btn{width:100%}
-  .home-doc{padding:22px 20px}
-  .home-assure{padding:28px 22px}
-  .home-assure .home-btn{width:100%}
-}
-    </style>
+</script>
 </head>
 <body>
+<div class="home2">
 
-    <nav class="navbar" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div class="container">
-            <div class="navbar-content" style="display: flex; justify-content: space-between; align-items: center; height: 60px;">
-                <a href="/" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
-                    <picture>
-                        <source srcset="/logo.avif" type="image/avif">
-                        <source srcset="/logo.webp" type="image/webp">
-                        <img src="/logo.png" alt="CartasApp" style="height: 42px; width: auto;" width="42" height="42" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                    </picture>
-                    <span style="font-weight: 800; font-size: 20px; color: var(--text-primary); letter-spacing: -0.5px;">CartasApp</span>
-                </a>
-                <div class="nav-links" id="homeNavLinks">
-                    <a href="#viagem" class="nav-link">Viagem</a>
-                    <a href="#documentos" class="nav-link">Documentos</a>
-                    <a href="#calculadoras" class="nav-link">Calculadoras</a>
-                    <a href="#guias" class="nav-link">Guias</a>
-                    <a href="#como-funciona" class="nav-link">Como funciona</a>
-                    <a href="/sobre.html" class="nav-link">Sobre</a>
-                </div>
-                <div class="nav-actions" style="display: flex; align-items: center; gap: 10px;">
-                    <button class="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">🌙</button>
-                    <button class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false" onclick="var n=document.getElementById('homeNavLinks');var open=n.classList.toggle('home-nav-open');this.setAttribute('aria-expanded',open)">☰</button>
-                </div>
-            </div>
-        </div>
-    </nav>
 
-<main class="home-wrap">
-  <!-- ===== Hero: autorização de viagem em destaque ===== -->
-  <section class="home-hero">
-    <div class="home-shell home-hero-grid">
-      <div>
-        <p class="home-eyebrow">CartasApp · Documentos prontos em minutos</p>
-        <h1 class="home-h1">O documento certo, pronto para assinar — sem modelo genérico da internet.</h1>
-        <p class="home-lede">Autorização de viagem de menor, recibos, procurações, contratos e cartas formais gerados a partir das suas respostas, com prévia gratuita antes de pagar e download em PDF e DOC na hora.</p>
-        <div class="home-cta-row">
-          <a class="home-btn home-btn--navy" href="/viagem.html">Gerar autorização de viagem</a>
-          <a class="home-btn home-btn--ghost" href="#documentos">Ver documentos</a>
-        </div>
-        <ul class="home-trust">
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Prévia grátis</strong> — você lê o documento antes de pagar</span></li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Pix ou cartão</strong> pelo Mercado Pago</span></li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Garantia de 7 dias</strong> — devolução de 100%</span></li>
-        </ul>
-      </div>
-      <div class="home-doc" aria-label="Autorização de viagem para menor">
-        <div class="home-doc-head">
-          <span class="home-doc-kicker">Documento mais procurado</span>
-          <span class="home-doc-price">R$ 39,90 <small>pagamento único</small></span>
-        </div>
-        <h2>Autorização de viagem para menor</h2>
-        <p>Para viagens nacionais e internacionais, no modelo alinhado às exigências da Polícia Federal e do CNJ. Você responde, confere a prévia e baixa pronto para reconhecer firma.</p>
-        <div class="home-doc-lines" aria-hidden="true">
-          <span>Menor <b>nome e documento</b></span>
-          <span>Responsáveis <b>quem autoriza</b></span>
-          <span>Viagem <b>destino e período</b></span>
-          <span>Entrega <b>PDF + DOC na hora</b></span>
-        </div>
-        <a class="home-btn home-btn--navy" href="/viagem.html">Começar agora — prévia grátis</a>
-        <p class="home-doc-meta">Sem cadastro para começar · Garantia de 7 dias</p>
-      </div>
-    </div>
-  </section>
 
-  <!-- ===== Variantes da autorização ===== -->
-  <section class="home-section" id="viagem">
-    <div class="home-shell">
-      <div class="home-section-head">
-        <p class="home-eyebrow">Viagem de menor</p>
-        <h2>Cada viagem pede uma autorização diferente</h2>
-        <p>Quem acompanha, para onde vai e quem assina muda o documento. Entenda o seu caso antes de gerar:</p>
-      </div>
-      <ul class="home-list">
-        <li><a href="/menor-nacional-um-responsavel.html"><span><span class="home-list-title">Viagem nacional com um responsável</span><span class="home-list-sub">Quando a criança viaja pelo Brasil com o pai ou com a mãe.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/menor-nacional-dois-responsaveis.html"><span><span class="home-list-title">Viagem nacional com dois responsáveis</span><span class="home-list-sub">Os dois responsáveis autorizam a viagem dentro do país.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/menor-internacional-um-responsavel.html"><span><span class="home-list-title">Viagem internacional com um responsável</span><span class="home-list-sub">Saída do Brasil com apenas um dos responsáveis — a autorização do outro é indispensável.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/menor-internacional-dois-responsaveis.html"><span><span class="home-list-title">Viagem internacional com dois responsáveis</span><span class="home-list-sub">Os dois autorizam a saída do país, acompanhando ou não.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/menor-acompanhado-por-terceiro.html"><span><span class="home-list-title">Acompanhado por terceiro</span><span class="home-list-sub">Avós, tios, professores ou outro adulto de confiança leva a criança.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/autorizacao-viagem-faq.html"><span><span class="home-list-title">Dúvidas frequentes sobre a autorização</span><span class="home-list-sub">Validade, reconhecimento de firma, documentos no embarque e casos especiais.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-      </ul>
-    </div>
-  </section>
+<header class="hv-topbar"><div class="hv-hv-topbar-in">
+<a class="hv-brand" href="/"><span class="hv-chip"><img src="/logo.png" alt="CartasApp"></span><span class="hv-name">Cartas<span>App</span></span></a>
+<nav class="hv-topnav"><a href="#editorias">Guias</a><a href="#calculadoras">Calculadoras</a><a href="#documentos">Documentos</a><a href="#pilares">Temas</a></nav>
+<a class="hv-cta" href="/viagem.html">Autorização de viagem</a><button class="hv-themebtn" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro">🌙</button>
+</div></header>
 
-  <!-- ===== Documentos mais procurados ===== -->
-  <section class="home-section" id="documentos">
-    <div class="home-shell">
-      <div class="home-section-head">
-        <p class="home-eyebrow">Documentos</p>
-        <h2>Os documentos mais procurados</h2>
-        <p>Preço fechado, sem mensalidade. Você preenche, confere a prévia gratuita e só paga se estiver do seu jeito.</p>
-      </div>
-      <div class="home-grid home-grid--docs">
-        <a class="home-card" href="/recibo.html">
-          <p class="home-card-tag">Recibo</p>
-          <h3>Recibo de pagamento</h3>
-          <p>Comprovante formal de valores pagos ou recebidos — aluguel, serviços, vendas e empréstimos.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar recibo →</span></span>
-        </a>
-        <a class="home-card" href="/procuracao-simples.html">
-          <p class="home-card-tag">Procuração</p>
-          <h3>Procuração simples</h3>
-          <p>Autorize outra pessoa a resolver assuntos em seu nome, com poderes descritos com clareza.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar procuração →</span></span>
-        </a>
-        <a class="home-card" href="/contrato-locacao-residencial.html">
-          <p class="home-card-tag">Contrato</p>
-          <h3>Contrato de locação residencial</h3>
-          <p>Aluguel direto entre proprietário e inquilino, com prazo, valor, garantia e regras da casa.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar contrato →</span></span>
-        </a>
-        <a class="home-card" href="/distrato.html">
-          <p class="home-card-tag">Contrato</p>
-          <h3>Distrato de aluguel</h3>
-          <p>Encerre a locação por escrito, com prazos, vistoria e acertos registrados.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar distrato →</span></span>
-        </a>
-        <a class="home-card" href="/declaracao-residencia.html">
-          <p class="home-card-tag">Declaração</p>
-          <h3>Declaração de residência</h3>
-          <p>Comprove onde você mora para banco, escola, trabalho e órgãos públicos.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar declaração →</span></span>
-        </a>
-        <a class="home-card" href="/cobranca.html">
-          <p class="home-card-tag">Cobrança</p>
-          <h3>Notificação extrajudicial de cobrança</h3>
-          <p>Cobre formalmente quem está devendo, com fundamentação no Código Civil e chave Pix.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar notificação →</span></span>
-        </a>
-        <a class="home-card" href="/multa.html">
-          <p class="home-card-tag">Trânsito</p>
-          <h3>Recurso de multa de trânsito</h3>
-          <p>Defesa prévia ou recurso à JARI a partir do que aconteceu no seu caso, com base no CTB.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 19,90</span><span class="home-go">Gerar recurso →</span></span>
-        </a>
-        <a class="home-card" href="/negativacao-indevida.html">
-          <p class="home-card-tag">Crédito</p>
-          <h3>Negativação indevida</h3>
-          <p>Notificação para contestar nome sujo indevidamente no SPC/Serasa e exigir a retirada.</p>
-          <span class="home-card-foot"><span class="home-price">Ver documento</span><span class="home-go">Gerar carta →</span></span>
-        </a>
-        <a class="home-card" href="/contestacao-cartao.html">
-          <p class="home-card-tag">Bancos</p>
-          <h3>Contestação de compra no cartão</h3>
-          <p>Carta para contestar compra não reconhecida ou cobrança indevida na fatura.</p>
-          <span class="home-card-foot"><span class="home-price">Ver documento</span><span class="home-go">Gerar carta →</span></span>
-        </a>
-        <a class="home-card" href="/acordo-confissao-divida.html">
-          <p class="home-card-tag">Acordo</p>
-          <h3>Acordo e confissão de dívida</h3>
-          <p>Formalize o parcelamento de uma dívida, com valores, prazos e o que acontece se atrasar.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 14,90</span><span class="home-go">Gerar acordo →</span></span>
-        </a>
-        <a class="home-card" href="/autorizacao-passeio-escolar.html">
-          <p class="home-card-tag">Escola</p>
-          <h3>Autorização de passeio escolar</h3>
-          <p>Autorize a participação do seu filho em excursão ou passeio da escola, com responsáveis e contatos.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 14,90</span><span class="home-go">Gerar autorização →</span></span>
-        </a>
-        <a class="home-card" href="/autorizacao-retirada-crianca-escola.html">
-          <p class="home-card-tag">Escola</p>
-          <h3>Autorização de retirada na escola</h3>
-          <p>Indique quem pode buscar seu filho na escola, com documento da pessoa e período de validade.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 14,90</span><span class="home-go">Gerar autorização →</span></span>
-        </a>
-        <a class="home-card" href="/autorizacao-atendimento-medico-menor.html">
-          <p class="home-card-tag">Família</p>
-          <h3>Autorização para atendimento médico de menor</h3>
-          <p>Avós e terceiros acompanhando a criança ao médico com autorização por escrito.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 14,90</span><span class="home-go">Gerar →</span></span>
-        </a>
-        <a class="home-card" href="/pedido-demissao.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Pedido de demissão</h3>
-          <p>Carta formal de desligamento, com aviso prévio e a data do último dia trabalhado.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar carta →</span></span>
-        </a>
-        <a class="home-card" href="/termo-vistoria-imovel.html">
-          <p class="home-card-tag">Imóvel</p>
-          <h3>Termo de vistoria de imóvel</h3>
-          <p>Registre o estado do imóvel na entrada ou na saída da locação, cômodo por cômodo.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar termo →</span></span>
-        </a>
-        <a class="home-card" href="/termo-entrega-chaves.html">
-          <p class="home-card-tag">Imóvel</p>
-          <h3>Termo de entrega de chaves</h3>
-          <p>Registre a entrega ou a devolução das chaves, com medidores e quitação quando houver.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar termo →</span></span>
-        </a>
-        <a class="home-card" href="/declaracao-renda-autonomo.html">
-          <p class="home-card-tag">Declarações</p>
-          <h3>Declaração de renda de autônomo</h3>
-          <p>Renda média mensal de quem trabalha por conta própria, sob as penas da lei.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar declaração →</span></span>
-        </a>
-        <a class="home-card" href="/declaracao-comparecimento.html">
-          <p class="home-card-tag">Declarações</p>
-          <h3>Declaração de comparecimento</h3>
-          <p>Comprove presença em consulta, órgão público ou escola, com data e horários.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar declaração →</span></span>
-        </a>
-        <a class="home-card" href="/declaracao-hipossuficiencia.html">
-          <p class="home-card-tag">Declarações</p>
-          <h3>Declaração de hipossuficiência</h3>
-          <p>Para pedir justiça gratuita, Defensoria ou isenção de taxa sem prejuízo do sustento.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar declaração →</span></span>
-        </a>
-        <a class="home-card" href="/contrato-prestacao-servicos.html">
-          <p class="home-card-tag">Contratos</p>
-          <h3>Contrato de prestação de serviços</h3>
-          <p>Escopo, prazo, valor e pagamento combinados por escrito entre contratante e prestador.</p>
-          <span class="home-card-foot"><span class="home-price">R$ 14,90</span><span class="home-go">Gerar contrato →</span></span>
-        </a>
-      </div>
-      <p class="home-more">Não achou o seu? Veja a lista completa no <a class="home-link" href="/mapa-do-site.html">mapa do site</a>.</p>
-    </div>
-  </section>
+<div class="hv-hero"><div class="hv-hv-hero-in">
+<span class="hv-eyebrow">Documentos e respostas diretas</span>
+<h1>O que você precisa resolver <em>hoje</em>?</h1>
+<p class="hv-lead">Guias que explicam a lei em português claro, calculadoras gratuitas e documentos prontos para assinar — com prévia gratuita antes de pagar.</p>
+<div class="hv-pains" style="margin-top:32px">
+<a href="/viagem.html" style="border-color:var(--gold);color:#fff;font-weight:700;padding:13px 20px;font-size:16px">Meu filho vai viajar</a>
+<a href="/guia-fui-demitido-direitos.html" style="padding:13px 20px;font-size:16px">Fui demitido ou vou pedir demissão</a>
+<a href="/mei.html" style="padding:13px 20px;font-size:16px">Sou MEI ou abri um negócio</a>
+<a href="/consumidor.html" style="padding:13px 20px;font-size:16px">Problema com banco, loja ou plano de saúde</a>
+</div>
+<div class="hv-pains"><span>Também procuram:</span>
+<a href="/guia-nome-negativado-prazos-e-como-limpar.html">Nome negativado</a><a href="/guia-inquilino-nao-paga-o-que-fazer.html">Inquilino não paga</a><a href="/multa.html">Levei uma multa</a><a href="/guia-fechar-mei.html">Fechar o MEI</a>
+</div>
+<ul class="hv-trust">
+<li><span><b>Prévia grátis</b> antes de pagar</span></li>
+<li><span>Pix ou cartão pelo <b>Mercado Pago</b></span></li>
+<li><span><b>Garantia de 7 dias</b></span></li>
+<li><span>Sem cadastro para começar</span></li>
+</ul>
+</div></div>
 
-  <!-- ===== Calculadoras grátis ===== -->
-  <section class="home-section" id="calculadoras">
-    <div class="home-shell">
-      <div class="home-section-head">
-        <p class="home-eyebrow">Ferramentas gratuitas</p>
-        <h2>Calculadoras grátis, sem cadastro</h2>
-        <p>Trabalho, MEI e aluguel: confira os números antes de decidir. Resultado na tela, quantas vezes precisar.</p>
-      </div>
-      <div class="home-grid home-grid--calc">
-        <a class="home-card" href="/calculadora-rescisao.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Rescisão</h3>
-          <p>Verbas rescisórias por tipo de desligamento.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-ferias.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Férias</h3>
-          <p>Valor das férias com o terço constitucional.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-decimo-terceiro.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Décimo terceiro</h3>
-          <p>13º proporcional aos meses trabalhados.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-salario-liquido.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Salário líquido</h3>
-          <p>Do bruto ao líquido, com INSS e IRRF.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-hora-extra.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Hora extra</h3>
-          <p>Adicional de 50% e 100% sobre a sua hora.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-seguro-desemprego.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Seguro-desemprego</h3>
-          <p>Parcelas e valor estimado do benefício.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-fgts.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>FGTS e multa de 40%</h3>
-          <p>Saldo estimado, multa rescisória e quanto dá para sacar.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-aviso-previo.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Aviso prévio</h3>
-          <p>Dias proporcionais ao tempo de casa e valor do aviso indenizado.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-adicional-noturno.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Adicional noturno</h3>
-          <p>Adicional de 20% com a hora noturna reduzida.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-insalubridade-periculosidade.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Insalubridade e periculosidade</h3>
-          <p>Graus de insalubridade e os 30% da periculosidade, lado a lado.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-multa-academia.html">
-          <p class="home-card-tag">Consumidor</p>
-          <h3>Multa de academia</h3>
-          <p>Quanto a academia pode cobrar no cancelamento.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-das-mei.html">
-          <p class="home-card-tag">MEI</p>
-          <h3>DAS do MEI</h3>
-          <p>Valor mensal do DAS conforme a atividade: comércio, serviços ou os dois.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-limite-mei.html">
-          <p class="home-card-tag">MEI</p>
-          <h3>Limite de faturamento do MEI</h3>
-          <p>Quanto ainda cabe no teto do ano e o que acontece se passar do limite.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-reajuste-aluguel.html">
-          <p class="home-card-tag">Imóvel</p>
-          <h3>Reajuste de aluguel</h3>
-          <p>Novo valor do aluguel pelo IGP-M, IPCA ou outro índice previsto no contrato.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-pensao-alimenticia.html">
-          <p class="home-card-tag">Família</p>
-          <h3>Pensão alimentícia (estimativa)</h3>
-          <p>Estime o valor mensal pela renda de quem paga e pelo percentual do caso.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-saque-aniversario-fgts.html">
-          <p class="home-card-tag">Trabalhista</p>
-          <h3>Saque-aniversário do FGTS</h3>
-          <p>Quanto você saca por ano pelo saldo do FGTS e a janela do seu aniversário.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-        <a class="home-card" href="/calculadora-multa-rescisao-aluguel.html">
-          <p class="home-card-tag">Imóvel</p>
-          <h3>Multa de rescisão de aluguel</h3>
-          <p>Multa proporcional ao tempo que falta do contrato, conforme o art. 4º da Lei do Inquilinato.</p>
-          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
+<div class="hv-wrap">
+<div class="hv-feature">
+<div>
+<span class="hv-tag">Documento mais procurado · Viagem de menor</span>
+<h3>Autorização de viagem de menor, pronta para reconhecer firma</h3>
+<p>Viagem nacional ou internacional, no modelo alinhado às exigências da Polícia Federal e do CNJ. Você responde, confere a prévia e baixa em PDF e DOC na hora. Viagem nacional com avós ou tios, com parentesco comprovado, não exige autorização — o guia explica quando ela é necessária e quando não é.</p>
+</div>
+<div class="hv-side">
+<div class="hv-price"><b>R$ 39,90</b> · pagamento único</div>
+<a class="hv-btn" href="/viagem.html">Começar — prévia grátis</a>
+<div class="hv-mini">Sem mensalidade · Garantia de 7 dias</div>
+<div class="hv-mini"><a href="/guia-definitivo-viagem-menor.html" style="border-bottom:2px solid var(--gold);font-weight:700">Não sei se preciso — ver a regra</a></div>
+</div>
+</div>
+</div>
 
-  <!-- ===== Como funciona ===== -->
-  <section class="home-section" id="como-funciona">
-    <div class="home-shell">
-      <div class="home-section-head">
-        <p class="home-eyebrow">Como funciona</p>
-        <h2>Três passos, sem sair de casa</h2>
-      </div>
-      <div class="home-steps">
-        <div class="home-step">
-          <p class="home-step-num">Passo 1</p>
-          <h3>Responda às perguntas</h3>
-          <p>Um formulário curto, em linguagem simples. Nada de juridiquês nem de campo que você não sabe preencher.</p>
-        </div>
-        <div class="home-step">
-          <p class="home-step-num">Passo 2</p>
-          <h3>Confira a prévia grátis</h3>
-          <p>Você lê o documento inteiro, com os seus dados, antes de pagar qualquer valor. Achou algo errado, corrige na hora.</p>
-        </div>
-        <div class="home-step">
-          <p class="home-step-num">Passo 3</p>
-          <h3>Pague e baixe na hora</h3>
-          <p>Pix ou cartão pelo Mercado Pago. O PDF e o DOC chegam imediatamente, prontos para imprimir e assinar.</p>
-        </div>
-      </div>
+<section id="editorias"><div class="hv-wrap">
+<span class="hv-eyebrow">Por onde começar</span>
+<h2>Escolha pelo seu problema, não pelo nome do documento</h2>
+<p class="hv-sub">Cada tema reúne o guia que explica, a calculadora que confere o número e o documento pronto — no mesmo lugar.</p>
+<div class="hv-eds">
+<article class="hv-ed" style="--ec:var(--c-viagem)"><h3>Viagem de menor <small>Guia + documento</small></h3>
+<p>Autorização nacional e internacional, guarda, passaporte e embarque sem susto.</p>
+<ul><li><a href="/guia-definitivo-viagem-menor.html">Guia definitivo da viagem de menor <span>→</span></a></li>
+<li><a href="/pais-separados-autorizacao-viagem.html">Pais separados: quem autoriza <span>→</span></a></li>
+<li><a href="/viagem-cruzeiro-maritimo-menor.html">Cruzeiro com menor: documentos <span>→</span></a></li></ul>
+<a class="hv-all" href="/blog.html">Ver tudo de viagem</a></article>
 
-      <div class="home-assure">
-        <h2>Você só paga pelo que já leu e aprovou</h2>
-        <p>Sem depoimento comprado e sem número inflado: a confiança aqui vem do processo. A prévia é gratuita, o preço é fechado e a garantia é por escrito.</p>
-        <div class="home-assure-grid">
-          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Prévia antes de pagar</h3><p>O documento completo aparece na tela antes do pagamento.</p></div>
-          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Pix ou cartão</h3><p>Pagamento processado pelo Mercado Pago, sem guardar seu cartão aqui.</p></div>
-          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Documento na hora</h3><p>PDF e DOC liberados assim que o pagamento confirma.</p></div>
-          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Garantia de 7 dias</h3><p>Se não servir para o seu caso, devolvemos 100% do valor.</p></div>
-        </div>
-        <a class="home-btn" href="/viagem.html">Gerar autorização de viagem</a>
-      </div>
-    </div>
-  </section>
+<article class="hv-ed" style="--ec:var(--c-trabalho)"><h3>Trabalho e demissão <small>Calculadoras</small></h3>
+<p>Rescisão, FGTS, aviso prévio e direitos de quem foi demitido — com os prazos.</p>
+<ul><li><a href="/guia-fui-demitido-direitos.html">Fui demitido: direitos e prazos <span>→</span></a></li>
+<li><a href="/calculadora-rescisao.html">Calculadora de rescisão <span>→</span></a></li>
+<li><a href="/guia-rescisao-indireta.html">Rescisão indireta: quando cabe <span>→</span></a></li></ul>
+<a class="hv-all" href="/trabalhista.html">Ver tudo de trabalho</a></article>
 
-  <!-- ===== Guias em destaque ===== -->
-  <section class="home-section" id="guias">
-    <div class="home-shell">
-      <div class="home-section-head">
-        <p class="home-eyebrow">Guias</p>
-        <h2>Entenda antes de assinar</h2>
-        <p>Guias diretos, escritos para quem não é da área jurídica — o que a lei pede, o que o cartório aceita e onde as pessoas costumam errar.</p>
-      </div>
-      <ul class="home-list">
-        <li><a href="/guia-definitivo-viagem-menor.html"><span><span class="home-list-title">Guia definitivo: viagem de menor</span><span class="home-list-sub">Regras nacionais e internacionais, documentos e validade em um só lugar.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/como-fazer-autorizacao-viagem-menor.html"><span><span class="home-list-title">Como fazer a autorização de viagem</span><span class="home-list-sub">Passo a passo: preencher, reconhecer firma e apresentar no embarque.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/pais-separados-autorizacao-viagem.html"><span><span class="home-list-title">Pais separados: quem autoriza a viagem</span><span class="home-list-sub">Guarda compartilhada, unilateral e o que fazer quando um dos pais não assina.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/multa-transito-como-recorrer.html"><span><span class="home-list-title">Multa de trânsito: como recorrer</span><span class="home-list-sub">Defesa prévia, JARI e os prazos que você não pode perder.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/direitos-consumidor-guia-completo.html"><span><span class="home-list-title">Direitos do consumidor: guia completo</span><span class="home-list-sub">Cancelamento, cobrança indevida, troca e devolução pelo CDC.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/como-cancelar-smart-fit.html"><span><span class="home-list-title">Como cancelar a Smart Fit</span><span class="home-list-sub">Pelo app, por e-mail ou por carta formal — e a multa que podem cobrar.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/guia-inquilino-nao-paga-o-que-fazer.html"><span><span class="home-list-title">Inquilino não paga: o que fazer</span><span class="home-list-sub">Notificação, acordo, purgação da mora e despejo por falta de pagamento.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-        <li><a href="/guia-como-fazer-declaracao.html"><span><span class="home-list-title">Como fazer declaração</span><span class="home-list-sub">Residência, renda, comparecimento e hipossuficiência: o que cada uma exige.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
-      </ul>
-      <p class="home-more">Todos os guias estão na <a class="home-link" href="/blog.html">Central de Ajuda</a>.</p>
-    </div>
-  </section>
+<article class="hv-ed" style="--ec:var(--c-mei)"><h3>MEI <small>Limite novo 2027</small></h3>
+<p>Limite de faturamento, DAS, desenquadramento e fechamento sem ficar devendo.</p>
+<ul><li><a href="/guia-mei-das-e-limite.html">Novo limite do MEI: R$ 110 mil <span>→</span></a></li>
+<li><a href="/guia-das-mei-atrasado-parcelamento.html">DAS atrasado e parcelamento <span>→</span></a></li>
+<li><a href="/guia-fechar-mei.html">Como fechar o MEI <span>→</span></a></li></ul>
+<a class="hv-all" href="/mei.html">Ver tudo de MEI</a></article>
 
-  <!-- ===== FAQ ===== -->
-  <section class="home-section home-faq" id="duvidas">
-    <div class="home-shell">
-      <div class="home-section-head">
-        <p class="home-eyebrow">Dúvidas frequentes</p>
-        <h2>Perguntas de quem chega aqui</h2>
-      </div>
-      <details>
-        <summary>Preciso pagar para ver o documento?</summary>
-        <p>Não. A prévia é gratuita e mostra o documento completo, já com os seus dados. Você só paga se quiser baixar o PDF e o DOC finais.</p>
-      </details>
-      <details>
-        <summary>Como recebo o documento depois de pagar?</summary>
-        <p>Na hora. Assim que o Pix ou o cartão confirma pelo Mercado Pago, o download em PDF e DOC é liberado na tela e enviado para o seu e-mail.</p>
-      </details>
-      <details>
-        <summary>E se o documento não servir para o meu caso?</summary>
-        <p>Você tem 7 dias de garantia: se não usar ou não servir, devolvemos 100% do valor pago.</p>
-      </details>
-      <details>
-        <summary>O CartasApp é um escritório de advocacia?</summary>
-        <p>Não. O CartasApp é uma ferramenta de geração e formatação de documentos. Não prestamos aconselhamento jurídico e não temos vínculo com governo, Polícia Federal, tribunais ou cartórios. Para casos complexos, procure um advogado.</p>
-      </details>
-    </div>
-  </section>
+<article class="hv-ed" style="--ec:var(--c-imovel)"><h3>Aluguel e imóvel <small>Contratos</small></h3>
+<p>Contrato, vistoria, caução, multa de rescisão e o que fazer se o inquilino não paga.</p>
+<ul><li><a href="/guia-inquilino-nao-paga-o-que-fazer.html">Inquilino não paga: o que fazer <span>→</span></a></li>
+<li><a href="/guia-quem-paga-o-que-aluguel.html">Quem paga o quê no aluguel <span>→</span></a></li>
+<li><a href="/calculadora-multa-rescisao-aluguel.html">Calculadora de multa de rescisão <span>→</span></a></li></ul>
+<a class="hv-all" href="/aluguel.html">Ver tudo de aluguel</a></article>
 
-  <!-- ===== Fechamento ===== -->
-  <section class="home-final">
-    <div class="home-shell">
-      <h2>Vai viajar com menor nas próximas semanas?</h2>
-      <p>Não deixe a autorização para a véspera: o reconhecimento de firma leva um dia útil em muitos cartórios. Gere agora, confira a prévia grátis e resolva com calma.</p>
-      <div class="home-cta-row">
-        <a class="home-btn home-btn--navy" href="/viagem.html">Gerar autorização — R$ 39,90</a>
-        <a class="home-btn home-btn--ghost" href="#documentos">Ver outros documentos</a>
-      </div>
-    </div>
-  </section>
-</main>
+<article class="hv-ed" style="--ec:var(--c-consumo)"><h3>Consumidor e bancos <small>Seus direitos</small></h3>
+<p>Cobrança indevida, nome negativado, golpe do Pix e cancelamentos sem multa abusiva.</p>
+<ul><li><a href="/guia-nome-negativado-prazos-e-como-limpar.html">Nome negativado indevidamente <span>→</span></a></li>
+<li><a href="/guia-golpe-pix-med-o-que-fazer.html">Golpe do Pix: o MED passo a passo <span>→</span></a></li>
+<li><a href="/guia-cobranca-indevida-devolucao-em-dobro.html">Cobrança indevida devolve em dobro <span>→</span></a></li></ul>
+<a class="hv-all" href="/consumidor.html">Ver tudo do consumidor</a></article>
 
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <p>Este site não presta aconselhamento jurídico. Aviso Legal: o CartasApp é uma ferramenta tecnológica privada para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos documentos oficiais e não possuímos qualquer vínculo com o Governo, Polícia Federal, Tribunais ou Cartórios. Formulários oficiais podem ser obtidos gratuitamente nos respectivos órgãos.</p>
-                <p style="margin-top:10px;">CartasApp &copy; 2026 &middot; <a href="/termos.html" class="footer-link">Termos de Uso</a> &middot; <a href="/privacidade.html" class="footer-link">Política de Privacidade</a> &middot; <a href="/sobre.html" class="footer-link">Sobre</a> &middot; <a href="/blog.html" class="footer-link">Central de Ajuda</a> &middot; <a href="/mapa-do-site.html" class="footer-link">Mapa do Site</a> &middot; <a href="/cobranca.html" class="footer-link">Notificação Extrajudicial</a></p>
-            </div>
-        </div>
-    </footer>
+<article class="hv-ed" style="--ec:var(--c-familia)"><h3>Família e escola <small>Autorizações</small></h3>
+<p>Guarda, pensão, matrícula e autorizações de passeio, retirada e atendimento médico.</p>
+<ul><li><a href="/guia-pensao-alimenticia-como-e-calculada.html">Pensão alimentícia: como funciona <span>→</span></a></li>
+<li><a href="/autorizacao-passeio-escolar.html">Autorização de passeio escolar <span>→</span></a></li>
+<li><a href="/guia-matricula-escolar-documentos-e-prazos.html">Matrícula escolar e o corte de idade <span>→</span></a></li></ul>
+<a class="hv-all" href="/blog.html">Ver tudo de família</a></article>
+
+<article class="hv-ed" style="--ec:var(--c-transito)"><h3>Trânsito e multas <small>Recursos</small></h3>
+<p>Recurso de multa, pontos na CNH, indicação de condutor e carro vendido com multa.</p>
+<ul><li><a href="/guia-suspensao-cnh-pontos-como-recorrer.html">Suspensão da CNH por pontos <span>→</span></a></li>
+<li><a href="/guia-indicacao-condutor-multa.html">Indicação de condutor em 30 dias <span>→</span></a></li>
+<li><a href="/guia-vendi-carro-multa-meu-nome.html">Vendi o carro e veio multa <span>→</span></a></li></ul>
+<a class="hv-all" href="/multa-transito-como-recorrer.html">Ver tudo de trânsito</a></article>
+
+<article class="hv-ed" style="--ec:var(--gold-ink)"><h3>Declarações do dia a dia <small>Prontas p/ assinar</small></h3>
+<p>Residência, renda de autônomo, comparecimento e hipossuficiência, sem modelo genérico.</p>
+<ul><li><a href="/guia-como-fazer-declaracao.html">Como fazer uma declaração <span>→</span></a></li>
+<li><a href="/declaracao-residencia.html">Declaração de residência <span>→</span></a></li>
+<li><a href="/declaracao-renda-autonomo.html">Declaração de renda de autônomo <span>→</span></a></li></ul>
+<a class="hv-all" href="/guia-como-fazer-declaracao.html">Ver declarações</a></article>
+</div>
+</div></section>
+
+<div class="hv-band" id="calculadoras"><div class="hv-wrap">
+<span class="hv-eyebrow">Ferramentas gratuitas</span>
+<h2>Confira o número antes de decidir</h2>
+<p class="hv-sub">Calculadoras grátis, sem cadastro e sem e-mail. Resultado na tela, quantas vezes precisar.</p>
+<div class="hv-calcs">
+<article class="hv-calc"><span class="hv-free">Grátis · Trabalho</span><h3>Rescisão trabalhista</h3><p>Saldo de salário, aviso, férias, 13º e multa do FGTS.</p><a href="/calculadora-rescisao.html">Calcular rescisão</a></article>
+<article class="hv-calc"><span class="hv-free">Grátis · Trabalho</span><h3>FGTS e saque-aniversário</h3><p>Saldo estimado, multa de 40% e quanto libera no aniversário.</p><a href="/calculadora-fgts.html">Calcular FGTS</a></article>
+<article class="hv-calc"><span class="hv-free">Grátis · MEI</span><h3>Limite e DAS do MEI</h3><p>Quanto ainda pode faturar e o valor do DAS do mês.</p><a href="/calculadora-limite-mei.html">Calcular limite</a></article>
+<article class="hv-calc"><span class="hv-free">Grátis · Aluguel</span><h3>Reajuste e multa de aluguel</h3><p>Reajuste pelo índice e multa proporcional de rescisão.</p><a href="/calculadora-reajuste-aluguel.html">Calcular aluguel</a></article>
+<article class="hv-calc"><span class="hv-free">Grátis · Trabalho</span><h3>Salário líquido</h3><p>INSS, IRRF e descontos: quanto cai na conta.</p><a href="/calculadora-salario-liquido.html">Calcular salário</a></article>
+<article class="hv-calc"><span class="hv-free">Grátis · Trabalho</span><h3>Férias e 13º salário</h3><p>Valor das férias com o terço e do décimo terceiro.</p><a href="/calculadora-ferias.html">Calcular férias</a></article>
+<article class="hv-calc"><span class="hv-free">Grátis · Família</span><h3>Pensão alimentícia</h3><p>Estimativa por renda e número de filhos, sem promessa.</p><a href="/calculadora-pensao-alimenticia.html">Estimar pensão</a></article>
+<article class="hv-calc"><span class="hv-free">Grátis · Trabalho</span><h3>Seguro-desemprego</h3><p>Parcelas e valores conforme o tempo trabalhado.</p><a href="/calculadora-seguro-desemprego.html">Calcular seguro</a></article>
+</div>
+</div></div>
+
+<section id="documentos"><div class="hv-wrap">
+<span class="hv-eyebrow">Documentos prontos</span>
+<h2>Preço fechado, prévia grátis, download na hora</h2>
+<p class="hv-sub">Você preenche em linguagem simples, lê o documento inteiro antes de pagar e só paga se estiver do seu jeito. Sem mensalidade.</p>
+<div class="hv-docs">
+<article class="hv-doc"><span class="hv-cat">Recibo</span><h3>Recibo de pagamento</h3><p>Comprovante formal de valores pagos ou recebidos.</p><div class="hv-row"><span class="hv-p">R$ 9,90</span><a class="hv-go" href="/recibo.html">Gerar recibo →</a></div></article>
+<article class="hv-doc"><span class="hv-cat">Procuração</span><h3>Procuração simples</h3><p>Autorize outra pessoa a resolver assuntos em seu nome.</p><div class="hv-row"><span class="hv-p">R$ 9,90</span><a class="hv-go" href="/procuracao-simples.html">Gerar procuração →</a></div></article>
+<article class="hv-doc"><span class="hv-cat">Contrato</span><h3>Contrato de locação residencial</h3><p>Prazo, valor, garantia e regras da casa por escrito.</p><div class="hv-row"><span class="hv-p">R$ 9,90</span><a class="hv-go" href="/contrato-locacao-residencial.html">Gerar contrato →</a></div></article>
+<article class="hv-doc"><span class="hv-cat">Cobrança</span><h3>Notificação extrajudicial</h3><p>Cobre formalmente quem está devendo, com chave Pix.</p><div class="hv-row"><span class="hv-p">R$ 9,90</span><a class="hv-go" href="/cobranca.html">Gerar notificação →</a></div></article>
+<article class="hv-doc"><span class="hv-cat">Trânsito</span><h3>Recurso de multa</h3><p>Defesa prévia ou recurso à JARI a partir do seu caso.</p><div class="hv-row"><span class="hv-p">R$ 19,90</span><a class="hv-go" href="/multa.html">Gerar recurso →</a></div></article>
+<article class="hv-doc"><span class="hv-cat">Acordo</span><h3>Acordo e confissão de dívida</h3><p>Parcelamento formalizado, com o que acontece se atrasar.</p><div class="hv-row"><span class="hv-p">R$ 14,90</span><a class="hv-go" href="/acordo-confissao-divida.html">Gerar acordo →</a></div></article>
+<article class="hv-doc"><span class="hv-cat">Escola</span><h3>Autorização de passeio escolar</h3><p>Excursão e passeio com responsáveis e contatos.</p><div class="hv-row"><span class="hv-p">R$ 14,90</span><a class="hv-go" href="/autorizacao-passeio-escolar.html">Gerar autorização →</a></div></article>
+<article class="hv-doc"><span class="hv-cat">Trabalhista</span><h3>Pedido de demissão</h3><p>Carta formal com aviso prévio e último dia trabalhado.</p><div class="hv-row"><span class="hv-p">R$ 9,90</span><a class="hv-go" href="/pedido-demissao.html">Gerar carta →</a></div></article>
+</div>
+<p class="hv-more">Não achou o seu? Veja a lista completa no <a href="/mapa-do-site.html">mapa do site</a>.</p>
+</div></section>
+
+<section id="pilares"><div class="hv-wrap">
+<div class="hv-cols">
+<div>
+<span class="hv-eyebrow">Temas completos</span>
+<h2>Guias-mãe de cada assunto</h2>
+<p class="hv-sub">Um lugar só com tudo do tema: regras, prazos, calculadoras e documentos.</p>
+<div style="margin-top:18px">
+<article class="hv-pilar" style="--ec:var(--c-trabalho)"><span class="hv-bar"></span><div><h3><a href="/trabalhista.html">Direitos trabalhistas</a></h3><p>Demissão, rescisão, FGTS, férias, horas extras e seguro-desemprego.</p></div></article>
+<article class="hv-pilar" style="--ec:var(--c-mei)"><span class="hv-bar"></span><div><h3><a href="/mei.html">MEI sem mistério</a></h3><p>Abertura, DAS, limite novo, nota fiscal, desenquadramento e fechamento.</p></div></article>
+<article class="hv-pilar" style="--ec:var(--c-imovel)"><span class="hv-bar"></span><div><h3><a href="/aluguel.html">Aluguel residencial</a></h3><p>Contrato, garantia, reajuste, vistoria, despejo e entrega de chaves.</p></div></article>
+<article class="hv-pilar" style="--ec:var(--c-consumo)"><span class="hv-bar"></span><div><h3><a href="/consumidor.html">Direitos do consumidor</a></h3><p>Cancelamentos, cobranças, negativação, bancos, voos e planos de saúde.</p></div></article>
+</div>
+</div>
+<div>
+<span class="hv-eyebrow">Lidos agora</span>
+<h2>Guias em alta</h2>
+<p class="hv-sub">As dúvidas que mais chegam — resposta direta, com a base legal citada.</p>
+<div style="margin-top:18px">
+<article class="hv-guide" style="--ec:var(--c-viagem)"><span class="hv-n">01</span><div><span class="hv-hv-ed-hv-tag">Viagem de menor</span><h3><a href="/guia-definitivo-viagem-menor.html">Guia definitivo: autorização de viagem para menor</a></h3><p>Nacional e internacional, documentos e validade em um só lugar.</p></div></article>
+<article class="hv-guide" style="--ec:var(--c-mei)"><span class="hv-n">02</span><div><span class="hv-hv-ed-hv-tag">MEI</span><h3><a href="/guia-mei-das-e-limite.html">Novo limite do MEI em 2027: o que muda</a></h3><p>R$ 110 mil, dois empregados e o perdão de DAS vencido.</p></div></article>
+<article class="hv-guide" style="--ec:var(--c-consumo)"><span class="hv-n">03</span><div><span class="hv-hv-ed-hv-tag">Consumidor</span><h3><a href="/cancelar-contrato-academia-multa.html">Como cancelar academia sem multa abusiva</a></h3><p>Pelo app, por e-mail ou por carta formal — e os prazos.</p></div></article>
+<article class="hv-guide" style="--ec:var(--c-trabalho)"><span class="hv-n">04</span><div><span class="hv-hv-ed-hv-tag">Trabalho</span><h3><a href="/guia-fui-demitido-direitos.html">Fui demitido: verbas, prazos e seguro-desemprego</a></h3><p>O que a empresa deve pagar e em até quando.</p></div></article>
+<article class="hv-guide" style="--ec:var(--c-imovel)"><span class="hv-n">05</span><div><span class="hv-hv-ed-hv-tag">Aluguel</span><h3><a href="/guia-inquilino-nao-paga-o-que-fazer.html">Inquilino não paga: notificação, acordo e despejo</a></h3><p>Os passos na ordem certa, sem perder prazo.</p></div></article>
+</div>
+</div>
+</div>
+</div></section>
+
+<section><div class="hv-wrap">
+<span class="hv-eyebrow">Como funciona</span>
+<h2>Três passos, sem sair de casa</h2>
+<div class="hv-steps">
+<article class="hv-step"><div class="hv-n">1</div><h3>Responda às perguntas</h3><p>Formulário curto, em linguagem simples. Nada de juridiquês nem campo que você não sabe preencher.</p></article>
+<article class="hv-step"><div class="hv-n">2</div><h3>Confira a prévia grátis</h3><p>Você lê o documento inteiro, com os seus dados, antes de pagar qualquer valor. Achou erro, corrige na hora.</p></article>
+<article class="hv-step"><div class="hv-n">3</div><h3>Pague e baixe na hora</h3><p>Pix ou cartão pelo Mercado Pago. PDF e DOC liberados assim que o pagamento confirma, prontos para assinar.</p></article>
+</div>
+<div class="hv-honest"><b>Sem depoimento comprado e sem número inflado.</b> A confiança aqui vem do processo: prévia gratuita, preço fechado na página, garantia de 7 dias por escrito e guias com a lei citada — para você conferir, não só acreditar.</div>
+</div></section>
+
+<section><div class="hv-wrap">
+<span class="hv-eyebrow">Quem faz e como conferimos</span>
+<h2>Confiança pelo processo, não por selo</h2>
+<p class="hv-sub">Os guias citam a norma que vale para cada caso — Resolução CNJ 295/2019 e 131/2011 e ECA arts. 83 a 85 na viagem de menor, CLT no trabalho, LC 123/2006 no MEI — com data de revisão em cada página, para você conferir na fonte. Achou um erro? A gente corrige e, se o documento não servir, devolve 100% em até 7 dias.</p>
+<p class="hv-sub" style="margin-top:12px">Atendimento pelo WhatsApp <b>(47) 98861-6874</b>. O CartasApp não é órgão público, cartório nem escritório de advocacia: é uma ferramenta de documentos com guias informativos.</p>
+</div></section>
+
+<section><div class="hv-wrap">
+<span class="hv-eyebrow">Dúvidas frequentes</span>
+<h2>Perguntas de quem chega aqui</h2>
+<div class="hv-faq">
+<details><summary>Preciso pagar para ver o documento?</summary><p>Não. A prévia é gratuita e mostra o documento completo, já com os seus dados. Você só paga se quiser baixar o PDF e o DOC finais.</p></details>
+<details><summary>Como recebo o documento depois de pagar?</summary><p>Na hora. Assim que o Pix ou o cartão confirma pelo Mercado Pago, o download em PDF e DOC é liberado na tela e enviado para o seu e-mail.</p></details>
+<details><summary>E se o documento não servir para o meu caso?</summary><p>Você tem 7 dias de garantia: se não usar ou não servir, devolvemos 100% do valor pago.</p></details>
+<details><summary>As calculadoras são gratuitas mesmo?</summary><p>São. Sem cadastro, sem e-mail e sem limite de uso. Elas estimam com base nas regras vigentes e mostram como o número foi calculado.</p></details>
+<details><summary>O CartasApp é um escritório de advocacia?</summary><p>Não. É uma ferramenta de geração e formatação de documentos, com guias informativos. Não prestamos aconselhamento jurídico e não temos vínculo com governo, Polícia Federal, tribunais ou cartórios. Para casos complexos, procure um advogado.</p></details>
+</div>
+</div></section>
+
+<div class="hv-final"><div class="hv-wrap">
+<span class="hv-eyebrow" style="color:var(--gold)">Viagem de menor</span>
+<h2>Vai viajar com menor nas próximas semanas?</h2>
+<p>Não deixe a autorização para a véspera: o reconhecimento de firma leva um dia útil em muitos cartórios. Gere agora, confira a prévia grátis e resolva com calma.</p>
+<a class="hv-btn" href="/viagem.html">Gerar autorização — prévia grátis</a>
+</div></div>
+
+<footer><div class="hv-wrap">
+<div class="hv-foot">
+<div>
+<a class="hv-brand" href="/"><span class="hv-chip"><img src="/logo.png" alt="CartasApp"></span><span class="hv-name">Cartas<span>App</span></span></a>
+<p style="margin-top:14px;max-width:320px">Documentos prontos, calculadoras gratuitas e guias diretos para resolver a papelada da vida real.</p>
+</div>
+<div><h4>Temas</h4><ul><li><a href="/guia-definitivo-viagem-menor.html">Viagem de menor</a></li><li><a href="/trabalhista.html">Trabalho</a></li><li><a href="/mei.html">MEI</a></li><li><a href="/aluguel.html">Aluguel</a></li><li><a href="/consumidor.html">Consumidor</a></li></ul></div>
+<div><h4>Ferramentas</h4><ul><li><a href="#calculadoras">Calculadoras grátis</a></li><li><a href="#documentos">Documentos prontos</a></li><li><a href="/mapa-do-site.html">Mapa do site</a></li><li><a href="/blog.html">Central de Ajuda</a></li></ul></div>
+<div><h4>CartasApp</h4><ul><li><a href="/sobre.html">Sobre</a></li><li><a href="/contato.html">Contato</a></li><li><a href="/privacidade.html">Privacidade</a></li><li><a href="/termos.html">Termos de uso</a></li></ul></div>
+</div>
+<div class="hv-legal">CartasApp é uma ferramenta de geração de documentos e conteúdo informativo. Não é escritório de advocacia nem órgão público. Confira sempre as exigências do seu caso concreto.</div>
+</div></footer>
+
+
+
+</div>
 </body>
 </html>
