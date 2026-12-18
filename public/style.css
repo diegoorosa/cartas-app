@@ -4152,3 +4152,96 @@ body:has(.article-page) .footer .logo {
   body.guide-v2 .article-cta .btn,
   body:has(.article-page) .article-cta .btn { width: 100%; }
 }
+
+/* =========================================
+   CORREÇÕES GUIAS/CALCULADORAS (Leva 4, 2026-12-18)
+   Contraste no hero/rodapé navy, faixa vazia
+   header→hero, links relacionados no padrão
+   dourado e logo da calculadora no tema escuro.
+   Bloco aditivo; viagem.html/formulários fora.
+   ========================================= */
+/* Faixa vazia: a section do guia novo tinha padding-top de 60px */
+body.guide-v2 main > section.section:has(> .article-container),
+body:has(.article-container > .article-title) main > section.section:has(> .article-container) {
+  padding-top: 0;
+}
+/* Breadcrumb e data (.small) sobre o hero navy */
+body.guide-v2 .article-header .small,
+body:has(.article-page) .article-header .small,
+body:has(.article-container > .article-title) .article-header .small {
+  color: #D7E0F2;
+}
+body.guide-v2 .article-header .small a,
+body:has(.article-page) .article-header .small a,
+body:has(.article-container > .article-title) .article-header .small a {
+  color: #E3C565;
+  font-weight: 700;
+}
+/* Rodapé navy: texto .small tinha cor inline cinza (ilegível) */
+body.guide-v2 .footer .small,
+body:has(.article-page) .footer .small,
+body:has(.article-container > .article-title) .footer .small {
+  color: #C9D4EA !important;
+}
+body.guide-v2 .footer-content,
+body:has(.article-page) .footer-content,
+body:has(.article-container > .article-title) .footer-content {
+  color: #C9D4EA;
+}
+/* Links relacionados (fora do article-body) no padrão dourado */
+body.guide-v2 .article-container .small a,
+body:has(.article-page) .article-container .small a,
+body.guide-v2 main .section .container > .small a {
+  color: #1D3159;
+  text-decoration-color: #C9A227;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+html[data-theme="dark"] body.guide-v2 .article-container .small a,
+html[data-theme="dark"] body:has(.article-page) .article-container .small a,
+html[data-theme="dark"] body.guide-v2 main .section .container > .small a {
+  color: #E3C565;
+}
+/* Logo azul em chip branco no tema escuro (calculadoras) */
+html[data-theme="dark"] body:has(.hero.letterhead) .navbar .logo img {
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+
+/* --- Variante article-hero (6 guias): hero navy como o v2,
+   título branco legível nos dois temas (correção urgente) --- */
+body:has(.article-hero) .article-hero {
+  background: #14213D;
+  color: #fff;
+  border-bottom: 4px solid #A33F1F;
+  padding: 44px 0 52px;
+}
+body:has(.article-hero) .article-hero .article-title { color: #fff; }
+body:has(.article-hero) .article-hero .breadcrumb,
+body:has(.article-hero) .article-hero .article-lede,
+body:has(.article-hero) .article-hero .article-byline-sub,
+body:has(.article-hero) .article-hero .article-disclaimer,
+body:has(.article-hero) .article-hero .article-hero-meta {
+  color: #D7E0F2;
+}
+body:has(.article-hero) .article-hero .breadcrumb a { color: #E3C565; font-weight: 700; }
+body:has(.article-hero) .article-hero .article-eyebrow { color: #E3C565; }
+body:has(.article-hero) .article-hero .article-byline-name { color: #fff; }
+body:has(.article-hero) .article-hero .article-byline img {
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+/* Trava geral: título de guia fora de hero/header navy nunca branco */
+body.guide-v2:not(:has(.article-hero)) .article-container > .article-title,
+body:has(.article-page):not(:has(.article-hero)) .article-container > .article-title {
+  color: #17202E;
+}
+html[data-theme="dark"] body.guide-v2:not(:has(.article-hero)) .article-container > .article-title,
+html[data-theme="dark"] body:has(.article-page):not(:has(.article-hero)) .article-container > .article-title {
+  color: #E9EDF6;
+}
