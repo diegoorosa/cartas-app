@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
         header.className = 'article-header';
         container.insertBefore(header, container.firstChild);
         var node = header.nextSibling;
-        while (node && !node.classList.contains('article-body')) {
+        while (node && !(node.nodeType === 1 && node.classList.contains('article-body'))) {
           var next = node.nextSibling;
           header.appendChild(node);
           node = next;
