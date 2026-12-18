@@ -123,6 +123,49 @@ document.addEventListener('DOMContentLoaded', function () {
           d.classList.add('preview-sheet-footer');
         }
       });
+      // Subtítulo do cabeçalho (ex.: "Conforme Resolução CNJ..."): marca para
+      // o CSS deixar menor e centralizado sob o título.
+      sheet.querySelectorAll('div').forEach(function (d) {
+        if (!d.querySelector(':scope > h1, :scope > h2, :scope > h3')) return;
+        d.querySelectorAll(':scope > p').forEach(function (p) {
+          p.classList.add('preview-doc-subtitle');
+        });
+      });
+      // Bloco de assinatura centralizado (linha, nome e firma reconhecida).
+      sheet.querySelectorAll('.preview-sig-line').forEach(function (line) {
+        var parent = line.parentElement;
+        if (!parent || parent === sheet) {
+          // Prévia em texto puro: a linha é filha direta da folha e o nome
+          // vem em nós de texto depois dela. Agrupa linha + linhas seguintes
+          // num bloco centralizado, parando no próximo elemento de bloco.
+          if (line.closest('.preview-sig-block')) return;
+          var block = document.createElement('div');
+          block.className = 'preview-sig-block';
+          line.parentNode.insertBefore(block, line);
+          block.appendChild(line);
+          var node = block.nextSibling;
+          while (node) {
+            var next = node.nextSibling;
+            if (node.nodeType === 3) {
+              node.textContent.split('\n').forEach(function (part) {
+                var t = part.trim();
+                if (!t) return;
+                var p = document.createElement('p');
+                p.textContent = t;
+                block.appendChild(p);
+              });
+              node.remove();
+            } else if (node.nodeName === 'BR') {
+              node.remove();
+            } else {
+              break;
+            }
+            node = next;
+          }
+        } else {
+          parent.classList.add('preview-sig-block');
+        }
+      });
     }
     limpar();
     new MutationObserver(limpar).observe(sheet, { childList: true, subtree: true });

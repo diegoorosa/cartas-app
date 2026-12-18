@@ -3669,3 +3669,42 @@ html[data-theme="dark"] #c_previewBox, html[data-theme="dark"] #ps_previewBox {
   background: #fff !important;
   color: #111 !important;
 }
+
+/* =========================================
+   PRÉVIA A4 — ajustes finos (2026-12-18)
+   Subtítulo menor e centralizado sob o título;
+   bloco de assinatura centralizado (linha, nome
+   e "(Assinatura com Firma Reconhecida)").
+   As classes são marcadas pelo theme.js.
+   ========================================= */
+#previewBox .preview-doc-subtitle, #a_previewBox .preview-doc-subtitle,
+#c_previewBox .preview-doc-subtitle, #ps_previewBox .preview-doc-subtitle {
+  font-size: .72em !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  text-wrap: balance;
+  color: #555 !important;
+  max-width: 94%;
+  margin: .4em auto 0 !important;
+}
+#previewBox .preview-sig-block, #a_previewBox .preview-sig-block,
+#c_previewBox .preview-sig-block, #ps_previewBox .preview-sig-block {
+  text-align: center !important;
+}
+#previewBox .preview-sig-block p, #a_previewBox .preview-sig-block p,
+#c_previewBox .preview-sig-block p, #ps_previewBox .preview-sig-block p,
+#previewBox .preview-sig-block div, #a_previewBox .preview-sig-block div,
+#c_previewBox .preview-sig-block div, #ps_previewBox .preview-sig-block div {
+  text-align: center !important;
+}
+#previewBox .preview-sig-block p, #a_previewBox .preview-sig-block p,
+#c_previewBox .preview-sig-block p, #ps_previewBox .preview-sig-block p {
+  margin: 0 0 .35em 0 !important;
+}
+#previewBox .preview-sig-block .preview-sig-line,
+#a_previewBox .preview-sig-block .preview-sig-line,
+#c_previewBox .preview-sig-block .preview-sig-line,
+#ps_previewBox .preview-sig-block .preview-sig-line {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
