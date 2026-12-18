@@ -4245,3 +4245,8 @@ html[data-theme="dark"] body.guide-v2:not(:has(.article-hero)) .article-containe
 html[data-theme="dark"] body:has(.article-page):not(:has(.article-hero)) .article-container > .article-title {
   color: #E9EDF6;
 }
+/* Breadcrumb do hero: dourado claro vence a regra de links relacionados */
+body.guide-v2 .article-header .small a,
+body:has(.article-page) .article-header .small a {
+  color: #E3C565 !important;
+}
