@@ -89,3 +89,42 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 });
+
+// --- Prévia do documento: folha A4, toque amplia, sem copiar ---
+document.addEventListener('DOMContentLoaded', function () {
+  var sheets = document.querySelectorAll('#previewBox, #a_previewBox, #c_previewBox, #ps_previewBox');
+  if (!sheets.length) return;
+  sheets.forEach(function (sheet) {
+    var wrap = sheet.closest('#previewWrap, #a_previewWrap, #c_previewWrap, #ps_previewWrap') || sheet.parentElement;
+    // Bloqueio de cópia só dentro da folha
+    ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach(function (ev) {
+      sheet.addEventListener(ev, function (e) { e.preventDefault(); return false; });
+    });
+    // Toque/clique amplia e volta (ignora cliques em links/botões, se houver)
+    sheet.addEventListener('click', function (e) {
+      if (e.target.closest('a, button')) return;
+      if (wrap) wrap.classList.toggle('preview-zoomed');
+    });
+    // Dica de ampliação, logo abaixo da folha
+    if (wrap && !wrap.querySelector('.preview-zoom-hint')) {
+      var hint = document.createElement('p');
+      hint.className = 'preview-zoom-hint';
+      hint.textContent = 'Toque na folha para ampliar e ler melhor.';
+      sheet.insertAdjacentElement('afterend', hint);
+    }
+    // Limpeza do conteúdo gerado: caixa verde duplicada dentro da folha sai
+    // (a caixa verde oficial fica fora, abaixo da folha) e o rodapé encolhe.
+    function limpar() {
+      sheet.querySelectorAll('div').forEach(function (d) {
+        var t = (d.textContent || '').trim();
+        if (/^Prévia completa do seu documento\./.test(t) && d.children.length <= 2) {
+          d.remove();
+        } else if (/^Pré-visualização gerada por CartasApp/.test(t)) {
+          d.classList.add('preview-sheet-footer');
+        }
+      });
+    }
+    limpar();
+    new MutationObserver(limpar).observe(sheet, { childList: true, subtree: true });
+  });
+});
