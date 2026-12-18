@@ -1261,6 +1261,11 @@
 
         // Catálogo de títulos por slug (espelha public/slugs.js) — usado para título bonito no card do documento
         var SLUG_TITLES = {
+            "acordo-confissao-divida": "Acordo e Confissão de Dívida",
+            "autorizacao-passeio-escolar": "Autorização para Passeio Escolar",
+            "autorizacao-retirada-crianca-escola": "Autorização para Retirada de Criança na Escola",
+            "termo-vistoria-imovel": "Termo de Vistoria de Imóvel",
+            "pedido-demissao": "Pedido de Demissão",
             "carta-cancelamento-smart-fit": "Carta de Cancelamento — Smart Fit",
             "carta-reclamacao-smart-fit-cobranca-indevida": "Reclamação por Cobrança Indevida — Smart Fit",
             "carta-cancelamento-bluefit": "Carta de Cancelamento — Bluefit",
@@ -1923,7 +1928,12 @@
                 'recurso-multa-transito': 19.90,
                 'reembolso-cancelamento-passagem': 19.90,
                 'carta-bagagem': 19.90,
-                'carta-ecommerce': 9.90
+                'carta-ecommerce': 9.90,
+                'acordo-confissao-divida': 14.90,
+                'autorizacao-passeio-escolar': 14.90,
+                'autorizacao-retirada-crianca-escola': 14.90,
+                'termo-vistoria-imovel': 9.90,
+                'pedido-demissao': 9.90
             };
 
             function precoDe(s) { return s.price || PRICE_MAP[s.slug] || PRICE_MAP['default']; }
@@ -1935,7 +1945,9 @@
                 'recurso-multa-transito': { url: '/multa.html', title: 'Recurso de Multa de Trânsito', desc: 'Defesa Prévia e JARI com base no CTB', price: 19.90 },
                 'reembolso-cancelamento-passagem': { url: '/reembolso-cancelamento-passagem.html', title: 'Reembolso de Passagem Aérea', desc: 'Exija seu reembolso com base no Art. 740 do CC', price: 19.90 },
                 'carta-bagagem': { url: '/bagagem.html', title: 'Reclamação de Bagagem', desc: 'Extraviada, danificada ou atrasada — indenização', price: 19.90 },
-                'notificacao-extrajudicial': { url: '/cobranca.html', title: 'Notificação Extrajudicial / Cobrança', desc: 'Constituição em mora formal com chave Pix', price: 9.90 }
+                'notificacao-extrajudicial': { url: '/cobranca.html', title: 'Notificação Extrajudicial / Cobrança', desc: 'Constituição em mora formal com chave Pix', price: 9.90 },
+                'acordo-confissao-divida': { url: '/acordo-confissao-divida.html', title: 'Acordo e Confissão de Dívida', desc: 'Formalize o parcelamento com tabela de vencimentos', price: 14.90 },
+                'pedido-demissao': { url: '/pedido-demissao.html', title: 'Pedido de Demissão', desc: 'Carta formal com aviso prévio calculado', price: 9.90 }
             };
 
             // Encontra o registro do slug comprado (se for do catálogo)

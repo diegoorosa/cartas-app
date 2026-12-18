@@ -71,7 +71,12 @@ const TITLE_MAP = {
     'autorizacao-viagem-menor': 'Autorização de Viagem para Menor',
     'notificacao-extrajudicial': 'Notificação Extrajudicial / Cobrança Formal',
     'contrato-locacao-residencial': 'Contrato de Locação Residencial',
-    'declaracao-residencia': 'Declaração de Residência'
+    'declaracao-residencia': 'Declaração de Residência',
+    'acordo-confissao-divida': 'Acordo e Confissão de Dívida',
+    'autorizacao-passeio-escolar': 'Autorização para Passeio Escolar',
+    'autorizacao-retirada-crianca-escola': 'Autorização para Retirada de Criança na Escola',
+    'termo-vistoria-imovel': 'Termo de Vistoria de Imóvel',
+    'pedido-demissao': 'Pedido de Demissão',
 };
 
 function tituloAmigavel(slug) {

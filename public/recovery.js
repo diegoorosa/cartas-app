@@ -52,6 +52,11 @@
     };
     var TITULOS_SLUG = {
         'recibo': 'RECIBO',
+        'acordo-confissao-divida': 'ACORDO E CONFISSÃO DE DÍVIDA',
+        'autorizacao-passeio-escolar': 'AUTORIZAÇÃO PARA PASSEIO ESCOLAR',
+        'autorizacao-retirada-crianca-escola': 'AUTORIZAÇÃO PARA RETIRADA DE CRIANÇA NA ESCOLA',
+        'termo-vistoria-imovel': 'TERMO DE VISTORIA DE IMÓVEL',
+        'pedido-demissao': 'PEDIDO DE DEMISSÃO',
         'procuracao': 'PROCURAÇÃO SIMPLES',
         'procuracao-simples': 'PROCURAÇÃO SIMPLES',
         'distrato': 'DISTRATO DE CONTRATO',
