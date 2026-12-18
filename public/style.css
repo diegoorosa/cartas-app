@@ -4250,3 +4250,37 @@ body.guide-v2 .article-header .small a,
 body:has(.article-page) .article-header .small a {
   color: #E3C565 !important;
 }
+
+/* =========================================
+   AUDITORIA LAYOUT V2 (2026-12-18)
+   Tabelas largas e palavras/links sem quebra
+   estouravam o mobile em guias (scroll
+   horizontal da página). Bloco aditivo,
+   escopo só guia; viagem/formulários fora.
+   ========================================= */
+body.guide-v2 .article-body table,
+body:has(.article-page) .article-body table,
+body:has(.article-container > .article-title) .article-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+body.guide-v2 .article-body p,
+body.guide-v2 .article-body li,
+body.guide-v2 .article-body a,
+body:has(.article-page) .article-body p,
+body:has(.article-page) .article-body li,
+body:has(.article-page) .article-body a {
+  overflow-wrap: anywhere;
+}
+body.guide-v2 .article-body img,
+body.guide-v2 .article-body pre,
+body:has(.article-page) .article-body img,
+body:has(.article-page) .article-body pre {
+  max-width: 100%;
+}
+body.guide-v2 .article-body pre,
+body:has(.article-page) .article-body pre {
+  overflow-x: auto;
+}
