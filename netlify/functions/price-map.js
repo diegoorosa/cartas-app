@@ -19,6 +19,7 @@ const PRICE_MAP = {
     'declaracao-comparecimento': 9.90,
     'declaracao-hipossuficiencia': 9.90,
     'contrato-prestacao-servicos': 14.90,
+    'autorizacao-atendimento-medico-menor': 14.90,
     "recurso-multa-transito": 19.90,
     'reembolso-cancelamento-passagem': 19.90,
     'carta-bagagem': 19.90,

@@ -81,6 +81,7 @@ const TITLE_MAP = {
     'termo-vistoria-imovel': 'Termo de Vistoria de Imóvel',
     'pedido-demissao': 'Pedido de Demissão',
     'termo-entrega-chaves': 'Termo de Entrega de Chaves',
+    'autorizacao-atendimento-medico-menor': 'Autorização para Atendimento Médico de Menor',
     'declaracao-renda-autonomo': 'Declaração de Renda — Autônomo',
     'declaracao-comparecimento': 'Declaração de Comparecimento',
     'declaracao-hipossuficiencia': 'Declaração de Hipossuficiência',
