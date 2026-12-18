@@ -4284,3 +4284,13 @@ body.guide-v2 .article-body pre,
 body:has(.article-page) .article-body pre {
   overflow-x: auto;
 }
+body.guide-v2 .article-body div,
+body.guide-v2 .article-body blockquote,
+body.guide-v2 .article-body td,
+body.guide-v2 .article-body th,
+body:has(.article-page) .article-body div,
+body:has(.article-page) .article-body blockquote,
+body:has(.article-page) .article-body td,
+body:has(.article-page) .article-body th {
+  overflow-wrap: anywhere;
+}
