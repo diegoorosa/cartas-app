@@ -77,6 +77,11 @@ const TITLE_MAP = {
     'autorizacao-retirada-crianca-escola': 'Autorização para Retirada de Criança na Escola',
     'termo-vistoria-imovel': 'Termo de Vistoria de Imóvel',
     'pedido-demissao': 'Pedido de Demissão',
+    'termo-entrega-chaves': 'Termo de Entrega de Chaves',
+    'declaracao-renda-autonomo': 'Declaração de Renda — Autônomo',
+    'declaracao-comparecimento': 'Declaração de Comparecimento',
+    'declaracao-hipossuficiencia': 'Declaração de Hipossuficiência',
+    'contrato-prestacao-servicos': 'Contrato de Prestação de Serviços',
 };
 
 function tituloAmigavel(slug) {

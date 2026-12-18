@@ -989,6 +989,102 @@ function gerarPedidoDemissao(p) {
     };
 }
 
+// --- Leva 2 do hub (dez/2026): chaves, declarações e prestação de serviços ---
+function gerarTermoEntregaChaves(p) {
+    var dev = p.tipo_entrega === 'devolucao';
+    var paragrafos = [
+        'As partes abaixo assinadas, <strong>' + escHtmlFrente2(p.locador_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.locador_doc || '____________________') + ', doravante <strong>LOCADOR(A)</strong>, e <strong>' + escHtmlFrente2(p.locatario_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.locatario_doc || '____________________') + ', doravante <strong>LOCATÁRIO(A)</strong>, registram neste termo a <strong>' + (dev ? 'devolução' : 'entrega') + ' das chaves</strong> do imóvel situado em <strong>' + escHtmlFrente2(p.imovel_endereco) + '</strong>, realizada em <strong>' + dataBRFrente2(p.data_entrega) + '</strong>.',
+        '<strong>Chaves e controles ' + (dev ? 'devolvidos' : 'entregues') + ':</strong> ' + escHtmlFrente2(p.chaves_descricao) + '.'
+    ];
+    var med = [];
+    if (p.leitura_agua) med.push('água: ' + escHtmlFrente2(p.leitura_agua));
+    if (p.leitura_luz) med.push('luz: ' + escHtmlFrente2(p.leitura_luz));
+    if (med.length) paragrafos.push('<strong>Leitura dos medidores na data:</strong> ' + med.join('; ') + '.');
+    if (p.observacoes) paragrafos.push('<strong>Observações:</strong> ' + escHtmlFrente2(p.observacoes));
+    if (dev) {
+        paragrafos.push('Com a devolução das chaves, o(a) LOCATÁRIO(A) entrega a posse do imóvel ao(à) LOCADOR(A), encerrando-se a ocupação, nos termos da Lei nº 8.245/1991. Eventuais danos além do desgaste do uso normal (art. 23, III) e débitos de consumo serão apurados conforme a vistoria de saída e as contas do período de ocupação.');
+        if (p.quitacao === 'sim') paragrafos.push('O(A) LOCADOR(A) declara ter recebido os aluguéis vencidos até a data deste termo, dando quitação quanto a esses valores, ressalvados encargos e contas de consumo ainda não apurados.');
+    } else {
+        paragrafos.push('Com o recebimento das chaves, o(a) LOCATÁRIO(A) passa a deter a posse do imóvel para fins de moradia, comprometendo-se a devolvê-lo, ao fim da locação, no estado em que o recebeu, salvo as deteriorações decorrentes do uso normal (Lei nº 8.245/1991, art. 23, III), conforme a vistoria de entrada.');
+    }
+    return {
+        saudacao: 'TERMO DE ENTREGA DE CHAVES',
+        corpo_paragrafos: paragrafos,
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.locador_nome || 'Locador(a)') + ' (Locador(a))\n\n\n___________________________________\n' + (p.locatario_nome || 'Locatário(a)') + ' (Locatário(a))'
+    };
+}
+
+function gerarDeclaracaoRendaAutonomo(p) {
+    var fin = { banco: 'análise de crédito e comprovação de renda junto a instituição financeira', locacao: 'comprovação de renda para locação de imóvel', escola: 'comprovação de renda para fins escolares', orgao: 'comprovação de renda perante órgão público', outro: 'comprovação de renda' }[p.finalidade] || 'comprovação de renda';
+    var paragrafos = [
+        'Eu, <strong>' + escHtmlFrente2(p.declarante_nome) + '</strong>, inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.declarante_doc || '____________________') + (p.declarante_rg ? ', portador(a) do RG nº ' + escHtmlFrente2(p.declarante_rg) : '') + ', <strong>DECLARO</strong>, sob as penas da lei, que exerço a atividade de <strong>' + escHtmlFrente2(p.profissao) + '</strong>, na condição de trabalhador(a) autônomo(a), sem vínculo empregatício' + (p.desde_quando ? ', desde <strong>' + escHtmlFrente2(p.desde_quando) + '</strong>' : '') + '.'
+    ];
+    if (p.atividade_descricao) paragrafos.push('<strong>Atividade exercida:</strong> ' + escHtmlFrente2(p.atividade_descricao));
+    paragrafos.push('Declaro, ainda, que minha renda média mensal decorrente dessa atividade é de aproximadamente <strong>' + brlFrente2(parseNumFrente2(p.renda_mensal)) + '</strong>, valor que pode variar conforme a demanda dos serviços prestados no mês.');
+    paragrafos.push('A presente declaração é firmada para fins de <strong>' + fin + '</strong>' + (p.finalidade_detalhe ? ' (' + escHtmlFrente2(p.finalidade_detalhe) + ')' : '') + ', e estou ciente de que declarar informação falsa em documento pode configurar crime de falsidade ideológica (art. 299 do Código Penal), além de gerar responsabilidade civil pelos prejuízos causados.');
+    return {
+        saudacao: 'DECLARAÇÃO DE RENDA — AUTÔNOMO',
+        corpo_paragrafos: paragrafos,
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.declarante_nome || 'Declarante') + '\nCPF: ' + (p.declarante_doc || '____________________')
+    };
+}
+
+function gerarDeclaracaoComparecimento(p) {
+    var horarios = '';
+    if (p.hora_entrada && p.hora_saida) horarios = ', no período das <strong>' + escHtmlFrente2(p.hora_entrada) + '</strong> às <strong>' + escHtmlFrente2(p.hora_saida) + '</strong>';
+    else if (p.hora_entrada) horarios = ', com chegada às <strong>' + escHtmlFrente2(p.hora_entrada) + '</strong>';
+    else if (p.hora_saida) horarios = ', com saída às <strong>' + escHtmlFrente2(p.hora_saida) + '</strong>';
+    return {
+        saudacao: 'DECLARAÇÃO DE COMPARECIMENTO',
+        corpo_paragrafos: [
+            'Declaramos, para os devidos fins, que <strong>' + escHtmlFrente2(p.comparecente_nome) + '</strong>' + (p.comparecente_doc ? ', inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.comparecente_doc) : '') + ', compareceu a <strong>' + escHtmlFrente2(p.emitente_nome) + '</strong>' + (p.emitente_doc ? ' (CPF/CNPJ nº ' + escHtmlFrente2(p.emitente_doc) + ')' : '') + (p.local_comparecimento ? ', situado(a) em ' + escHtmlFrente2(p.local_comparecimento) : '') + ', no dia <strong>' + dataBRFrente2(p.data_comparecimento) + '</strong>' + horarios + ', em razão de <strong>' + escHtmlFrente2(p.motivo) + '</strong>.',
+            'A presente declaração é emitida a pedido do(a) interessado(a), para comprovação do comparecimento acima registrado perante quem de direito.'
+        ],
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.responsavel_nome || 'Responsável') + (p.responsavel_cargo ? '\n' + p.responsavel_cargo : '') + '\n' + (p.emitente_nome || '')
+    };
+}
+
+function gerarDeclaracaoHipossuficiencia(p) {
+    var fin = { justica: 'o pedido de gratuidade da justiça em processo judicial', defensoria: 'o atendimento pela Defensoria Pública', concurso: 'o pedido de isenção de taxa', outro: 'os fins a que se destina' }[p.finalidade] || 'os fins a que se destina';
+    var qualificacao = '';
+    if (p.estado_civil) qualificacao += ', ' + escHtmlFrente2(p.estado_civil);
+    if (p.profissao) qualificacao += ', ' + escHtmlFrente2(p.profissao);
+    var paragrafos = [
+        'Eu, <strong>' + escHtmlFrente2(p.declarante_nome) + '</strong>' + qualificacao + ', inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.declarante_doc || '____________________') + (p.declarante_rg ? ' e no RG nº ' + escHtmlFrente2(p.declarante_rg) : '') + ', residente e domiciliado(a) em <strong>' + escHtmlFrente2(p.endereco) + '</strong>, <strong>DECLARO</strong>, sob as penas da lei, que não possuo condições financeiras de arcar com custas, despesas processuais e honorários sem prejuízo do meu próprio sustento e do sustento da minha família.'
+    ];
+    if (p.renda_familiar) paragrafos.push('Minha renda familiar mensal é de aproximadamente <strong>' + escHtmlFrente2(p.renda_familiar) + '</strong>, insuficiente para suportar os referidos encargos.');
+    paragrafos.push('A presente declaração é firmada para fins de <strong>' + fin + '</strong>' + (p.processo_numero ? ', no processo nº <strong>' + escHtmlFrente2(p.processo_numero) + '</strong>' : '') + ', nos termos dos arts. 98 e 99 do Código de Processo Civil, que disciplinam a gratuidade da justiça antes tratada pela Lei nº 1.060/1950. Estou ciente de que a alegação de insuficiência pode ser impugnada e de que, comprovada a má-fé, poderei ser condenado(a) ao pagamento das despesas e de multa (CPC, art. 100, parágrafo único), além das sanções penais cabíveis.');
+    return {
+        saudacao: 'DECLARAÇÃO DE HIPOSSUFICIÊNCIA',
+        corpo_paragrafos: paragrafos,
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.declarante_nome || 'Declarante') + '\nCPF: ' + (p.declarante_doc || '____________________')
+    };
+}
+
+function gerarContratoPrestacaoServicos(p) {
+    var aviso = parseInt(p.aviso_rescisao, 10);
+    if (!aviso || aviso < 0) aviso = 15;
+    var prazo = p.data_fim
+        ? 'de <strong>' + dataBRFrente2(p.data_inicio) + '</strong> a <strong>' + dataBRFrente2(p.data_fim) + '</strong>'
+        : 'a partir de <strong>' + dataBRFrente2(p.data_inicio) + '</strong>, por prazo indeterminado';
+    return {
+        saudacao: 'CONTRATO DE PRESTAÇÃO DE SERVIÇOS',
+        corpo_paragrafos: [
+            'Pelo presente instrumento particular, de um lado <strong>' + escHtmlFrente2(p.contratante_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.contratante_doc || '____________________') + (p.contratante_endereco ? ', com endereço em ' + escHtmlFrente2(p.contratante_endereco) : '') + ', doravante <strong>CONTRATANTE</strong>, e, de outro lado, <strong>' + escHtmlFrente2(p.prestador_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.prestador_doc || '____________________') + (p.prestador_endereco ? ', com endereço em ' + escHtmlFrente2(p.prestador_endereco) : '') + ', doravante <strong>PRESTADOR(A)</strong>, têm entre si justo e contratado o seguinte, nos termos dos arts. 593 a 609 do Código Civil:',
+            '<strong>Cláusula 1ª — Do objeto.</strong> O(A) PRESTADOR(A) prestará ao(à) CONTRATANTE os seguintes serviços: ' + escHtmlFrente2(p.servico_descricao) + (p.local_execucao ? ' Os serviços serão executados ' + escHtmlFrente2(p.local_execucao) + '.' : ''),
+            '<strong>Cláusula 2ª — Do prazo.</strong> Este contrato vigorará ' + prazo + ', podendo ser prorrogado por acordo escrito entre as partes, observado o limite de 4 (quatro) anos previsto no art. 598 do Código Civil.',
+            '<strong>Cláusula 3ª — Do valor e do pagamento.</strong> Pelos serviços, o(a) CONTRATANTE pagará ao(à) PRESTADOR(A) o valor total de <strong>' + brlFrente2(parseNumFrente2(p.valor_total)) + '</strong>, da seguinte forma: ' + escHtmlFrente2(p.forma_pagamento) + '. O atraso no pagamento sujeitará o(a) CONTRATANTE a multa de 2% (dois por cento) e juros de mora de 1% (um por cento) ao mês sobre o valor em atraso.',
+            '<strong>Cláusula 4ª — Das obrigações.</strong> O(A) PRESTADOR(A) executará os serviços com diligência e dentro dos prazos combinados, respondendo pela qualidade do que entregar. O(A) CONTRATANTE fornecerá as informações e os acessos necessários à execução e pagará nos prazos ajustados.',
+            '<strong>Cláusula 5ª — Da autonomia.</strong> Os serviços serão prestados com autonomia técnica e de organização pelo(a) PRESTADOR(A), sem subordinação, sem horário fixo imposto e sem exclusividade, salvo ajuste escrito em contrário. As partes reconhecem que, se na prática houver subordinação, pessoalidade, habitualidade e remuneração típicas de emprego, a relação poderá ser reconhecida como vínculo empregatício pela Justiça do Trabalho, independentemente do nome dado a este contrato.',
+            '<strong>Cláusula 6ª — Da rescisão.</strong> Qualquer das partes poderá rescindir este contrato mediante comunicação escrita com antecedência mínima de ' + aviso + ' dia(s), pagando-se os serviços já executados até a data da rescisão. O descumprimento de obrigação essencial autoriza a rescisão imediata pela parte prejudicada, sem prejuízo de indenização por perdas e danos.',
+            '<strong>Cláusula 7ª — Disposições gerais.</strong> Alterações deste contrato só valem por escrito e assinadas pelas partes. Fica eleito o foro da comarca de ' + escHtmlFrente2(p.cidade) + ' para dirimir qualquer questão decorrente deste contrato.'
+        ],
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.contratante_nome || 'Contratante') + ' (Contratante)\n\n\n___________________________________\n' + (p.prestador_nome || 'Prestador(a)') + ' (Prestador(a))'
+            + '\n\n\n___________________________________\nTestemunha 1: ____________________'
+            + '\n\n\n___________________________________\nTestemunha 2: ____________________'
+    };
+}
+
 async function gerarConsumoGenerico(p, tipo, slug) {
     // Prioridade: nome da academia digitado > entidade (vem do frontend via slugs.js brand) > empresa > loja > slug
     let empresa = (p.nome_academia || p.entidade || p.empresa || p.loja || '').trim();
@@ -1251,7 +1347,27 @@ exports.handler = async function(event) {
         const payloadStr = JSON.stringify(p || {}).toLowerCase();
         const effectiveSlug = String(slug || p.slug || '').toLowerCase();
         let tipo = 'consumo_generico';
-        if (effectiveSlug.includes('viagem') || payloadStr.includes('menor_nome') || p.menor_nome) {
+        if (effectiveSlug.includes('termo-entrega-chaves')) {
+            tipo = 'termo-entrega-chaves';
+        } else if (effectiveSlug.includes('declaracao-renda-autonomo')) {
+            tipo = 'declaracao-renda-autonomo';
+        } else if (effectiveSlug.includes('declaracao-comparecimento')) {
+            tipo = 'declaracao-comparecimento';
+        } else if (effectiveSlug.includes('declaracao-hipossuficiencia')) {
+            tipo = 'declaracao-hipossuficiencia';
+        } else if (effectiveSlug.includes('contrato-prestacao-servicos')) {
+            tipo = 'contrato-prestacao-servicos';
+        } else if (effectiveSlug.includes('acordo-confissao-divida')) {
+            tipo = 'acordo-confissao-divida';
+        } else if (effectiveSlug.includes('autorizacao-passeio-escolar')) {
+            tipo = 'autorizacao-passeio-escolar';
+        } else if (effectiveSlug.includes('autorizacao-retirada-crianca-escola')) {
+            tipo = 'autorizacao-retirada-crianca-escola';
+        } else if (effectiveSlug.includes('termo-vistoria-imovel')) {
+            tipo = 'termo-vistoria-imovel';
+        } else if (effectiveSlug.includes('pedido-demissao')) {
+            tipo = 'pedido-demissao';
+        } else if (effectiveSlug.includes('viagem') || payloadStr.includes('menor_nome') || p.menor_nome) {
             tipo = 'autorizacao_viagem';
         } else if (effectiveSlug.includes('multa') || p.placa || p.cnh || p.auto_infracao) {
             tipo = 'multa';
@@ -1269,16 +1385,6 @@ exports.handler = async function(event) {
             tipo = 'locacao';
         } else if (effectiveSlug.includes('declaracao-residencia') || p.declarante_nome) {
             tipo = 'declaracao_residencia';
-        } else if (effectiveSlug.includes('acordo-confissao-divida')) {
-            tipo = 'acordo-confissao-divida';
-        } else if (effectiveSlug.includes('autorizacao-passeio-escolar')) {
-            tipo = 'autorizacao-passeio-escolar';
-        } else if (effectiveSlug.includes('autorizacao-retirada-crianca-escola')) {
-            tipo = 'autorizacao-retirada-crianca-escola';
-        } else if (effectiveSlug.includes('termo-vistoria-imovel')) {
-            tipo = 'termo-vistoria-imovel';
-        } else if (effectiveSlug.includes('pedido-demissao')) {
-            tipo = 'pedido-demissao';
         } else {
             tipo = 'consumo_generico';
         }
@@ -1317,6 +1423,16 @@ exports.handler = async function(event) {
             output = gerarTermoVistoriaImovel(p);
         } else if (tipo === 'pedido-demissao') {
             output = gerarPedidoDemissao(p);
+        } else if (tipo === 'termo-entrega-chaves') {
+            output = gerarTermoEntregaChaves(p);
+        } else if (tipo === 'declaracao-renda-autonomo') {
+            output = gerarDeclaracaoRendaAutonomo(p);
+        } else if (tipo === 'declaracao-comparecimento') {
+            output = gerarDeclaracaoComparecimento(p);
+        } else if (tipo === 'declaracao-hipossuficiencia') {
+            output = gerarDeclaracaoHipossuficiencia(p);
+        } else if (tipo === 'contrato-prestacao-servicos') {
+            output = gerarContratoPrestacaoServicos(p);
         } else {
             const r = await gerarConsumoGenerico(p, tipo, slug);
             output = r.doc;
@@ -1392,6 +1508,9 @@ exports.handler = async function(event) {
             const assinatura = `\n\n\n\n\n__________________________________________________\n${p.declarante_nome || 'Declarante'}${docDeclarante ? '\nCPF: ' + docDeclarante : ''}\n(Declarante)`;
             output.fechamento = `${cidadeData}${assinatura}`;
 
+        } else if (output.fechamento) {
+            // Templates frente 2 / leva 2 ja trazem o fechamento proprio
+            // (cidade, data e assinaturas das partes) — nao sobrescrever.
         } else {
             const cidade = p.cidade_uf || p.cidade || 'Local';
             const espacoForcado = '\n \n \n \n';
