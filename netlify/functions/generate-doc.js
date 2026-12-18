@@ -1269,6 +1269,16 @@ exports.handler = async function(event) {
             tipo = 'locacao';
         } else if (effectiveSlug.includes('declaracao-residencia') || p.declarante_nome) {
             tipo = 'declaracao_residencia';
+        } else if (effectiveSlug.includes('acordo-confissao-divida')) {
+            tipo = 'acordo-confissao-divida';
+        } else if (effectiveSlug.includes('autorizacao-passeio-escolar')) {
+            tipo = 'autorizacao-passeio-escolar';
+        } else if (effectiveSlug.includes('autorizacao-retirada-crianca-escola')) {
+            tipo = 'autorizacao-retirada-crianca-escola';
+        } else if (effectiveSlug.includes('termo-vistoria-imovel')) {
+            tipo = 'termo-vistoria-imovel';
+        } else if (effectiveSlug.includes('pedido-demissao')) {
+            tipo = 'pedido-demissao';
         } else {
             tipo = 'consumo_generico';
         }
