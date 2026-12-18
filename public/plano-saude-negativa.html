@@ -845,7 +845,7 @@
                     if (checklist.length > 2) chkShow.push('...');
                     var finalPreview = (saud ? saud + '\n\n' : '') + parcialText + (out.fechamento ? '\n\n' + out.fechamento : '');
 
-                    ps_previewBox.textContent = finalPreview;
+                    ps_previewBox.innerHTML = finalPreview.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^\s*_{10,}\s*$/gm,'<span class="preview-sig-line"></span>');
                     ps_previewWrap.style.display = 'block';
                     setTimeout(function () { if (ps_previewWrap) ps_previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
                     ps_paySection.style.display = 'block';

@@ -719,7 +719,7 @@
           var pr = out.corpo_paragrafos || [];
           var parcial = pr.join('\n\n') + (out.fechamento ? '\n\n' + out.fechamento : '');
 
-          previewBox.textContent = (out.saudacao || '') + '\n\n' + parcial;
+          previewBox.innerHTML = ((out.saudacao || '') + '\n\n' + parcial).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^\s*_{10,}\s*$/gm,'<span class="preview-sig-line"></span>');
           previewWrap.style.display = 'block';
           setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 

@@ -723,7 +723,7 @@
                     if (pars.length) partes.push(pars.join('\n\n'));
                     if (out.fechamento) partes.push(out.fechamento);
 
-                    previewBox.textContent = partes.join('\n\n');
+                    previewBox.innerHTML = partes.join('\n\n').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^\s*_{10,}\s*$/gm,'<span class="preview-sig-line"></span>');
                     previewWrap.style.display = 'block';
                     setTimeout(function () { if (previewWrap) previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 

@@ -1053,12 +1053,20 @@
                             var sigDiv = document.createElement('div');
                             sigDiv.style.cssText = 'margin-top:30px;text-align:center;';
                             out.fechamento.split(/\n\n+/).forEach(function (bloco) {
-                                var txt = bloco.replace(/^\s+/, '').replace(/\n/g, '<br/>');
-                                if (!txt.replace(/<br\/>/g, '').trim()) return;
-                                var p = document.createElement('p');
-                                p.innerHTML = txt;
-                                p.style.cssText = 'margin:0 0 12pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
-                                sigDiv.appendChild(p);
+                                bloco.split('\n').forEach(function (linha) {
+                                    var t = linha.trim();
+                                    if (!t) return;
+                                    if (/^_{10,}$/.test(t)) {
+                                        var sig = document.createElement('div');
+                                        sig.className = 'preview-sig-line';
+                                        sigDiv.appendChild(sig);
+                                        return;
+                                    }
+                                    var p = document.createElement('p');
+                                    p.textContent = t;
+                                    p.style.cssText = 'margin:0 0 6pt 0;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:#000;';
+                                    sigDiv.appendChild(p);
+                                });
                             });
                             previewBox.appendChild(sigDiv);
                         }
