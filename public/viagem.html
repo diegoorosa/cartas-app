@@ -2432,7 +2432,15 @@
 
             ['resp1_cpf', 'resp2_cpf', 'acomp_cpf'].forEach(id => {
                 var el = document.getElementById(id);
-                if (el) el.addEventListener('input', function () { this.value = maskCPF(this.value); });
+                if (el) el.addEventListener('input', function () {
+                    this.value = maskCPF(this.value);
+                    // Revalida ao digitar: erro some assim que o CPF fica válido (ou vazio)
+                    var err = document.getElementById('err_' + id);
+                    if (!this.value || isValidCPF(this.value)) {
+                        if (err) err.style.display = 'none';
+                        this.classList.remove('input-error');
+                    }
+                });
             });
 
             var inputDataIda = document.getElementById('data_ida');
