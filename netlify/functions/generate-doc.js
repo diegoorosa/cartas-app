@@ -990,6 +990,26 @@ function gerarPedidoDemissao(p) {
 }
 
 // --- Leva 2 do hub (dez/2026): chaves, declarações e prestação de serviços ---
+// --- Leva 3 do hub (dez/2026): autorizacao para atendimento medico de menor ---
+function gerarAutorizacaoAtendimentoMedicoMenor(p) {
+    var validade = '';
+    if (p.validade_inicio && p.validade_fim) validade = ' no período de <strong>' + dataBRFrente2(p.validade_inicio) + '</strong> a <strong>' + dataBRFrente2(p.validade_fim) + '</strong>';
+    else if (p.validade_inicio) validade = ' a partir de <strong>' + dataBRFrente2(p.validade_inicio) + '</strong>, até comunicação escrita em contrário';
+    var paragrafos = [
+        'Eu, <strong>' + escHtmlFrente2(p.responsavel_nome) + '</strong>, inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.responsavel_doc || '____________________') + ', na qualidade de responsável legal, <strong>AUTORIZO</strong> <strong>' + escHtmlFrente2(p.autorizado_nome) + '</strong>, inscrito(a) sob o documento nº ' + escHtmlFrente2(p.autorizado_doc || '____________________') + (p.autorizado_parentesco ? ', ' + escHtmlFrente2(p.autorizado_parentesco) + ' da criança/adolescente' : '') + ', a acompanhar <strong>' + escHtmlFrente2(p.menor_nome) + '</strong>' + (p.menor_nascimento ? ', nascido(a) em <strong>' + dataBRFrente2(p.menor_nascimento) + '</strong>' : '') + ', em consultas, exames e atendimentos de saúde' + validade + ', podendo prestar as informações necessárias ao atendimento e receber orientações da equipe de saúde.'
+    ];
+    if (p.plano_saude) paragrafos.push('<strong>Plano de saúde:</strong> ' + escHtmlFrente2(p.plano_saude) + '.');
+    if (p.observacoes_saude) paragrafos.push('<strong>Informações de saúde relevantes:</strong> ' + escHtmlFrente2(p.observacoes_saude));
+    paragrafos.push('Em caso de urgência ou emergência, a pessoa autorizada poderá consentir com os procedimentos necessários à preservação da vida e da saúde da criança/adolescente, devendo comunicar-me imediatamente pelo telefone <strong>' + escHtmlFrente2(p.telefones_contato || '____________________') + '</strong>. Fora de situação de urgência, procedimentos invasivos, cirurgias e internações dependem do meu consentimento prévio e específico.');
+    if (p.responsavel2_nome) paragrafos.push('Assina também <strong>' + escHtmlFrente2(p.responsavel2_nome) + '</strong>, inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.responsavel2_doc || '____________________') + ', igualmente responsável legal, anuindo com esta autorização.');
+    paragrafos.push('Esta autorização não transfere guarda nem poder familiar e pode ser revogada por mim a qualquer momento, mediante comunicação escrita.');
+    return {
+        saudacao: 'AUTORIZAÇÃO PARA ATENDIMENTO MÉDICO DE MENOR',
+        corpo_paragrafos: paragrafos,
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.responsavel_nome || 'Responsável legal') + '\n(responsável legal)' + (p.telefones_contato ? '\nTelefones de contato: ' + p.telefones_contato : '')
+    };
+}
+
 function gerarTermoEntregaChaves(p) {
     var dev = p.tipo_entrega === 'devolucao';
     var paragrafos = [
@@ -1347,7 +1367,9 @@ exports.handler = async function(event) {
         const payloadStr = JSON.stringify(p || {}).toLowerCase();
         const effectiveSlug = String(slug || p.slug || '').toLowerCase();
         let tipo = 'consumo_generico';
-        if (effectiveSlug.includes('termo-entrega-chaves')) {
+        if (effectiveSlug.includes('autorizacao-atendimento-medico-menor')) {
+            tipo = 'autorizacao-atendimento-medico-menor';
+        } else if (effectiveSlug.includes('termo-entrega-chaves')) {
             tipo = 'termo-entrega-chaves';
         } else if (effectiveSlug.includes('declaracao-renda-autonomo')) {
             tipo = 'declaracao-renda-autonomo';
@@ -1423,6 +1445,8 @@ exports.handler = async function(event) {
             output = gerarTermoVistoriaImovel(p);
         } else if (tipo === 'pedido-demissao') {
             output = gerarPedidoDemissao(p);
+        } else if (tipo === 'autorizacao-atendimento-medico-menor') {
+            output = gerarAutorizacaoAtendimentoMedicoMenor(p);
         } else if (tipo === 'termo-entrega-chaves') {
             output = gerarTermoEntregaChaves(p);
         } else if (tipo === 'declaracao-renda-autonomo') {

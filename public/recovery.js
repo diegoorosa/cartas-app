@@ -58,6 +58,7 @@
         'termo-vistoria-imovel': 'TERMO DE VISTORIA DE IMÓVEL',
         'pedido-demissao': 'PEDIDO DE DEMISSÃO',
         'termo-entrega-chaves': 'TERMO DE ENTREGA DE CHAVES',
+        'autorizacao-atendimento-medico-menor': 'AUTORIZAÇÃO PARA ATENDIMENTO MÉDICO DE MENOR',
         'declaracao-renda-autonomo': 'DECLARAÇÃO DE RENDA — AUTÔNOMO',
         'declaracao-comparecimento': 'DECLARAÇÃO DE COMPARECIMENTO',
         'declaracao-hipossuficiencia': 'DECLARAÇÃO DE HIPOSSUFICIÊNCIA',
