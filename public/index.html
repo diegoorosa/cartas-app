@@ -1,27 +1,26 @@
 <!doctype html>
 <html lang="pt-br">
-
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Cartas e Documentos Jurídicos Prontos | CartasApp</title>
+    <title>CartasApp — Autorização de Viagem de Menor e Documentos Prontos</title>
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="icon" type="image/avif" href="/logo.avif" />
     <link rel="icon" type="image/webp" href="/logo.webp" />
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <link rel="preload" as="image" href="/logo.avif" type="image/avif">
-    <meta name="description"
-        content="Gere cartas e documentos jurídicos: autorização de viagem, recurso de multa, cancelamento, reclamação. Prévia grátis e download em PDF/DOC." />
+    <meta name="description" content="Gere autorização de viagem de menor (R$ 39,90), recibos, procurações, contratos e cartas formais com prévia grátis, Pix ou cartão e download em PDF/DOC na hora. Calculadoras trabalhistas gratuitas." />
     <link rel="canonical" href="https://www.cartasapp.com.br/" />
-    <meta property="og:title" content="Gerador de Cartas e Documentos Profissionais | CartasApp">
-    <meta property="og:description" content="Gere cartas e documentos jurídicos: autorização de viagem, recurso de multa, cancelamento, reclamação. Prévia grátis e download em PDF/DOC.">
+    <meta property="og:title" content="CartasApp — Autorização de Viagem de Menor e Documentos Prontos">
+    <meta property="og:description" content="Gere autorização de viagem de menor (R$ 39,90), recibos, procurações, contratos e cartas formais com prévia grátis, Pix ou cartão e download em PDF/DOC na hora. Calculadoras trabalhistas gratuitas.">
     <meta property="og:image" content="https://www.cartasapp.com.br/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:url" content="https://www.cartasapp.com.br/">
-    <meta property="og:type" content="article">
+    <meta property="og:type" content="website">
     <meta property="og:site_name" content="CartasApp">
+    <meta name="twitter:card" content="summary_large_image">
     <script src="/theme.js"></script>
     <script src="/utm.js" defer></script>
     <link rel="stylesheet" href="/style.css" />
@@ -31,12 +30,10 @@
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
-
         gtag('config', 'AW-1021062139');
         gtag('config', 'G-D40QPP9KNP');
     </script>
-    <script
-        type="text/javascript">(function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) }; t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, "clarity", "script", "u4x90t35gk");</script>
+    <script type="text/javascript">(function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) }; t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, "clarity", "script", "u4x90t35gk");</script>
     <meta name="google-site-verification" content="7lHnDvnY-qPZ14zg79sQnZ9Z9EzG0HiPMlaK6mDMy9o" />
     <script type="application/ld+json">
 {
@@ -44,7 +41,7 @@
   "@type": "WebSite",
   "name": "CartasApp",
   "url": "https://www.cartasapp.com.br/",
-  "description": "Gere documentos formais, autorizações de viagem, cartas de cancelamento e notificações de consumo em minutos."
+  "description": "Autorização de viagem de menor, documentos formais e calculadoras trabalhistas gratuitas, com prévia grátis e download em PDF/DOC."
 }
 </script>
     <script type="application/ld+json">
@@ -65,853 +62,468 @@
   }
 }
 </script>
-    <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Service",
-  "serviceType": "Legal Document Generation",
-  "provider": {
-    "@type": "Organization",
-    "name": "CartasApp",
-    "url": "https://www.cartasapp.com.br/"
-  },
-  "areaServed": {
-    "@type": "Country",
-    "name": "Brazil"
-  }
-}
-</script>
-
     <style>
-        .hidden-card {
-            display: none;
-        }
+/* Menu mobile da home (o style.css esconde .nav-links no mobile) */
+@media (max-width: 768px){
+  #homeNavLinks{display:none}
+  #homeNavLinks.home-nav-open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:var(--bg-primary);border-bottom:1px solid var(--border);padding:12px 20px 18px;gap:4px;z-index:99}
+  #homeNavLinks.home-nav-open .nav-link{padding:10px 2px;font-size:16px}
+}
 
-        .show-more-btn {
-            margin: 20px auto;
-            display: block;
-        }
+/* ===== Homepage nova (dez/2026) — escopo .home-* =====
+   Identidade editorial dos guias: navy #14213D, Georgia nos títulos,
+   papel #FAF9F6 nos cartões-documento, dourado contido nos rótulos.
+   Sem gradiente, sem emoji como ícone. Mobile-first. */
+.home-wrap{overflow-x:clip;background:var(--bg-primary);color:var(--text-primary)}
+.home-wrap img{max-width:100%}
+.home-shell{max-width:1120px;margin:0 auto;padding:0 20px}
+.home-eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b45309;margin:0 0 14px}
+html[data-theme="dark"] .home-eyebrow{color:#f0b429}
+.home-h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(32px,6vw,52px);line-height:1.12;letter-spacing:-.01em;color:#14213d;margin:0 0 18px}
+html[data-theme="dark"] .home-h1{color:#f4f6fb}
+.home-lede{font-size:18px;line-height:1.65;color:#334155;margin:0 0 28px;max-width:34em}
+html[data-theme="dark"] .home-lede{color:#c3cede}
+.home-hero{padding:44px 0 40px;border-bottom:1px solid var(--border)}
+.home-hero-grid{display:grid;gap:36px}
+.home-cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.home-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 26px;border-radius:6px;font-size:16px;font-weight:600;text-decoration:none!important;box-sizing:border-box;transition:background-color .15s ease}
+.home-btn--navy{background:#14213d;color:#fff!important}
+.home-btn--navy:hover{background:#1e2f54}
+html[data-theme="dark"] .home-btn--navy{background:#33507e}
+html[data-theme="dark"] .home-btn--navy:hover{background:#3d5f94}
+.home-btn--ghost{background:transparent;color:#14213d!important;border:1.5px solid #14213d}
+.home-btn--ghost:hover{background:rgba(20,33,61,.06)}
+html[data-theme="dark"] .home-btn--ghost{color:#dbe4f0!important;border-color:#4a6ea3}
+html[data-theme="dark"] .home-btn--ghost:hover{background:rgba(74,110,163,.15)}
+.home-btn:focus-visible,.home-card:focus-visible,.home-link:focus-visible{outline:2px solid #b45309;outline-offset:2px}
+.home-trust{list-style:none;margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--border);display:grid;gap:8px;font-size:14.5px;color:#475569}
+html[data-theme="dark"] .home-trust{color:#b6c2d4}
+.home-trust li{display:flex;gap:9px;align-items:flex-start}
+.home-trust svg{flex-shrink:0;margin-top:3px;color:#14213d}
+html[data-theme="dark"] .home-trust svg{color:#d9b36c}
+/* Cartão-documento (mesma linguagem do .ca-doc dos guias) */
+.home-doc{background:#faf9f6;border:1px solid #d8d5ce;border-top:3px solid #14213d;border-radius:6px;padding:26px 24px;box-shadow:0 12px 32px rgba(20,33,61,.10);box-sizing:border-box}
+html[data-theme="dark"] .home-doc{background:#151a26;border-color:rgba(148,163,184,.25);border-top-color:#d9b36c;box-shadow:none}
+.home-doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.home-doc-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#475569}
+html[data-theme="dark"] .home-doc-kicker{color:#93a5bb}
+.home-doc-price{font-family:Georgia,serif;font-size:22px;font-weight:700;color:#14213d;white-space:nowrap}
+html[data-theme="dark"] .home-doc-price{color:#f4f6fb}
+.home-doc-price small{font-size:12px;font-weight:400;color:#475569;font-family:inherit}
+html[data-theme="dark"] .home-doc-price small{color:#93a5bb}
+.home-doc h2{font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;color:#14213d;margin:0 0 10px}
+html[data-theme="dark"] .home-doc h2{color:#f4f6fb}
+.home-doc p{font-size:15px;line-height:1.6;color:#334155;margin:0 0 18px}
+html[data-theme="dark"] .home-doc p{color:#c3cede}
+.home-doc-lines{border-top:1px solid #e3e0d8;margin:0 0 20px;padding-top:14px;display:grid;gap:10px;font-size:13.5px;color:#475569}
+html[data-theme="dark"] .home-doc-lines{border-top-color:rgba(148,163,184,.2);color:#93a5bb}
+.home-doc-lines span{display:flex;justify-content:space-between;gap:16px}
+.home-doc-lines b{color:#1e293b;font-weight:600;text-align:right}
+html[data-theme="dark"] .home-doc-lines b{color:#dbe4f0}
+.home-doc .home-btn{width:100%}
+.home-doc-meta{font-size:12.5px;color:#475569;margin:12px 0 0;text-align:center}
+html[data-theme="dark"] .home-doc-meta{color:#93a5bb}
+/* Prateleiras */
+.home-section{padding:52px 0 8px}
+.home-section-head{max-width:42em;margin-bottom:26px}
+.home-section-head h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,4vw,34px);line-height:1.2;color:#14213d;margin:0 0 10px}
+html[data-theme="dark"] .home-section-head h2{color:#f4f6fb}
+.home-section-head p{font-size:16px;line-height:1.65;color:#475569;margin:0}
+html[data-theme="dark"] .home-section-head p{color:#b6c2d4}
+.home-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.home-card{display:flex;flex-direction:column;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:22px;text-decoration:none!important;box-sizing:border-box;transition:border-color .15s ease,transform .15s ease}
+.home-card:hover{border-color:#14213d;transform:translateY(-2px)}
+html[data-theme="dark"] .home-card:hover{border-color:#4a6ea3}
+.home-card-tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b45309;margin:0 0 10px}
+html[data-theme="dark"] .home-card-tag{color:#f0b429}
+.home-card h3{font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.3;color:#14213d;margin:0 0 8px}
+html[data-theme="dark"] .home-card h3{color:#f4f6fb}
+.home-card p{font-size:14.5px;line-height:1.6;color:#475569;margin:0 0 18px;flex:1}
+html[data-theme="dark"] .home-card p{color:#b6c2d4}
+.home-card-foot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--border);padding-top:14px}
+.home-price{font-family:Georgia,serif;font-size:19px;font-weight:700;color:#14213d}
+html[data-theme="dark"] .home-price{color:#f4f6fb}
+.home-price--free{color:#166534}
+html[data-theme="dark"] .home-price--free{color:#34d399}
+.home-go{font-size:14px;font-weight:600;color:#14213d;white-space:nowrap}
+html[data-theme="dark"] .home-go{color:#93c5fd}
+/* Lista editorial (variantes de viagem + guias) */
+.home-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.home-list li{border-bottom:1px solid var(--border)}
+.home-list a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 4px;text-decoration:none!important}
+.home-list a:hover .home-list-title{text-decoration:underline;text-underline-offset:3px}
+.home-list-title{font-family:Georgia,'Times New Roman',serif;font-size:17.5px;font-weight:700;color:#14213d;line-height:1.35}
+html[data-theme="dark"] .home-list-title{color:#f4f6fb}
+.home-list-sub{display:block;font-family:inherit;font-size:13.5px;font-weight:400;color:#475569;margin-top:3px;line-height:1.5}
+html[data-theme="dark"] .home-list-sub{color:#93a5bb}
+.home-list-arrow{color:#b45309;font-size:18px;flex-shrink:0}
+html[data-theme="dark"] .home-list-arrow{color:#f0b429}
+.home-more{margin:20px 0 0;font-size:15px}
+.home-link{color:#14213d;font-weight:600;text-underline-offset:3px}
+html[data-theme="dark"] .home-link{color:#93c5fd}
+/* Como funciona */
+.home-steps{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);counter-reset:passo}
+.home-step{background:var(--bg-secondary);border:1px solid var(--border);border-left:3px solid #14213d;border-radius:8px;padding:24px;box-sizing:border-box}
+html[data-theme="dark"] .home-step{border-left-color:#4a6ea3}
+.home-step-num{font-family:Georgia,serif;font-size:15px;font-weight:700;color:#b45309;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+html[data-theme="dark"] .home-step-num{color:#f0b429}
+.home-step h3{font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#14213d;margin:0 0 8px}
+html[data-theme="dark"] .home-step h3{color:#f4f6fb}
+.home-step p{font-size:15px;line-height:1.65;color:#475569;margin:0}
+html[data-theme="dark"] .home-step p{color:#b6c2d4}
+/* Confiança */
+.home-assure{background:#14213d;border-radius:10px;padding:34px 26px;margin:56px 0 8px;color:#e8edf5}
+.home-assure h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(24px,4vw,32px);line-height:1.2;color:#fff;margin:0 0 12px}
+.home-assure>p{font-size:16px;line-height:1.65;color:#c3cede;margin:0 0 26px;max-width:40em}
+.home-assure-grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.home-assure-item h3{font-size:15.5px;font-weight:700;color:#fff;margin:0 0 6px;display:flex;gap:9px;align-items:center}
+.home-assure-item h3 svg{color:#d9b36c;flex-shrink:0}
+.home-assure-item p{font-size:14.5px;line-height:1.6;color:#b6c2d4;margin:0}
+.home-assure .home-btn{margin-top:30px;background:#fff;color:#14213d!important}
+.home-assure .home-btn:hover{background:#f1f5f9}
+/* FAQ */
+.home-faq details{border-bottom:1px solid var(--border)}
+.home-faq summary{cursor:pointer;padding:18px 4px;font-family:Georgia,'Times New Roman',serif;font-size:17.5px;font-weight:700;color:#14213d;list-style:none}
+html[data-theme="dark"] .home-faq summary{color:#f4f6fb}
+.home-faq summary::-webkit-details-marker{display:none}
+.home-faq summary::after{content:"+";float:right;color:#b45309;font-size:20px;line-height:1}
+html[data-theme="dark"] .home-faq summary::after{color:#f0b429}
+.home-faq details[open] summary::after{content:"–"}
+.home-faq details p{font-size:15px;line-height:1.7;color:#475569;margin:0 4px 20px;max-width:46em}
+html[data-theme="dark"] .home-faq details p{color:#b6c2d4}
+.home-final{padding:56px 0 64px;text-align:left}
+.home-final h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,4.5vw,36px);line-height:1.2;color:#14213d;margin:0 0 14px;max-width:18em}
+html[data-theme="dark"] .home-final h2{color:#f4f6fb}
+.home-final p{font-size:16.5px;line-height:1.65;color:#475569;margin:0 0 26px;max-width:38em}
+html[data-theme="dark"] .home-final p{color:#b6c2d4}
+@media (min-width:640px){
+  .home-grid--docs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-grid--calc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home-assure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-trust{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:900px){
+  .home-hero{padding:72px 0 64px}
+  .home-hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:56px}
+  .home-grid--docs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home-grid--calc{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .home-assure{padding:44px 40px}
+  .home-assure-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:480px){
+  .home-cta-row .home-btn{width:100%}
+  .home-doc{padding:22px 20px}
+  .home-assure{padding:28px 22px}
+  .home-assure .home-btn{width:100%}
+}
     </style>
 </head>
-
 <body>
+
     <nav class="navbar" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <div class="container">
-            <div class="navbar-content"
-                style="display: flex; justify-content: space-between; align-items: center; height: 60px;">
-
+            <div class="navbar-content" style="display: flex; justify-content: space-between; align-items: center; height: 60px;">
                 <a href="/" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
                     <picture>
                         <source srcset="/logo.avif" type="image/avif">
                         <source srcset="/logo.webp" type="image/webp">
-                        <img src="/logo.png" alt="CartasApp" style="height: 42px; width: auto;" width="42" height="42"
-                        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <img src="/logo.png" alt="CartasApp" style="height: 42px; width: auto;" width="42" height="42" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                     </picture>
-                    <span
-                        style="font-weight: 800; font-size: 20px; color: var(--text-primary); letter-spacing: -0.5px;">CartasApp</span>
+                    <span style="font-weight: 800; font-size: 20px; color: var(--text-primary); letter-spacing: -0.5px;">CartasApp</span>
                 </a>
-                <div class="nav-links">
-                    <a href="#destaques" class="nav-link">Destaques</a>
+                <div class="nav-links" id="homeNavLinks">
                     <a href="#viagem" class="nav-link">Viagem</a>
-                    <a href="#multa" class="nav-link">Multas</a>
-                    <a href="#cobranca" class="nav-link">Cobrança</a>
-                    <a href="#reembolso" class="nav-link">Reembolso</a>
-                    <a href="#bagagem" class="nav-link">Bagagem</a>
-                    <a href="#consumo" class="nav-link">Consumo</a>
+                    <a href="#documentos" class="nav-link">Documentos</a>
+                    <a href="#calculadoras" class="nav-link">Calculadoras</a>
+                    <a href="#guias" class="nav-link">Guias</a>
+                    <a href="#como-funciona" class="nav-link">Como funciona</a>
                     <a href="/sobre.html" class="nav-link">Sobre</a>
                 </div>
-
                 <div class="nav-actions" style="display: flex; align-items: center; gap: 10px;">
-                    <button class="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema"
-                        style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;">
-                        🌙
-                    </button>
-
-                    <button class="mobile-menu-btn" aria-label="Menu Principal">☰</button>
+                    <button class="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">🌙</button>
+                    <button class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false" onclick="var n=document.getElementById('homeNavLinks');var open=n.classList.toggle('home-nav-open');this.setAttribute('aria-expanded',open)">☰</button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <section class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <div class="hero-badge">⚡ Documentos prontos em poucos minutos</div>
-                <h1>Modelos de cartas e documentos jurídicos para o dia a dia</h1>
-                <p class="hero-subtitle">
-                    Gere <strong>autorizações de viagem</strong>, <strong>recursos de multa</strong>,
-                    <strong>cartas para bancos, planos de saúde e lojas online</strong>,
-                    além de reembolso de passagem, bagagem extraviada e muito mais.
-                    Prévia gratuita, download em <strong>DOC</strong> e <strong>PDF</strong>.
-                </p>
-                <div class="hero-actions">
-                    <a href="/viagem.html" class="btn btn-primary">Gerar Autorização de Viagem</a>
-                    <a href="#destaques" class="btn btn-secondary">Ver principais modelos</a>
-                </div>
-                <div class="trust-badges">
-                    <div class="trust-badge">Pagamento seguro via Mercado Pago</div>
-                    <div class="trust-badge">Suporte por WhatsApp</div>
-                    <div class="trust-badge">Documentos profissionais</div>
-                </div>
-            </div>
+<main class="home-wrap">
+  <!-- ===== Hero: autorização de viagem em destaque ===== -->
+  <section class="home-hero">
+    <div class="home-shell home-hero-grid">
+      <div>
+        <p class="home-eyebrow">CartasApp · Documentos prontos em minutos</p>
+        <h1 class="home-h1">O documento certo, pronto para assinar — sem modelo genérico da internet.</h1>
+        <p class="home-lede">Autorização de viagem de menor, recibos, procurações, contratos e cartas formais gerados a partir das suas respostas, com prévia gratuita antes de pagar e download em PDF e DOC na hora.</p>
+        <div class="home-cta-row">
+          <a class="home-btn home-btn--navy" href="/viagem.html">Gerar autorização de viagem</a>
+          <a class="home-btn home-btn--ghost" href="#documentos">Ver documentos</a>
         </div>
-    </section>
-
-    <section class="container">
-        <div class="search-container">
-            <input type="text" class="search-input"
-                placeholder="Buscar documentos (ex: viagem, multa, nome sujo, cartão, plano de saúde, arrependimento, bagagem, cancelamento)..."
-                id="searchInput">
+        <ul class="home-trust">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Prévia grátis</strong> — você lê o documento antes de pagar</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Pix ou cartão</strong> pelo Mercado Pago</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Garantia de 7 dias</strong> — devolução de 100%</span></li>
+        </ul>
+      </div>
+      <div class="home-doc" aria-label="Autorização de viagem para menor">
+        <div class="home-doc-head">
+          <span class="home-doc-kicker">Documento mais procurado</span>
+          <span class="home-doc-price">R$ 39,90 <small>pagamento único</small></span>
         </div>
-    </section>
-
-    <!-- DESTAQUES -->
-    <section class="section category-section" id="destaques" style="background: var(--bg-secondary);">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Principais modelos</h2>
-                <p class="section-subtitle">Comece pelos documentos mais usados e procurados</p>
-            </div>
-            <div class="grid">
-                <div class="card featured-card"
-                    data-search="notificação extrajudicial cobrança formal anti-calote código civil 389 395 406">
-                    <div class="card-icon">⚖️</div>
-                    <h3 class="card-title">Notificação Extrajudicial (Anti-Calote)</h3>
-                    <p class="card-description">
-                        Modelo formal com fundamentação nos Arts. 389, 395 e 406 do Código Civil e chave Pix para cobrança de serviços, vendas e dívidas.
-                    </p>
-                    <div class="card-tags"><span class="tag">R$ 9,90</span><span class="tag tag-success">Pronto em 3 min</span></div>
-                    <div class="card-footer">
-                        <a href="/cobranca.html" class="btn btn-primary btn-sm">Gerar Notificação</a>
-                    </div>
-                </div>
-
-                <div class="card featured-card"
-                    data-search="autorizacao viagem menor nacional internacional crianca adolescente">
-                    <div class="card-icon">✈️</div>
-                    <h3 class="card-title">Autorização de Viagem para Menor</h3>
-                    <p class="card-description">
-                        Modelo alinhado à Polícia Federal e CNJ. Use para viagens nacionais e internacionais com
-                        menores.
-                    </p>
-                    <div class="card-tags"><span class="tag">Muito usado</span><span class="tag tag-success">Pronto em 5
-                            min</span></div>
-                    <div class="card-footer">
-                        <a href="/viagem.html" class="btn btn-primary btn-sm">Gerar Autorização</a>
-                    </div>
-                </div>
-
-                <div class="card featured-card" data-search="recurso multa transito ctb defesa previa jari">
-                    <div class="card-icon">🚗</div>
-                    <h3 class="card-title">Recurso de Multa de Trânsito</h3>
-                    <p class="card-description">
-                        Descreva o que aconteceu e gere um recurso com base no CTB para Defesa Prévia ou JARI.
-                    </p>
-                    <div class="card-tags"><span class="tag">Direito de Trânsito</span></div>
-                    <div class="card-footer">
-                        <a href="/multa.html" class="btn btn-primary btn-sm">Gerar Recurso</a>
-                    </div>
-                </div>
-
-                <div class="card featured-card"
-                    data-search="negativacao indevida nome sujo spc serasa retirar apontamento limpar nome">
-                    <div class="card-icon">📉</div>
-                    <h3 class="card-title">Negativação Indevida (SPC/Serasa)</h3>
-                    <p class="card-description">
-                        Notificação para contestar nome sujo indevidamente e exigir a retirada da negativação.
-                    </p>
-                    <div class="card-tags"><span class="tag">Proteção ao crédito</span></div>
-                    <div class="card-footer">
-                        <a href="/negativacao-indevida.html" class="btn btn-primary btn-sm">Gerar Carta</a>
-                    </div>
-                </div>
-
-                <div class="card featured-card"
-                    data-search="contestacao compra nao reconhecida cartao credito cobranca indevida estorno">
-                    <div class="card-icon">💳</div>
-                    <h3 class="card-title">Contestação de Compra no Cartão</h3>
-                    <p class="card-description">
-                        Carta para contestar compra não reconhecida ou cobrança indevida na fatura do cartão de crédito.
-                    </p>
-                    <div class="card-tags"><span class="tag">Bancos e Cartões</span></div>
-                    <div class="card-footer">
-                        <a href="/contestacao-cartao.html" class="btn btn-primary btn-sm">Gerar Carta</a>
-                    </div>
-                </div>
-            </div>
+        <h2>Autorização de viagem para menor</h2>
+        <p>Para viagens nacionais e internacionais, no modelo alinhado às exigências da Polícia Federal e do CNJ. Você responde, confere a prévia e baixa pronto para reconhecer firma.</p>
+        <div class="home-doc-lines" aria-hidden="true">
+          <span>Menor <b>nome e documento</b></span>
+          <span>Responsáveis <b>quem autoriza</b></span>
+          <span>Viagem <b>destino e período</b></span>
+          <span>Entrega <b>PDF + DOC na hora</b></span>
         </div>
-    </section>
+        <a class="home-btn home-btn--navy" href="/viagem.html">Começar agora — prévia grátis</a>
+        <p class="home-doc-meta">Sem cadastro para começar · Garantia de 7 dias</p>
+      </div>
+    </div>
+  </section>
 
-    <!-- VIAGEM -->
-    <section class="section category-section" id="viagem">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Autorizações de Viagem</h2>
-                <p class="section-subtitle">Documentos para viagens nacionais e internacionais com menores</p>
-            </div>
-            <div class="grid">
-                <div class="card featured-card"
-                    data-search="autorização viagem menor completa nacional internacional popular">
-                    <div class="card-icon">✈️</div>
-                    <h3 class="card-title">Autorização de Viagem Completa</h3>
-                    <p class="card-description">Gere automaticamente a autorização de viagem para menor. Válido para
-                        viagens nacionais e internacionais.</p>
-                    <div class="card-tags"><span class="tag">Popular</span><span class="tag tag-success">Pronto em 5
-                            min</span></div>
-                    <div class="card-footer"><a href="/viagem.html" class="btn btn-primary btn-sm">Gerar Autorização</a><a
-                            href="/menor-nacional-um-responsavel.html" class="btn btn-secondary btn-sm">Ver Guia</a>
-                    </div>
-                </div>
-                <div class="card" data-search="autorização viagem menor nacional brasil um responsável">
-                    <div class="card-icon">🇧🇷</div>
-                    <h3 class="card-title">Nacional - 1 Responsável</h3>
-                    <p class="card-description">Autorização para viagem nacional com um responsável.</p>
-                    <div class="card-footer"><a href="/menor-nacional-um-responsavel.html"
-                            class="btn btn-secondary btn-sm">Ver Guia</a></div>
-                </div>
-                <div class="card" data-search="autorização viagem menor nacional brasil dois responsáveis pais">
-                    <div class="card-icon">🇧🇷</div>
-                    <h3 class="card-title">Nacional - 2 Responsáveis</h3>
-                    <p class="card-description">Autorização para viagem nacional com dois responsáveis.</p>
-                    <div class="card-footer"><a href="/menor-nacional-dois-responsaveis.html"
-                            class="btn btn-secondary btn-sm">Ver Guia</a></div>
-                </div>
-                <div class="card" data-search="autorização viagem menor internacional exterior um responsável">
-                    <div class="card-icon">🌎</div>
-                    <h3 class="card-title">Internacional - 1 Responsável</h3>
-                    <p class="card-description">Autorização para viagem internacional com um responsável.</p>
-                    <div class="card-footer"><a href="/menor-internacional-um-responsavel.html"
-                            class="btn btn-secondary btn-sm">Ver Guia</a></div>
-                </div>
-                <div class="card" data-search="autorização viagem menor internacional exterior dois responsáveis pais">
-                    <div class="card-icon">🌎</div>
-                    <h3 class="card-title">Internacional - 2 Responsáveis</h3>
-                    <p class="card-description">Autorização para viagem internacional com dois responsáveis.</p>
-                    <div class="card-footer"><a href="/menor-internacional-dois-responsaveis.html"
-                            class="btn btn-secondary btn-sm">Ver Guia</a></div>
-                </div>
-                <div class="card" data-search="autorização viagem menor acompanhado terceiro avó tia parente">
-                    <div class="card-icon">👨‍👩‍👧</div>
-                    <h3 class="card-title">Acompanhado por Terceiro</h3>
-                    <p class="card-description">Autorização para menor acompanhado por terceiro.</p>
-                    <div class="card-footer"><a href="/menor-acompanhado-por-terceiro.html"
-                            class="btn btn-secondary btn-sm">Ver Guia</a></div>
-                </div>
-            </div>
+  <!-- ===== Variantes da autorização ===== -->
+  <section class="home-section" id="viagem">
+    <div class="home-shell">
+      <div class="home-section-head">
+        <p class="home-eyebrow">Viagem de menor</p>
+        <h2>Cada viagem pede uma autorização diferente</h2>
+        <p>Quem acompanha, para onde vai e quem assina muda o documento. Entenda o seu caso antes de gerar:</p>
+      </div>
+      <ul class="home-list">
+        <li><a href="/menor-nacional-um-responsavel.html"><span><span class="home-list-title">Viagem nacional com um responsável</span><span class="home-list-sub">Quando a criança viaja pelo Brasil com o pai ou com a mãe.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/menor-nacional-dois-responsaveis.html"><span><span class="home-list-title">Viagem nacional com dois responsáveis</span><span class="home-list-sub">Os dois responsáveis autorizam a viagem dentro do país.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/menor-internacional-um-responsavel.html"><span><span class="home-list-title">Viagem internacional com um responsável</span><span class="home-list-sub">Saída do Brasil com apenas um dos responsáveis — a autorização do outro é indispensável.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/menor-internacional-dois-responsaveis.html"><span><span class="home-list-title">Viagem internacional com dois responsáveis</span><span class="home-list-sub">Os dois autorizam a saída do país, acompanhando ou não.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/menor-acompanhado-por-terceiro.html"><span><span class="home-list-title">Acompanhado por terceiro</span><span class="home-list-sub">Avós, tios, professores ou outro adulto de confiança leva a criança.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/autorizacao-viagem-faq.html"><span><span class="home-list-title">Dúvidas frequentes sobre a autorização</span><span class="home-list-sub">Validade, reconhecimento de firma, documentos no embarque e casos especiais.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Documentos mais procurados ===== -->
+  <section class="home-section" id="documentos">
+    <div class="home-shell">
+      <div class="home-section-head">
+        <p class="home-eyebrow">Documentos</p>
+        <h2>Os documentos mais procurados</h2>
+        <p>Preço fechado, sem mensalidade. Você preenche, confere a prévia gratuita e só paga se estiver do seu jeito.</p>
+      </div>
+      <div class="home-grid home-grid--docs">
+        <a class="home-card" href="/recibo.html">
+          <p class="home-card-tag">Recibo</p>
+          <h3>Recibo de pagamento</h3>
+          <p>Comprovante formal de valores pagos ou recebidos — aluguel, serviços, vendas e empréstimos.</p>
+          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar recibo →</span></span>
+        </a>
+        <a class="home-card" href="/procuracao-simples.html">
+          <p class="home-card-tag">Procuração</p>
+          <h3>Procuração simples</h3>
+          <p>Autorize outra pessoa a resolver assuntos em seu nome, com poderes descritos com clareza.</p>
+          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar procuração →</span></span>
+        </a>
+        <a class="home-card" href="/contrato-locacao-residencial.html">
+          <p class="home-card-tag">Contrato</p>
+          <h3>Contrato de locação residencial</h3>
+          <p>Aluguel direto entre proprietário e inquilino, com prazo, valor, garantia e regras da casa.</p>
+          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar contrato →</span></span>
+        </a>
+        <a class="home-card" href="/distrato.html">
+          <p class="home-card-tag">Contrato</p>
+          <h3>Distrato de aluguel</h3>
+          <p>Encerre a locação por escrito, com prazos, vistoria e acertos registrados.</p>
+          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar distrato →</span></span>
+        </a>
+        <a class="home-card" href="/declaracao-residencia.html">
+          <p class="home-card-tag">Declaração</p>
+          <h3>Declaração de residência</h3>
+          <p>Comprove onde você mora para banco, escola, trabalho e órgãos públicos.</p>
+          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar declaração →</span></span>
+        </a>
+        <a class="home-card" href="/cobranca.html">
+          <p class="home-card-tag">Cobrança</p>
+          <h3>Notificação extrajudicial de cobrança</h3>
+          <p>Cobre formalmente quem está devendo, com fundamentação no Código Civil e chave Pix.</p>
+          <span class="home-card-foot"><span class="home-price">R$ 9,90</span><span class="home-go">Gerar notificação →</span></span>
+        </a>
+        <a class="home-card" href="/multa.html">
+          <p class="home-card-tag">Trânsito</p>
+          <h3>Recurso de multa de trânsito</h3>
+          <p>Defesa prévia ou recurso à JARI a partir do que aconteceu no seu caso, com base no CTB.</p>
+          <span class="home-card-foot"><span class="home-price">R$ 19,90</span><span class="home-go">Gerar recurso →</span></span>
+        </a>
+        <a class="home-card" href="/negativacao-indevida.html">
+          <p class="home-card-tag">Crédito</p>
+          <h3>Negativação indevida</h3>
+          <p>Notificação para contestar nome sujo indevidamente no SPC/Serasa e exigir a retirada.</p>
+          <span class="home-card-foot"><span class="home-price">Ver documento</span><span class="home-go">Gerar carta →</span></span>
+        </a>
+        <a class="home-card" href="/contestacao-cartao.html">
+          <p class="home-card-tag">Bancos</p>
+          <h3>Contestação de compra no cartão</h3>
+          <p>Carta para contestar compra não reconhecida ou cobrança indevida na fatura.</p>
+          <span class="home-card-foot"><span class="home-price">Ver documento</span><span class="home-go">Gerar carta →</span></span>
+        </a>
+      </div>
+      <p class="home-more">Não achou o seu? Veja a lista completa no <a class="home-link" href="/mapa-do-site.html">mapa do site</a>.</p>
+    </div>
+  </section>
+
+  <!-- ===== Calculadoras grátis ===== -->
+  <section class="home-section" id="calculadoras">
+    <div class="home-shell">
+      <div class="home-section-head">
+        <p class="home-eyebrow">Ferramentas gratuitas</p>
+        <h2>Calculadoras trabalhistas, sem cadastro</h2>
+        <p>Confira os números antes de aceitar qualquer acerto. Resultado na tela, de graça, quantas vezes precisar.</p>
+      </div>
+      <div class="home-grid home-grid--calc">
+        <a class="home-card" href="/calculadora-rescisao.html">
+          <p class="home-card-tag">Trabalhista</p>
+          <h3>Rescisão</h3>
+          <p>Verbas rescisórias por tipo de desligamento.</p>
+          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
+        </a>
+        <a class="home-card" href="/calculadora-ferias.html">
+          <p class="home-card-tag">Trabalhista</p>
+          <h3>Férias</h3>
+          <p>Valor das férias com o terço constitucional.</p>
+          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
+        </a>
+        <a class="home-card" href="/calculadora-decimo-terceiro.html">
+          <p class="home-card-tag">Trabalhista</p>
+          <h3>Décimo terceiro</h3>
+          <p>13º proporcional aos meses trabalhados.</p>
+          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
+        </a>
+        <a class="home-card" href="/calculadora-salario-liquido.html">
+          <p class="home-card-tag">Trabalhista</p>
+          <h3>Salário líquido</h3>
+          <p>Do bruto ao líquido, com INSS e IRRF.</p>
+          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
+        </a>
+        <a class="home-card" href="/calculadora-hora-extra.html">
+          <p class="home-card-tag">Trabalhista</p>
+          <h3>Hora extra</h3>
+          <p>Adicional de 50% e 100% sobre a sua hora.</p>
+          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
+        </a>
+        <a class="home-card" href="/calculadora-seguro-desemprego.html">
+          <p class="home-card-tag">Trabalhista</p>
+          <h3>Seguro-desemprego</h3>
+          <p>Parcelas e valor estimado do benefício.</p>
+          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
+        </a>
+        <a class="home-card" href="/calculadora-multa-academia.html">
+          <p class="home-card-tag">Consumidor</p>
+          <h3>Multa de academia</h3>
+          <p>Quanto a academia pode cobrar no cancelamento.</p>
+          <span class="home-card-foot"><span class="home-price home-price--free">Grátis</span><span class="home-go">Calcular →</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Como funciona ===== -->
+  <section class="home-section" id="como-funciona">
+    <div class="home-shell">
+      <div class="home-section-head">
+        <p class="home-eyebrow">Como funciona</p>
+        <h2>Três passos, sem sair de casa</h2>
+      </div>
+      <div class="home-steps">
+        <div class="home-step">
+          <p class="home-step-num">Passo 1</p>
+          <h3>Responda às perguntas</h3>
+          <p>Um formulário curto, em linguagem simples. Nada de juridiquês nem de campo que você não sabe preencher.</p>
         </div>
-    </section>
-
-    <!-- MULTA -->
-    <section class="section category-section" id="multa" style="background: var(--bg-secondary);">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Recursos de Multas de Trânsito</h2>
-                <p class="section-subtitle">Evite pontos na CNH e multas injustas. Defesa Prévia e JARI com base no CTB.
-                </p>
-            </div>
-            <div class="grid">
-                <div class="card featured-card" data-search="multa transito recurso defesa previa jari detran ctb">
-                    <div class="card-icon">🚗</div>
-                    <h3 class="card-title">Recurso de Multa (IA Especialista)</h3>
-                    <p class="card-description">Descreva o que aconteceu e nossa IA gera uma defesa jurídica
-                        personalizada citando as leis de trânsito corretas para o seu caso.</p>
-                    <div class="card-tags"><span class="tag">Novo</span><span class="tag tag-success">Defesa
-                            Jurídica</span></div>
-                    <div class="card-footer">
-                        <a href="/multa.html" class="btn btn-primary btn-sm">Gerar Recurso</a>
-                    </div>
-                </div>
-                <div class="card" data-search="multa velocidade radar transito">
-                    <div class="card-icon">📸</div>
-                    <h3 class="card-title">Multa por Velocidade</h3>
-                    <p class="card-description">Recurso para infrações de radar (art. 218 CTB).</p>
-                    <div class="card-footer"><a href="/multa.html" class="btn btn-secondary btn-sm">Recorrer</a></div>
-                </div>
-                <div class="card" data-search="multa sinal vermelho avanço semaforo">
-                    <div class="card-icon">🚦</div>
-                    <h3 class="card-title">Avanço de Sinal Vermelho</h3>
-                    <p class="card-description">Justificativas legais para anular a multa.</p>
-                    <div class="card-footer"><a href="/multa.html" class="btn btn-secondary btn-sm">Recorrer</a></div>
-                </div>
-                <div class="card" data-search="multa estacionamento proibido">
-                    <div class="card-icon">🅿️</div>
-                    <h3 class="card-title">Estacionamento Irregular</h3>
-                    <p class="card-description">Defesa para multas de estacionamento.</p>
-                    <div class="card-footer"><a href="/multa.html" class="btn btn-secondary btn-sm">Recorrer</a></div>
-                </div>
-            </div>
+        <div class="home-step">
+          <p class="home-step-num">Passo 2</p>
+          <h3>Confira a prévia grátis</h3>
+          <p>Você lê o documento inteiro, com os seus dados, antes de pagar qualquer valor. Achou algo errado, corrige na hora.</p>
         </div>
-    </section>
-
-    <!-- COBRANÇA -->
-    <section class="section category-section" id="cobranca" style="background: var(--bg-secondary);">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Cobrança e Notificações Extrajudiciais</h2>
-                <p class="section-subtitle">Recupere valores pendentes com validade jurídica antes de acionar a Justiça.</p>
-            </div>
-            <div class="grid">
-                <a href="/cobranca.html" class="card featured-card" style="text-decoration: none;">
-                    <div class="card-icon">🛠️</div>
-                    <h3 class="card-title">Prestadores de Serviço e Autônomos</h3>
-                    <p class="card-description">Mão de obra e freelas não pagos. Notificação formal com base legal.</p>
-                    <div class="card-footer"><span class="btn btn-primary btn-sm" style="width:100%; justify-content:center;">Gerar Notificação</span></div>
-                </a>
-                <a href="/cobranca.html" class="card featured-card" style="text-decoration: none;">
-                    <div class="card-icon">🏠</div>
-                    <h3 class="card-title">Aluguel e Imóveis</h3>
-                    <p class="card-description">Locação direta sem imobiliária. Cobrança de aluguéis e encargos em atraso.</p>
-                    <div class="card-footer"><span class="btn btn-primary btn-sm" style="width:100%; justify-content:center;">Gerar Notificação</span></div>
-                </a>
-                <a href="/cobranca.html" class="card featured-card" style="text-decoration: none;">
-                    <div class="card-icon">🚗</div>
-                    <h3 class="card-title">Venda de Usados e Veículos</h3>
-                    <p class="card-description">OLX e particulares. Comprador não pagou? Notificação com chave Pix.</p>
-                    <div class="card-footer"><span class="btn btn-primary btn-sm" style="width:100%; justify-content:center;">Gerar Notificação</span></div>
-                </a>
-                <a href="/cobranca.html" class="card featured-card" style="text-decoration: none;">
-                    <div class="card-icon">🤝</div>
-                    <h3 class="card-title">Empréstimos Pessoais</h3>
-                    <p class="card-description">Mútuo civil entre amigos/parentes. Constituição em mora com juros legais.</p>
-                    <div class="card-footer"><span class="btn btn-primary btn-sm" style="width:100%; justify-content:center;">Gerar Notificação</span></div>
-                </a>
-            </div>
+        <div class="home-step">
+          <p class="home-step-num">Passo 3</p>
+          <h3>Pague e baixe na hora</h3>
+          <p>Pix ou cartão pelo Mercado Pago. O PDF e o DOC chegam imediatamente, prontos para imprimir e assinar.</p>
         </div>
-    </section>
+      </div>
 
-    <!-- REEMBOLSO -->
-    <section class="section category-section" id="reembolso" style="background: var(--bg-secondary);">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title category-title">💸 Dinheiro de Volta</h2>
-                <p class="section-subtitle">Recupere valores retidos indevidamente por companhias aéreas.</p>
-            </div>
-            <div class="grid">
-                <a href="/reembolso-cancelamento-passagem.html" class="card featured-card"
-                    style="text-decoration: none;">
-                    <div style="display:flex;justify-content:space-between;align-items:start">
-                        <div class="card-icon">✈️</div>
-                        <span class="tag tag-success">Art. 740 Código Civil</span>
-                    </div>
-                    <h3 class="card-title">Reembolso de Passagem (Cancelamento)</h3>
-                    <p class="card-description">Cancelou a viagem e a companhia quer reter 100% ou 50%? A lei limita a
-                        multa a 5%. Gere a notificação extrajudicial e exija seus 95% de volta agora.</p>
-                    <span class="btn btn-primary btn-sm"
-                        style="margin-top:16px; width:100%; justify-content:center;">Gerar Pedido de Reembolso</span>
-                </a>
-            </div>
+      <div class="home-assure">
+        <h2>Você só paga pelo que já leu e aprovou</h2>
+        <p>Sem depoimento comprado e sem número inflado: a confiança aqui vem do processo. A prévia é gratuita, o preço é fechado e a garantia é por escrito.</p>
+        <div class="home-assure-grid">
+          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Prévia antes de pagar</h3><p>O documento completo aparece na tela antes do pagamento.</p></div>
+          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Pix ou cartão</h3><p>Pagamento processado pelo Mercado Pago, sem guardar seu cartão aqui.</p></div>
+          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Documento na hora</h3><p>PDF e DOC liberados assim que o pagamento confirma.</p></div>
+          <div class="home-assure-item"><h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Garantia de 7 dias</h3><p>Se não servir para o seu caso, devolvemos 100% do valor.</p></div>
         </div>
-    </section>
+        <a class="home-btn" href="/viagem.html">Gerar autorização de viagem</a>
+      </div>
+    </div>
+  </section>
 
-    <!-- BAGAGEM -->
-    <section class="section category-section" id="bagagem" style="background: var(--bg-secondary);">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Problemas com Bagagem</h2>
-                <p class="section-subtitle">Cartas prontas para resolver problemas com sua bagagem em viagens aéreas.
-                </p>
-            </div>
-            <div class="grid">
-                <div class="card" data-search="bagagem extraviada perdida mala voo avião gol latam azul">
-                    <div class="card-icon">🧳</div>
-                    <h3 class="card-title">Bagagem Extraviada</h3>
-                    <p class="card-description">Carta formal para reclamação de bagagem extraviada.</p>
-                    <div class="card-tags"><span class="tag">Carta + Checklist</span></div>
-                    <div class="card-footer"><a href="/bagagem-extraviada.html" class="btn btn-primary btn-sm">Gerar
-                            Carta</a></div>
-                </div>
-                <div class="card" data-search="bagagem danificada quebrada estragada mala voo avião">
-                    <div class="card-icon">💼</div>
-                    <h3 class="card-title">Bagagem Danificada</h3>
-                    <p class="card-description">Carta para reclamação de bagagem danificada.</p>
-                    <div class="card-tags"><span class="tag">Carta + Checklist</span></div>
-                    <div class="card-footer"><a href="/bagagem-danificada.html" class="btn btn-primary btn-sm">Gerar
-                            Carta</a></div>
-                </div>
-            </div>
-        </div>
-    </section>
+  <!-- ===== Guias em destaque ===== -->
+  <section class="home-section" id="guias">
+    <div class="home-shell">
+      <div class="home-section-head">
+        <p class="home-eyebrow">Guias</p>
+        <h2>Entenda antes de assinar</h2>
+        <p>Guias diretos, escritos para quem não é da área jurídica — o que a lei pede, o que o cartório aceita e onde as pessoas costumam errar.</p>
+      </div>
+      <ul class="home-list">
+        <li><a href="/guia-definitivo-viagem-menor.html"><span><span class="home-list-title">Guia definitivo: viagem de menor</span><span class="home-list-sub">Regras nacionais e internacionais, documentos e validade em um só lugar.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/como-fazer-autorizacao-viagem-menor.html"><span><span class="home-list-title">Como fazer a autorização de viagem</span><span class="home-list-sub">Passo a passo: preencher, reconhecer firma e apresentar no embarque.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/pais-separados-autorizacao-viagem.html"><span><span class="home-list-title">Pais separados: quem autoriza a viagem</span><span class="home-list-sub">Guarda compartilhada, unilateral e o que fazer quando um dos pais não assina.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/multa-transito-como-recorrer.html"><span><span class="home-list-title">Multa de trânsito: como recorrer</span><span class="home-list-sub">Defesa prévia, JARI e os prazos que você não pode perder.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/direitos-consumidor-guia-completo.html"><span><span class="home-list-title">Direitos do consumidor: guia completo</span><span class="home-list-sub">Cancelamento, cobrança indevida, troca e devolução pelo CDC.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="/como-cancelar-smart-fit.html"><span><span class="home-list-title">Como cancelar a Smart Fit</span><span class="home-list-sub">Pelo app, por e-mail ou por carta formal — e a multa que podem cobrar.</span></span><span class="home-list-arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+      <p class="home-more">Todos os guias estão na <a class="home-link" href="/blog.html">Central de Ajuda</a>.</p>
+    </div>
+  </section>
 
-    <!-- CONSUMO -->
-    <section class="section category-section" id="consumo">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Cartas de Consumo</h2>
-                <p class="section-subtitle">Cancelamentos, reclamações e defesa do consumidor</p>
-            </div>
+  <!-- ===== FAQ ===== -->
+  <section class="home-section home-faq" id="duvidas">
+    <div class="home-shell">
+      <div class="home-section-head">
+        <p class="home-eyebrow">Dúvidas frequentes</p>
+        <h2>Perguntas de quem chega aqui</h2>
+      </div>
+      <details>
+        <summary>Preciso pagar para ver o documento?</summary>
+        <p>Não. A prévia é gratuita e mostra o documento completo, já com os seus dados. Você só paga se quiser baixar o PDF e o DOC finais.</p>
+      </details>
+      <details>
+        <summary>Como recebo o documento depois de pagar?</summary>
+        <p>Na hora. Assim que o Pix ou o cartão confirma pelo Mercado Pago, o download em PDF e DOC é liberado na tela e enviado para o seu e-mail.</p>
+      </details>
+      <details>
+        <summary>E se o documento não servir para o meu caso?</summary>
+        <p>Você tem 7 dias de garantia: se não usar ou não servir, devolvemos 100% do valor pago.</p>
+      </details>
+      <details>
+        <summary>O CartasApp é um escritório de advocacia?</summary>
+        <p>Não. O CartasApp é uma ferramenta de geração e formatação de documentos. Não prestamos aconselhamento jurídico e não temos vínculo com governo, Polícia Federal, tribunais ou cartórios. Para casos complexos, procure um advogado.</p>
+      </details>
+    </div>
+  </section>
 
-            <!-- Academias -->
-            <div class="category-section" id="academias">
-                <h3 class="category-title"
-                    style="font-size: 28px; font-weight: 700; margin-bottom: 24px; color: var(--text-primary);">💪
-                    Academias</h3>
-                <div class="grid" id="gridAcademias">
-                    <div class="card" data-search="smart fit cancelamento academia">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Smart Fit — Cancelamento</h3>
-                        <p class="card-description">Carta de cancelamento para Smart Fit.</p>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-smart-fit"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="bluefit cancelamento academia">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Bluefit — Cancelamento</h3>
-                        <p class="card-description">Carta de cancelamento para Bluefit.</p>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-bluefit"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="selfit cancelamento academia">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Selfit — Cancelamento</h3>
-                        <p class="card-description">Carta de cancelamento para Selfit.</p>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-selfit"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="bodytech cancelamento academia">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Bodytech — Cancelamento</h3>
-                        <p class="card-description">Carta de cancelamento para Bodytech.</p>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-bodytech"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="academia cancelamento saúde motivo médico">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Academia — Cancelamento por Saúde</h3>
-                        <p class="card-description">Cancelamento de academia por motivo de saúde.</p>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-academia-por-motivo-de-saude"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="academia cancelamento mudança cidade">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Academia — Cancelamento por Mudança</h3>
-                        <p class="card-description">Cancelamento de academia por mudança de cidade.</p>
-                        <div class="card-footer"><a
-                                href="doc.html?slug=carta-cancelamento-academia-por-mudanca-de-cidade"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-
-                    <div class="card hidden-card" data-search="bio ritmo cancelamento academia">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Bio Ritmo — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-bio-ritmo"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card hidden-card" data-search="just fit cancelamento academia">
-                        <div class="card-icon">🏋️</div>
-                        <h3 class="card-title">Just Fit — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-just-fit"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                </div>
-                <button class="btn btn-outline btn-sm show-more-btn" onclick="toggleSection('gridAcademias', this)">Ver
-                    mais academias</button>
-            </div>
-
-            <!-- Telefonia -->
-            <div class="category-section" id="telefonia" style="margin-top: 60px;">
-                <h3 class="category-title"
-                    style="font-size: 28px; font-weight: 700; margin-bottom: 24px; color: var(--text-primary);">📱
-                    Telefonia e Internet</h3>
-                <div class="grid" id="gridTelefonia">
-                    <div class="card" data-search="vivo fibra internet cancelamento">
-                        <div class="card-icon">📶</div>
-                        <h3 class="card-title">Vivo Fibra — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-vivo-fibra"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="vivo reclamação cobrança indevida">
-                        <div class="card-icon">📶</div>
-                        <h3 class="card-title">Vivo — Reclamação Cobrança</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-reclamacao-vivo-cobranca-indevida"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="claro net internet cancelamento">
-                        <div class="card-icon">📶</div>
-                        <h3 class="card-title">Claro NET — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-claro-net"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="claro reclamação cobrança indevida">
-                        <div class="card-icon">📶</div>
-                        <h3 class="card-title">Claro — Reclamação Cobrança</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-reclamacao-claro-cobranca-indevida"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="tim cancelamento telefone móvel">
-                        <div class="card-icon">📱</div>
-                        <h3 class="card-title">TIM — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-tim"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="tim reclamação cobrança indevida">
-                        <div class="card-icon">📱</div>
-                        <h3 class="card-title">TIM — Reclamação Cobrança</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-reclamacao-tim-cobranca-indevida"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-
-                    <div class="card hidden-card" data-search="oi cancelamento telefone">
-                        <div class="card-icon">📱</div>
-                        <h3 class="card-title">Oi — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-oi"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card hidden-card" data-search="sky tv televisão cancelamento">
-                        <div class="card-icon">📺</div>
-                        <h3 class="card-title">SKY TV — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-sky-tv"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                </div>
-                <button class="btn btn-outline btn-sm show-more-btn" onclick="toggleSection('gridTelefonia', this)">Ver
-                    mais operadoras</button>
-            </div>
-
-            <!-- Bancos e Cartões -->
-            <div class="category-section" id="bancos" style="margin-top: 60px;">
-                <h3 class="category-title"
-                    style="font-size: 28px; font-weight: 700; margin-bottom: 24px; color: var(--text-primary);">🏦
-                    Bancos e Cartões</h3>
-                <div class="grid" id="gridBancos">
-                    <div class="card" data-search="nubank cartão cancelamento">
-                        <div class="card-icon">💳</div>
-                        <h3 class="card-title">Nubank — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-cartao-nubank"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="itaú itau cartão cancelamento">
-                        <div class="card-icon">💳</div>
-                        <h3 class="card-title">Itaú — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-cartao-itau"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="santander cartão cancelamento">
-                        <div class="card-icon">💳</div>
-                        <h3 class="card-title">Santander — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-cartao-santander"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="bradesco cartão cancelamento">
-                        <div class="card-icon">💳</div>
-                        <h3 class="card-title">Bradesco — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-cartao-bradesco"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="caixa econômica cartão cancelamento">
-                        <div class="card-icon">💳</div>
-                        <h3 class="card-title">Caixa — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-cartao-caixa"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                    <div class="card" data-search="banco do brasil cartão cancelamento">
-                        <div class="card-icon">💳</div>
-                        <h3 class="card-title">Banco do Brasil — Cancelamento</h3>
-                        <div class="card-footer"><a href="doc.html?slug=carta-cancelamento-cartao-banco-do-brasil"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-
-                    <!-- Contestação de compra no cartão -->
-                    <div class="card"
-                        data-search="contestação compra cartão crédito não reconheço cobrança indevida estorno chargeback fatura">
-                        <div class="card-icon">💳</div>
-                        <h3 class="card-title">Contestação de Compra no Cartão</h3>
-                        <p class="card-description">Carta para contestar compra não reconhecida ou cobrança indevida na
-                            sua
-                            fatura de cartão de crédito.</p>
-                        <div class="card-footer"><a href="/contestacao-cartao.html" class="btn btn-primary btn-sm">Gerar
-                                carta</a></div>
-                    </div>
-
-                    <!-- Negativação indevida -->
-                    <div class="card"
-                        data-search="negativação indevida nome sujo spc serasa limpar nome dívida já paga não reconheço">
-                        <div class="card-icon">📉</div>
-                        <h3 class="card-title">Negativação Indevida (SPC/Serasa)</h3>
-                        <p class="card-description">Notificação para exigir retirada de negativação indevida em
-                            SPC/Serasa e
-                            outros órgãos de proteção ao crédito.</p>
-                        <div class="card-footer"><a href="/negativacao-indevida.html"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                </div>
-                <button class="btn btn-outline btn-sm show-more-btn" onclick="toggleSection('gridBancos', this)">Ver
-                    mais bancos</button>
-            </div>
-
-            <!-- Saúde e E-commerce -->
-            <div class="category-section" id="outros-consumo" style="margin-top: 60px;">
-                <h3 class="category-title"
-                    style="font-size: 28px; font-weight: 700; margin-bottom: 24px; color: var(--text-primary);">
-                    🩺 Saúde e Compras Online
-                </h3>
-                <div class="grid">
-                    <div class="card"
-                        data-search="plano de saúde negativa cobertura exame cirurgia tratamento unimed amil sulamerica bradesco saúde ans cdc">
-                        <div class="card-icon">🏥</div>
-                        <h3 class="card-title">Negativa de Cobertura (Plano de Saúde)</h3>
-                        <p class="card-description">
-                            Carta para contestar negativa de exame, cirurgia ou tratamento pelo plano de saúde, com base
-                            no
-                            CDC e normas da ANS.
-                        </p>
-                        <div class="card-footer"><a href="/plano-saude-negativa.html"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-
-                    <div class="card"
-                        data-search="direito arrependimento compra online internet art 49 cdc cancelar compra reembolso integral 7 dias ecommerce">
-                        <div class="card-icon">🛒</div>
-                        <h3 class="card-title">Direito de Arrependimento (Compra Online)</h3>
-                        <p class="card-description">
-                            Carta para exercer o direito de arrependimento em até 7 dias (art. 49 do CDC) e pedir
-                            reembolso
-                            integral de compra online.
-                        </p>
-                        <div class="card-footer"><a href="/arrependimento-compra-online.html"
-                                class="btn btn-primary btn-sm">Gerar carta</a></div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    
-    <section class="category-section" style="padding: 48px 0 32px;">
-        <div class="container">
-            <h2 class="section-title" style="font-size:28px; margin-bottom:8px;">Guias e Dicas</h2>
-            <p class="small" style="color:var(--text-muted); margin-bottom:8px;">Artigos com seus direitos como consumidor. Saiba o que fazer antes de gerar sua carta.</p>
-            <p style="margin-bottom:24px;"><a href="/blog.html" style="color:var(--accent-primary);text-decoration:none;font-weight:600;">Ver todos os artigos na Central de Ajuda →</a></p>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Guias e Artigos Mais Acessados</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/como-cobrar-cliente-que-nao-paga-servico.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cobrar Cliente Inadimplente</h3>
-                    <p class="card-description" style="font-size:13px;">Passo a passo para cobrar sem confronto.</p>
-                </a>
-                <a href="/cliente-visualiza-e-nao-responde-como-cobrar.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cliente Visualiza no WhatsApp e Não Responde</h3>
-                    <p class="card-description" style="font-size:13px;">O que fazer quando o devedor ignora.</p>
-                </a>
-                <a href="/notificacao-cobranca-prestador-de-servicos.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cobrança para Prestador de Serviços e MEI</h3>
-                    <p class="card-description" style="font-size:13px;">Modelo para freelancers e autônomos.</p>
-                </a>
-                <a href="/cobranca-freelancer-designer-programador.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cobrar Calote em Trabalho Freelancer</h3>
-                    <p class="card-description" style="font-size:13px;">Carta para designer, programador e outros.</p>
-                </a>
-                <a href="/vendi-carro-usado-e-comprador-nao-pagou.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Vendi Carro Particular e Não Recebi</h3>
-                    <p class="card-description" style="font-size:13px;">Como cobrar após venda de veículo usado.</p>
-                </a>
-                <a href="/notificacao-extrajudicial-aluguel-atrasado.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Notificação de Aluguel Atrasado</h3>
-                    <p class="card-description" style="font-size:13px;">Modelo formal para locador.</p>
-                </a>
-                <a href="/como-entrar-no-juizado-especial-sem-advogado.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Entrar no Juizado Especial sem Advogado</h3>
-                    <p class="card-description" style="font-size:13px;">Passo a passo para pequenos valores.</p>
-                </a>
-                <a href="/como-protestar-divida-em-cartorio-passo-a-passo.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Protestar Dívida em Cartório</h3>
-                    <p class="card-description" style="font-size:13px;">Passo a passo completo no tabelionato.</p>
-                </a>
-                <a href="/quanto-custa-notificacao-extrajudicial-cartorio.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Quanto Custa Notificação em Cartório?</h3>
-                    <p class="card-description" style="font-size:13px;">Valores e prazos explicados.</p>
-                </a>
-                <a href="/como-fazer-autorizacao-viagem-menor.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Passo a Passo: Autorização de Viagem para Menor</h3>
-                    <p class="card-description" style="font-size:13px;">Documentos, cartórios e validade.</p>
-                </a>
-                <a href="/guia-idade-viagem-menor.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Regras de Idade para Viajar Sozinho</h3>
-                    <p class="card-description" style="font-size:13px;">Quando pode viajar sem autorização.</p>
-                </a>
-                <a href="/pais-separados-autorizacao-viagem.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Autorização de Viagem para Pais Separados</h3>
-                    <p class="card-description" style="font-size:13px;">Modelo para casos de divórcio.</p>
-                </a>
-                <a href="/multa-transito-como-recorrer.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Recorrer Multa de Trânsito no Detran</h3>
-                    <p class="card-description" style="font-size:13px;">Defesa prévia, JARI e recurso.</p>
-                </a>
-                <a href="/cancelar-smart-fit-guia-completo.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar Smart Fit sem Multa</h3>
-                    <p class="card-description" style="font-size:13px;">App, e-mail e carta formal.</p>
-                </a>
-                <a href="/nome-sujo-sem-dever.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Nome Sujo Indevidamente no Serasa</h3>
-                    <p class="card-description" style="font-size:13px;">Como contestar e limpar o nome.</p>
-                </a>
-                <a href="/reembolso-cancelamento-passagem.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Reembolso de Passagem Cancelada (Art. 740 CC)</h3>
-                    <p class="card-description" style="font-size:13px;">Modelo de notificação extrajudicial.</p>
-                </a>
-            </div>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Academia</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/cancelar-smart-fit-guia-completo.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar Smart Fit</h3>
-                    <p class="card-description" style="font-size:13px;">Pelo app, sem ir à loja. Multa, prazo e direitos.</p>
-                </a>
-                <a href="/cancelar-bluefit-guia-completo.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar Bluefit</h3>
-                    <p class="card-description" style="font-size:13px;">Guia completo: app, e-mail, sem ir à loja.</p>
-                </a>
-                <a href="/quanto-custa-cancelar-academia.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Quanto Custa Cancelar Academia?</h3>
-                    <p class="card-description" style="font-size:13px;">Multa, prazo, documentos e como evitar pagar a mais.</p>
-                </a>
-                <a href="/cancelar-academia-por-saude.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cancelar por Motivo de Saúde</h3>
-                    <p class="card-description" style="font-size:13px;">Sem multa. Atestado médico e documentos.</p>
-                </a>
-                <a href="/cancelar-academia-mudanca-cidade.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cancelar por Mudança de Cidade</h3>
-                    <p class="card-description" style="font-size:13px;">Sem multa se não houver unidade na nova cidade.</p>
-                </a>
-                <a href="/cancelar-academia-fidelidade-expirada.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Fidelidade Expirou? Cancele Sem Multa</h3>
-                    <p class="card-description" style="font-size:13px;">Após 12 meses, cancelamento livre.</p>
-                </a>
-            </div>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Operadoras (Internet e Celular)</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/cancelar-vivo-fibra-guia.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar Vivo Fibra</h3>
-                    <p class="card-description" style="font-size:13px;">Ligação, app ou carta. ANATEL garante 10 dias.</p>
-                </a>
-                <a href="/cancelar-claro-net-guia.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar Claro</h3>
-                    <p class="card-description" style="font-size:13px;">Internet, celular, TV. Pelo app ou ligação.</p>
-                </a>
-                <a href="/cancelar-tim-guia.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar TIM</h3>
-                    <p class="card-description" style="font-size:13px;">App Meu TIM, ligação ou carta formal.</p>
-                </a>
-                <a href="/cancelar-oi-guia.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar Oi</h3>
-                    <p class="card-description" style="font-size:13px;">Ligação 10315, app ou carta.</p>
-                </a>
-                <a href="/cancelar-sky-tv-guia.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Como Cancelar SKY TV</h3>
-                    <p class="card-description" style="font-size:13px;">Ligação, site ou carta formal.</p>
-                </a>
-                <a href="/operadora-nao-aceita-cancelamento.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Operadora Não Aceita Cancelamento</h3>
-                    <p class="card-description" style="font-size:13px;">Recusa é prática abusiva. Saiba como agir.</p>
-                </a>
-            </div>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Direitos do Consumidor</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/direitos-consumidor-guia-completo.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Direitos do Consumidor: Guia Completo</h3>
-                    <p class="card-description" style="font-size:13px;">CDC, cancelamento, cobrança indevida, troca, devolução.</p>
-                </a>
-                <a href="/cobranca-indevida-como-agir.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cobrança Indevida: Como Contestar</h3>
-                    <p class="card-description" style="font-size:13px;">Receba em dobro. CDC Art. 42.</p>
-                </a>
-                <a href="/nome-sujo-sem-dever.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Nome Sujo sem Dever? Limpe o Serasa</h3>
-                    <p class="card-description" style="font-size:13px;">Como limpar nome no Serasa e SPC.</p>
-                </a>
-                <a href="/cartao-clonado-como-agir.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cartão Clonado: Como Agir</h3>
-                    <p class="card-description" style="font-size:13px;">Bloquear, estornar e proteger seu crédito.</p>
-                </a>
-                <a href="/pix-errado-como-recuperar.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Pix Errado: Como Recuperar</h3>
-                    <p class="card-description" style="font-size:13px;">Enviou para conta errada? Saiba como recuperar.</p>
-                </a>
-                <a href="/direito-arrependimento-compra-online.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Direito de Arrependimento: 7 Dias</h3>
-                    <p class="card-description" style="font-size:13px;">Comprou online? 7 dias para devolver.</p>
-                </a>
-                <a href="/produto-defeituoso-troca-devolucao.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Produto com Defeito: Trocar ou Devolver</h3>
-                    <p class="card-description" style="font-size:13px;">Garantia legal, troca, devolução.</p>
-                </a>
-                <a href="/reajuste-abusivo-como-agir.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Reajuste Abusivo: Como Contestar</h3>
-                    <p class="card-description" style="font-size:13px;">Plano aumentou? Saiba contestar.</p>
-                </a>
-            </div>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Trânsito e Multas</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/multa-transito-como-recorrer.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Multa de Trânsito: Como Recorrer</h3>
-                    <p class="card-description" style="font-size:13px;">Defesa prévia, recursos, multas nulas.</p>
-                </a>
-                <a href="/quanto-custa-recorrer-multa.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Quanto Custa Recorrer?</h3>
-                    <p class="card-description" style="font-size:13px;">Gratuito na defesa prévia e JARI.</p>
-                </a>
-            </div>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Viagem e Aéreas</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/direitos-viajante-problemas-voo.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Direitos do Viajante</h3>
-                    <p class="card-description" style="font-size:13px;">Voo cancelado ou atrasado? Seus direitos.</p>
-                </a>
-                <a href="/cancelamento-por-doenca.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cancelar por Doença</h3>
-                    <p class="card-description" style="font-size:13px;">Academia, plano, curso, viagem. Sem multa.</p>
-                </a>
-                <a href="/cancelamento-por-falecimento.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cancelar por Falecimento</h3>
-                    <p class="card-description" style="font-size:13px;">Após morte do titular. Direitos da família.</p>
-                </a>
-            </div>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Energia, Água e Utilidades</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/conta-energia-alta-como-agir.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Conta de Energia Alta</h3>
-                    <p class="card-description" style="font-size:13px;">Como contestar na Aneel.</p>
-                </a>
-                <a href="/guia-cobranca-indevida-energia.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cobrança Indevida de Energia</h3>
-                    <p class="card-description" style="font-size:13px;">Conta errada, leitura estimada.</p>
-                </a>
-            </div>
-
-            <h3 style="font-size:18px; margin:24px 0 12px; color:var(--text-primary);">Outros</h3>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-                <a href="/cancelar-assinatura-streaming.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cancelar Assinatura: Netflix, Spotify</h3>
-                    <p class="card-description" style="font-size:13px;">Guia para cada serviço de streaming.</p>
-                </a>
-                <a href="/cancelar-plano-saude-guia-completo.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Cancelar Plano de Saúde</h3>
-                    <p class="card-description" style="font-size:13px;">Multa, carência, portabilidade.</p>
-                </a>
-                <a href="/emprestimo-consignado-indevido.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Empréstimo Consignado Indevido</h3>
-                    <p class="card-description" style="font-size:13px;">Desconto sem autorização? Como contestar.</p>
-                </a>
-                <a href="/seguradora-nao-paga-sinistro.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Seguradora Não Paga Sinistro</h3>
-                    <p class="card-description" style="font-size:13px;">Negativa de sinistro, prazos Susep.</p>
-                </a>
-                <a href="/black-friday-direitos-consumidor.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Black Friday: Direitos</h3>
-                    <p class="card-description" style="font-size:13px;">Desconto falso, preço inflado.</p>
-                </a>
-                <a href="/sobre-autoridade-documentos.html" class="card" style="text-decoration:none; padding:20px;">
-                    <h3 class="card-title" style="font-size:16px;">Sobre o CartasApp</h3>
-                    <p class="card-description" style="font-size:13px;">Referência em documentos jurídicos no Brasil.</p>
-                </a>
-            </div>
-        </div>
-    </section>
+  <!-- ===== Fechamento ===== -->
+  <section class="home-final">
+    <div class="home-shell">
+      <h2>Vai viajar com menor nas próximas semanas?</h2>
+      <p>Não deixe a autorização para a véspera: o reconhecimento de firma leva um dia útil em muitos cartórios. Gere agora, confira a prévia grátis e resolva com calma.</p>
+      <div class="home-cta-row">
+        <a class="home-btn home-btn--navy" href="/viagem.html">Gerar autorização — R$ 39,90</a>
+        <a class="home-btn home-btn--ghost" href="#documentos">Ver outros documentos</a>
+      </div>
+    </div>
+  </section>
+</main>
 
     <footer class="footer">
         <div class="container">
@@ -921,67 +533,5 @@
             </div>
         </div>
     </footer>
-
-    <script>
-        function toggleSection(gridId, btn) {
-            var grid = document.getElementById(gridId);
-            var hiddenCards = grid.querySelectorAll('.hidden-card');
-
-            if (btn.textContent.includes('Ver mais')) {
-                hiddenCards.forEach(function (card) { card.style.display = 'block'; card.classList.remove('hidden-card'); card.classList.add('visible-card'); });
-                btn.textContent = 'Mostrar menos';
-            } else {
-                var visibleCards = grid.querySelectorAll('.visible-card');
-                visibleCards.forEach(function (card) { card.style.display = 'none'; card.classList.add('hidden-card'); card.classList.remove('visible-card'); });
-                btn.textContent = 'Ver mais...';
-                grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            var searchInput = document.getElementById('searchInput');
-            var allCards = document.querySelectorAll('.card[data-search]');
-            var mainSections = document.querySelectorAll('section.category-section');
-            var subSections = document.querySelectorAll('div.category-section');
-
-            if (!searchInput) return;
-
-            searchInput.addEventListener('input', function () {
-                var searchTerm = this.value.toLowerCase().trim();
-                if (searchTerm === '') {
-                    allCards.forEach(function (card) {
-                        if (card.classList.contains('hidden-card')) card.style.display = 'none';
-                        else card.style.display = 'block';
-                    });
-                    mainSections.forEach(function (s) { s.style.display = 'block' });
-                    subSections.forEach(function (s) { s.style.display = 'block' });
-                    document.querySelectorAll('.show-more-btn').forEach(function (btn) { btn.style.display = 'block' });
-                    return;
-                }
-
-                document.querySelectorAll('.show-more-btn').forEach(function (btn) { btn.style.display = 'none' });
-
-                mainSections.forEach(function (s) { s.style.display = 'none' });
-                subSections.forEach(function (s) { s.style.display = 'none' });
-
-                allCards.forEach(function (card) {
-                    var searchData = (card.getAttribute('data-search') || '').toLowerCase();
-                    var cardTitle = card.querySelector('.card-title').textContent.toLowerCase();
-                    if (searchData.includes(searchTerm) || cardTitle.includes(searchTerm)) {
-                        card.style.display = 'block';
-                        var parent = card.parentElement;
-                        while (parent) {
-                            if (parent.classList && parent.classList.contains('category-section')) parent.style.display = 'block';
-                            parent = parent.parentElement;
-                        }
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-            });
-        });
-    </script>
-    <script src="/slugs.js"></script>
 </body>
-
 </html>
