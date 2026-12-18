@@ -211,7 +211,7 @@ function mostrarPrevia(titulo,paragrafos,fechamento){
  h.innerHTML='<h2 style="font-family:Georgia,serif;text-transform:uppercase;margin:0;font-size:18px;color:#14213D;">'+esc(titulo)+'</h2>';
  box.appendChild(h);
  paragrafos.forEach(function(p){var el=document.createElement('div');el.style.cssText="font-family:Georgia,serif;font-size:15px;line-height:1.65;text-align:justify;color:#14213D;margin:0 0 12pt 0;";el.innerHTML=p;box.appendChild(el);});
- if(fechamento){var s=document.createElement('div');s.style.cssText='margin-top:28px;text-align:center;font-family:Georgia,serif;font-size:15px;color:#14213D;white-space:pre-wrap;';s.textContent=fechamento;box.appendChild(s);}
+ if(fechamento){var s=document.createElement('div');s.style.cssText='margin-top:28px;text-align:center;font-family:Georgia,serif;font-size:15px;color:#14213D;white-space:pre-wrap;';s.innerHTML=fechamento.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^\s*_{10,}\s*$/gm,'<span class="preview-sig-line"></span>');box.appendChild(s);}
  document.getElementById('previewWrap').style.display='block';
  document.getElementById('paySection').style.display='block';
  previewGerada=true;
