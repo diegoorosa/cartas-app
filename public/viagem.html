@@ -518,6 +518,22 @@
             border-radius: 6px;
             border: 1px solid var(--border);
         }
+
+        /* Conversão 18/12/2026 — leva 1: hero curto no mobile, opcionais recolhidos, dead clicks */
+        .opt-toggle{display:inline-block;background:none;border:none;padding:8px 2px;font-size:13px;color:var(--accent-primary,#14213D);text-decoration:underline;cursor:pointer;text-align:left}
+        .radio-card input:checked + .radio-label{cursor:default;box-shadow:inset 0 0 0 2px #14213D}
+        .radio-card input:checked + .radio-label::after{content:"✓ selecionado";display:block;font-size:11px;font-weight:700;color:#14213D;margin-top:4px}
+        .step-item.completed{cursor:pointer}
+        .step-item:not(.completed){cursor:default}
+        @media (max-width:768px){
+            .hero{padding:18px 0 14px !important}
+            .hero .seal-hero{display:none !important}
+            .hero h1{font-size:26px !important;margin-bottom:8px !important}
+            .hero-subtitle{margin-bottom:12px !important}
+            .hero-dezembro,.hero-badges-wrap,.hero-compare,.hero-ssl{display:none !important}
+            .hero-price-card{margin-bottom:8px !important}
+            #formTrustHeader{display:none !important}
+        }
     </style>
 
     <style>
@@ -776,7 +792,7 @@
                         Gere o seu modelo de autorização em minutos. Pronto para viagens nacionais e internacionais.
                     </p>
 
-                    <div
+                    <div class="hero-dezembro"
                         style="max-width: 600px; margin: 0 auto 18px; padding: 10px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent-primary); border-radius: 8px; text-align: left; font-size: 13px; line-height: 1.5; color: var(--text-primary);">
                         <strong>Vai viajar em dezembro?</strong> O documento fica pronto em 3 minutos. O prazo real é o
                         <strong>reconhecimento de firma em cartório</strong> — entre 20 e 31/12 muitos atendem em
@@ -791,7 +807,7 @@
                             Prévia antes de pagar
                         </a>
                         <div
-                            style="font-size: 12px; display: inline-flex; align-items: center; gap: 6px; color: #14213D; background: #fef3c7; padding: 6px 10px; border-radius: 999px; border: 1px solid #fde68a;">
+                            style="font-size: 12px; display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); padding: 6px 2px; cursor: default;">
                             Pix ou Cartão via Mercado Pago
                         </div>
                     </div>
@@ -819,11 +835,11 @@
                         </div>
                     </div>
 
-                    <div style="text-align: center; margin-bottom: 12px; font-size: 11px; color: var(--text-muted);">
+                    <div class="hero-compare" style="text-align: center; margin-bottom: 12px; font-size: 11px; color: var(--text-muted);">
                         Advogado: R$ 250+ · Escritura em cartório: R$ 150+ · Modelo grátis: risco de erro · <strong
                             style="color: var(--text-primary);">Aqui: R$ 39,90</strong>
                     </div>
-                    <p style="text-align: center; margin: 0 0 16px; font-size: 12px; color: var(--text-secondary);">
+                    <p class="hero-compare" style="text-align: center; margin: 0 0 16px; font-size: 12px; color: var(--text-secondary);">
                         Além dos R$ 39,90, o cartório cobra o reconhecimento de firma: de R$ 8 a R$ 30 por assinatura (varia por estado). No total, geralmente de R$ 30 a R$ 112, conforme o número de assinaturas e vias.
                     </p>
 
@@ -837,7 +853,7 @@
                         </a>
                     </div>
 
-                    <p class="small" style="margin-top: 16px; color: #94a3b8; font-size: 12px;">
+                    <p class="small hero-ssl" style="margin-top: 16px; color: #94a3b8; font-size: 12px;">
                         Plataforma segura e criptografada (SSL).
                     </p>
 
@@ -916,7 +932,7 @@
 
                     <div class="card">
                         <div id="formArea">
-                            <div style="margin-bottom: 24px; text-align: center;">
+                            <div id="formTrustHeader" style="margin-bottom: 24px; text-align: center;">
                                 <div
                                     style="background: #f8fafc; color: #14213D; border: 1px solid #e2e8f0; padding: 10px 16px; border-radius: 10px; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 600; font-size: 13px;">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1470,11 +1486,15 @@
                     <div id="previewWrap"
                         style="display:none; margin-top:32px; padding-top:32px; border-top:1px dashed var(--border);">
 
-                        <div style="display:flex; align-items:center; gap:10px; margin-bottom: 16px;">
-                            <h2 class="section-title" style="margin:0; font-size: 22px; color: var(--text-primary);">
-                                Confira abaixo como ficou:
-                            </h2>
-                        </div>
+                        <p style="margin:0 0 12px; font-size: 15px; color: var(--text-secondary); cursor: default;">
+                            Confira abaixo como ficou o seu documento:
+                        </p>
+                        <button type="button"
+                            onclick="document.getElementById('paySection').scrollIntoView({behavior: 'smooth', block: 'center'});"
+                            class="btn btn-primary"
+                            style="width:100%; margin-bottom: 16px; background: #14213D; border-color: #14213D; font-size: 15px; padding: 14px; font-weight: 600;">
+                            FINALIZAR E BAIXAR DOCUMENTO (R$ 39,90)
+                        </button>
 
                         <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:12px; padding:24px; position:relative; user-select:none; -webkit-user-select:none; -ms-user-select:none;"
                             oncopy="return false" oncut="return false" oncontextmenu="return false">
@@ -2496,6 +2516,68 @@
         showStep(1, false);
         updateViagem('nacional');
         updateAcompVisibility('outro_responsavel');
+
+
+        // ========== CONVERSÃO LEVA 1 (18/12/2026) ==========
+        (function () {
+            // Mobile: "como funciona" vai para depois do formulário
+            try {
+                if (window.innerWidth <= 768) {
+                    var cf = document.querySelector('.como-funciona');
+                    var card = document.querySelector('#formArea') && document.getElementById('formArea').closest('.card');
+                    if (cf && card && card.parentNode) { cf.style.marginTop = '24px'; card.parentNode.insertBefore(cf, card.nextSibling); }
+                }
+            } catch (e) { }
+            // Campos opcionais recolhidos atrás de link que expande
+            var opcionais = [
+                ['menor_doc', '+ Adicionar CPF, RG ou certidão do menor (opcional)'],
+                ['acomp_cpf', '+ Adicionar CPF do acompanhante (opcional)'],
+                ['resp1_cpf', '+ Adicionar CPF do responsável (opcional)'],
+                ['resp2_cpf', '+ Adicionar CPF do responsável 2 (opcional)'],
+                ['telefone', '+ Adicionar WhatsApp (opcional)']
+            ];
+            opcionais.forEach(function (par) {
+                var el = document.getElementById(par[0]);
+                if (!el) return;
+                var col = el.closest('div');
+                if (!col || !col.parentNode) return;
+                var row = col.parentNode.classList && col.parentNode.classList.contains('input-row') ? col.parentNode : null;
+                var btn = document.createElement('button');
+                btn.type = 'button'; btn.className = 'opt-toggle'; btn.textContent = par[1];
+                btn.setAttribute('aria-expanded', 'false');
+                col.parentNode.insertBefore(btn, col);
+                function expandir(focar) {
+                    col.style.display = ''; if (row) row.style.gridTemplateColumns = '';
+                    btn.style.display = 'none'; btn.setAttribute('aria-expanded', 'true');
+                    if (focar) el.focus();
+                }
+                btn.addEventListener('click', function () { expandir(true); });
+                if (el.value && el.value.trim()) { expandir(false); }
+                else { col.style.display = 'none'; if (row) row.style.gridTemplateColumns = '1fr'; }
+                // Se o valor for restaurado depois (rascunho), expande sozinho
+                setTimeout(function () { if (el.value && el.value.trim() && col.style.display === 'none') expandir(false); }, 600);
+            });
+            // Card de tipo de viagem já selecionado: clicar rola até o nome do menor
+            ['v_nacional', 'v_internacional'].forEach(function (id) {
+                var radio = document.getElementById(id);
+                if (!radio) return;
+                var label = document.querySelector('label[for="' + id + '"]');
+                if (!label) return;
+                label.addEventListener('click', function () {
+                    if (radio.checked) {
+                        var alvo = document.getElementById('menor_nome');
+                        if (alvo) setTimeout(function () { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
+                    }
+                });
+            });
+            // Indicadores de passo: clicar volta para passo já concluído
+            document.querySelectorAll('.step-item').forEach(function (it) {
+                it.addEventListener('click', function () {
+                    var destino = parseInt(it.getAttribute('data-step'), 10);
+                    if (destino && destino < currentStep) { clearStepError(); showStep(destino); }
+                });
+            });
+        })();
 
         // ========== PREVIEW E PAGAMENTO ==========
         var btnPreview = document.getElementById('btnPreview');
