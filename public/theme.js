@@ -171,3 +171,58 @@ document.addEventListener('DOMContentLoaded', function () {
     new MutationObserver(limpar).observe(sheet, { childList: true, subtree: true });
   });
 });
+
+// --- Layout dos guias v2 (2026-12-18): marca a página de guia, monta o
+// hero dos guias novos (título solto) e injeta o índice lateral a partir
+// dos h2 do corpo. Só roda em página de guia; formulários, calculadoras,
+// viagem.html e home não são tocados.
+document.addEventListener('DOMContentLoaded', function () {
+  var container = document.querySelector('.article-page .article-container');
+  var isGuide = !!container;
+  if (!container) {
+    var loose = document.querySelector('.article-container > .article-title');
+    if (loose) {
+      container = loose.parentElement;
+      isGuide = true;
+      // Guias novos: breadcrumb + título soltos viram o hero navy.
+      if (!container.querySelector(':scope > .article-header')) {
+        var header = document.createElement('div');
+        header.className = 'article-header';
+        container.insertBefore(header, container.firstChild);
+        var node = header.nextSibling;
+        while (node && !node.classList.contains('article-body')) {
+          var next = node.nextSibling;
+          header.appendChild(node);
+          node = next;
+        }
+      }
+    }
+  }
+  if (!isGuide || !container) return;
+  document.body.classList.add('guide-v2');
+
+  var body = container.querySelector(':scope > .article-body');
+  if (!body) return;
+  var heads = body.querySelectorAll(':scope > h2');
+  if (heads.length < 3) return;
+
+  var aside = document.createElement('aside');
+  aside.className = 'guide-aside';
+  var nav = document.createElement('nav');
+  nav.className = 'guide-toc';
+  nav.setAttribute('aria-label', 'Índice do guia');
+  var h4 = document.createElement('h4');
+  h4.textContent = 'Neste guia';
+  nav.appendChild(h4);
+
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'secao-' + (i + 1);
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.trim();
+    nav.appendChild(a);
+  });
+  aside.appendChild(nav);
+  container.appendChild(aside);
+  container.classList.add('guide-grid');
+});

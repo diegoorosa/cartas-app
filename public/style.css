@@ -3708,3 +3708,447 @@ html[data-theme="dark"] #c_previewBox, html[data-theme="dark"] #ps_previewBox {
   margin-left: auto !important;
   margin-right: auto !important;
 }
+
+/* =========================================
+   LAYOUT GUIAS v2 (2026-12-18) — modelo aprovado pelo Diego
+   Editorial largo: hero navy, ficha-resposta, índice lateral.
+   Escopo: só páginas de guia (body.guide-v2 via theme.js, com
+   fallback :has). Formulários, calculadoras, viagem.html e home
+   não são alcançados. Bloco aditivo no fim da folha.
+   ========================================= */
+body.guide-v2,
+body:has(.article-page),
+body:has(.article-container > .article-title) {
+  background: #F2F4F8;
+}
+html[data-theme="dark"] body.guide-v2,
+html[data-theme="dark"] body:has(.article-page),
+html[data-theme="dark"] body:has(.article-container > .article-title) {
+  background: #0C1322;
+}
+
+/* --- Topbar navy nos guias; logo azul em chip branco (não some no navy) --- */
+body.guide-v2 .navbar,
+body:has(.article-page) .navbar,
+body:has(.article-container > .article-title) .navbar {
+  background: #14213D;
+  border-bottom: 0;
+  backdrop-filter: none;
+}
+body.guide-v2 .navbar .logo img,
+body:has(.article-page) .navbar .logo img,
+body:has(.article-container > .article-title) .navbar .logo img {
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+body.guide-v2 .navbar .logo span,
+body:has(.article-page) .navbar .logo span,
+body:has(.article-container > .article-title) .navbar .logo span {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+}
+body.guide-v2 .navbar .btn-theme,
+body:has(.article-page) .navbar .btn-theme,
+body:has(.article-container > .article-title) .navbar .btn-theme {
+  border-color: #33477A !important;
+  color: #fff !important;
+}
+body.guide-v2 .navbar .nav-link,
+body:has(.article-page) .navbar .nav-link {
+  color: #C9D4EA;
+}
+
+/* --- Shell largo --- */
+body.guide-v2 .article-page,
+body:has(.article-page) .article-page {
+  padding: 0;
+}
+body.guide-v2 .article-container,
+body:has(.article-page) .article-container,
+body:has(.article-container > .article-title) .article-container {
+  max-width: 1160px !important;
+  margin: 0 auto;
+  padding: 0 20px 70px;
+}
+body.guide-v2 .article-container.guide-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 44px;
+}
+@media (min-width: 1020px) {
+  body.guide-v2 .article-container.guide-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  body.guide-v2 .guide-grid > .article-header { grid-column: 1 / -1; }
+  body.guide-v2 .guide-grid > .article-body { grid-column: 1; min-width: 0; }
+  body.guide-v2 .guide-grid > .guide-aside { grid-column: 2; }
+}
+
+/* --- Hero navy full-bleed --- */
+body.guide-v2 .article-header,
+body:has(.article-page) .article-header {
+  background: #14213D;
+  color: #fff;
+  border-bottom: 4px solid #A33F1F;
+  margin: 0 calc(50% - 50vw) 0;
+  padding: 44px max(20px, calc(50vw - 580px)) 52px;
+}
+body.guide-v2 .article-container:has(> .article-body > .callout:first-child) .article-header,
+body:has(.article-page) .article-container:has(> .article-body > .callout:first-child) .article-header {
+  padding-bottom: 96px;
+}
+body.guide-v2 .article-back-link,
+body:has(.article-page) .article-back-link {
+  color: #C9A227;
+  font-weight: 700;
+}
+body.guide-v2 .article-eyebrow,
+body:has(.article-page) .article-eyebrow {
+  color: #C9A227;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+body.guide-v2 .article-eyebrow::before,
+body:has(.article-page) .article-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: #C9A227;
+  flex: none;
+}
+body.guide-v2 .article-title,
+body:has(.article-page) .article-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 5.4vw, 50px);
+  line-height: 1.12;
+  color: #fff;
+  max-width: 860px;
+  margin: 14px 0 18px;
+}
+body.guide-v2 .article-meta,
+body:has(.article-page) .article-meta {
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #D7E0F2;
+  font-size: 14px;
+}
+body.guide-v2 .article-meta > span:not(.article-meta-separator),
+body:has(.article-page) .article-meta > span:not(.article-meta-separator) {
+  border: 1px solid #33477A;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+body.guide-v2 .article-meta-separator,
+body:has(.article-page) .article-meta-separator { display: none; }
+body.guide-v2 .article-header .small a { color: #C9A227; }
+
+/* --- Corpo --- */
+body.guide-v2 .article-body,
+body:has(.article-page) .article-body {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #17202E;
+  padding-top: 36px;
+  counter-reset: guide-sec;
+}
+html[data-theme="dark"] body.guide-v2 .article-body,
+html[data-theme="dark"] body:has(.article-page) .article-body {
+  color: #E9EDF6;
+}
+body.guide-v2 .article-body > h2,
+body:has(.article-page) .article-body > h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 3.4vw, 32px);
+  line-height: 1.2;
+  color: inherit;
+  margin: 52px 0 16px;
+  scroll-margin-top: 84px;
+}
+body.guide-v2 .article-body > h2::before,
+body:has(.article-page) .article-body > h2::before {
+  counter-increment: guide-sec;
+  content: counter(guide-sec, decimal-leading-zero);
+  color: #8A6D0F;
+  font-size: .68em;
+  margin-right: 12px;
+  vertical-align: 3px;
+}
+html[data-theme="dark"] body.guide-v2 .article-body > h2::before,
+html[data-theme="dark"] body:has(.article-page) .article-body > h2::before {
+  color: #E3C565;
+}
+body.guide-v2 .article-body h3,
+body:has(.article-page) .article-body h3 { color: inherit; }
+body.guide-v2 .article-body strong,
+body:has(.article-page) .article-body strong { color: inherit; }
+body.guide-v2 .article-body a:not(.btn):not(.ca-btn),
+body:has(.article-page) .article-body a:not(.btn):not(.ca-btn) {
+  color: #1D3159;
+  text-decoration-color: #C9A227;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+html[data-theme="dark"] body.guide-v2 .article-body a:not(.btn):not(.ca-btn),
+html[data-theme="dark"] body:has(.article-page) .article-body a:not(.btn):not(.ca-btn) {
+  color: #A9C2EE;
+}
+body.guide-v2 .article-body li::marker,
+body:has(.article-page) .article-body li::marker { color: #C9A227; }
+
+/* --- Ficha "resposta direta" (callout) sobrepondo o hero --- */
+body.guide-v2 .article-body .callout,
+body:has(.article-page) .article-body .callout {
+  background: #fff;
+  border: 1px solid #D8DFEC;
+  border-left: 6px solid #C9A227;
+  border-radius: 8px;
+  padding: 24px 26px;
+  box-shadow: 0 8px 24px rgba(20, 33, 61, .10);
+  font-size: 17.5px;
+}
+html[data-theme="dark"] body.guide-v2 .article-body .callout,
+html[data-theme="dark"] body:has(.article-page) .article-body .callout {
+  background: #16203A;
+  border-color: #2C3854;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .40);
+}
+body.guide-v2 .article-body > .callout:first-child,
+body:has(.article-page) .article-body > .callout:first-child {
+  margin-top: -100px;
+  position: relative;
+  z-index: 2;
+}
+body.guide-v2 .article-body .callout p,
+body:has(.article-page) .article-body .callout p {
+  color: inherit !important;
+}
+body.guide-v2 .article-body .ca-intro-link a,
+body:has(.article-page) .article-body .ca-intro-link a {
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid #C9A227;
+}
+
+/* --- Tabelas --- */
+body.guide-v2 .article-body .table-wrap,
+body:has(.article-page) .article-body .table-wrap {
+  background: #fff;
+  border: 1px solid #D8DFEC;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+html[data-theme="dark"] body.guide-v2 .article-body .table-wrap,
+html[data-theme="dark"] body:has(.article-page) .article-body .table-wrap {
+  background: #16203A;
+  border-color: #2C3854;
+}
+body.guide-v2 .article-body table th,
+body:has(.article-page) .article-body table th {
+  background: #14213D !important;
+  color: #fff !important;
+  font-size: 13px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 14px 18px;
+}
+body.guide-v2 .article-body table td,
+body:has(.article-page) .article-body table td {
+  padding: 14px 18px;
+  color: inherit;
+  border-top: 1px solid #D8DFEC;
+}
+html[data-theme="dark"] body.guide-v2 .article-body table td,
+html[data-theme="dark"] body:has(.article-page) .article-body table td {
+  border-top-color: #2C3854;
+}
+body.guide-v2 .article-body table tr:nth-child(even) td,
+body:has(.article-page) .article-body table tr:nth-child(even) td {
+  background: #F4F6FA;
+}
+html[data-theme="dark"] body.guide-v2 .article-body table tr:nth-child(even) td,
+html[data-theme="dark"] body:has(.article-page) .article-body table tr:nth-child(even) td {
+  background: #131D33;
+}
+
+/* --- Card de produto (article-cta) navy sólido --- */
+body.guide-v2 .article-cta,
+body:has(.article-page) .article-cta {
+  background: #14213D;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  padding: 32px 30px;
+  text-align: left;
+}
+body.guide-v2 .article-cta h3,
+body:has(.article-page) .article-cta h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 3.2vw, 28px);
+  color: #fff;
+}
+body.guide-v2 .article-cta p,
+body:has(.article-page) .article-cta p { color: #C9D4EA; }
+body.guide-v2 .article-cta .btn,
+body:has(.article-page) .article-cta .btn {
+  background: #C9A227;
+  color: #14213D;
+  font-weight: 800;
+  border: 0;
+  border-radius: 8px;
+  width: auto;
+}
+body.guide-v2 .article-cta-secondary,
+body:has(.article-page) .article-cta-secondary {
+  background: #fff;
+  border: 1px solid #D8DFEC;
+  border-left: 6px solid #14213D;
+  border-radius: 8px;
+}
+html[data-theme="dark"] body.guide-v2 .article-cta-secondary,
+html[data-theme="dark"] body:has(.article-page) .article-cta-secondary {
+  background: #16203A;
+  border-color: #2C3854;
+  border-left-color: #C9A227;
+}
+body.guide-v2 .article-cta-urgent,
+body:has(.article-page) .article-cta-urgent {
+  background: #FFF4DC;
+  border: 1px solid #E5C877;
+  border-left: 6px solid #C9A227;
+  border-radius: 8px;
+  text-align: left;
+}
+html[data-theme="dark"] body.guide-v2 .article-cta-urgent,
+html[data-theme="dark"] body:has(.article-page) .article-cta-urgent {
+  background: #2A2110;
+  border-color: #5A4A1E;
+}
+
+/* --- Cards ca-doc / ca-seguro: raio e respiro do modelo --- */
+body.guide-v2 .article-body .ca-doc,
+body:has(.article-page) .article-body .ca-doc {
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(20, 33, 61, .08);
+}
+body.guide-v2 .article-body .ca-seguro,
+body:has(.article-page) .article-body .ca-seguro { border-radius: 10px; }
+
+/* --- FAQ elegante --- */
+body.guide-v2 .article-body .faq-item,
+body:has(.article-page) .article-body .faq-item {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #D8DFEC;
+  border-radius: 0;
+}
+html[data-theme="dark"] body.guide-v2 .article-body .faq-item,
+html[data-theme="dark"] body:has(.article-page) .article-body .faq-item {
+  border-bottom-color: #2C3854;
+}
+body.guide-v2 .article-body .faq-question,
+body:has(.article-page) .article-body .faq-question {
+  font-weight: 700;
+  font-size: 17.5px;
+  padding: 20px 40px 20px 0;
+  color: inherit;
+}
+body.guide-v2 .article-body .faq-answer,
+body:has(.article-page) .article-body .faq-answer {
+  color: inherit;
+  opacity: .88;
+  padding: 0 0 22px;
+}
+body.guide-v2 .article-body .faq-question .icon-plus,
+body:has(.article-page) .article-body .faq-question .icon-plus {
+  color: #8A6D0F;
+  font-size: 24px;
+}
+html[data-theme="dark"] body.guide-v2 .article-body .faq-question .icon-plus,
+html[data-theme="dark"] body:has(.article-page) .article-body .faq-question .icon-plus {
+  color: #E3C565;
+}
+
+/* --- Índice lateral (injetado pelo theme.js) --- */
+.guide-aside { display: none; }
+@media (min-width: 1020px) {
+  .guide-aside { display: block; padding-top: 36px; }
+  .guide-toc {
+    position: sticky;
+    top: 96px;
+    background: #fff;
+    border: 1px solid #D8DFEC;
+    border-radius: 8px;
+    padding: 22px;
+  }
+  html[data-theme="dark"] .guide-toc {
+    background: #16203A;
+    border-color: #2C3854;
+  }
+  .guide-toc h4 {
+    font-size: 12.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #46536A;
+    margin: 0 0 14px;
+  }
+  html[data-theme="dark"] .guide-toc h4 { color: #B3BDD1; }
+  .guide-toc a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 7px 0 7px 14px;
+    border-left: 2px solid #D8DFEC;
+  }
+  html[data-theme="dark"] .guide-toc a { border-left-color: #2C3854; }
+  .guide-toc a:hover { border-left-color: #C9A227; font-weight: 700; }
+}
+
+/* --- Rodapé navy nos guias --- */
+body.guide-v2 .footer,
+body:has(.article-page) .footer,
+body:has(.article-container > .article-title) .footer {
+  background: #14213D;
+  border-top: 0;
+  margin-top: 0;
+}
+body.guide-v2 .footer-content,
+body:has(.article-page) .footer-content { color: #93A5C9; }
+body.guide-v2 .footer-link,
+body:has(.article-page) .footer-link { color: #C9D4EA; }
+body.guide-v2 .footer .logo,
+body:has(.article-page) .footer .logo {
+  -webkit-text-fill-color: #fff;
+  color: #fff;
+  background: none;
+}
+
+/* --- Mobile --- */
+@media (max-width: 768px) {
+  body.guide-v2 .article-header,
+  body:has(.article-page) .article-header {
+    padding-top: 32px;
+    padding-bottom: 40px;
+  }
+  body.guide-v2 .article-container:has(> .article-body > .callout:first-child) .article-header,
+  body:has(.article-page) .article-container:has(> .article-body > .callout:first-child) .article-header {
+    padding-bottom: 84px;
+  }
+  body.guide-v2 .article-body > .callout:first-child,
+  body:has(.article-page) .article-body > .callout:first-child {
+    margin-top: -88px;
+  }
+  body.guide-v2 .article-body,
+  body:has(.article-page) .article-body {
+    font-size: 16.5px;
+    padding-top: 28px;
+  }
+  body.guide-v2 .article-cta,
+  body:has(.article-page) .article-cta { padding: 26px 22px; }
+  body.guide-v2 .article-cta .btn,
+  body:has(.article-page) .article-cta .btn { width: 100%; }
+}
