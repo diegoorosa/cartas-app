@@ -1527,6 +1527,7 @@
             LMRecovery.saveGeneratedDoc({ html: bodyHtml, payload: payload || null, meta: { type: (payload && payload.tipo) || slug || '', orderId: orderId || '', filename: filename } });
 
             localStorage.removeItem('pendingPayload');
+            try { localStorage.removeItem('viagem_form_v4'); } catch (e) { } // rascunho da viagem: compra concluída
 
             if (btnNovoDoc) {
                 btnNovoDoc.href = getPageUrl(slug);

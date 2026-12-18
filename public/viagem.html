@@ -520,6 +520,9 @@
         }
 
         /* Conversão 18/12/2026 — leva 1: hero curto no mobile, opcionais recolhidos, dead clicks */
+        .parentesco-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+        .parentesco-chip{border:1px solid var(--border,#cbd5e1);background:var(--card-bg,#fff);color:var(--text-primary,#14213D);border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer;min-height:44px}
+        .parentesco-chip.selecionado{background:#14213D;border-color:#14213D;color:#fff;font-weight:700}
         .opt-toggle{display:inline-block;background:none;border:none;padding:8px 2px;font-size:13px;color:var(--accent-primary,#14213D);text-decoration:underline;cursor:pointer;text-align:left}
         .radio-card input:checked + .radio-label{cursor:default;box-shadow:inset 0 0 0 2px #14213D}
         .radio-card input:checked + .radio-label::after{content:"✓ selecionado";display:block;font-size:11px;font-weight:700;color:#14213D;margin-top:4px}
@@ -1046,7 +1049,7 @@
                                     (Criança/Adolescente)</h2>
                                 <label class="label" for="menor_nome">Nome completo <span
                                         class="required-star">*</span></label>
-                                <input class="input input-icon input-icon-user" id="menor_nome"
+                                <input class="input input-icon input-icon-user" id="menor_nome" autocomplete="name"
                                     placeholder="Ex.: Ana Souza" />
 
                                 <div class="input-row">
@@ -1054,7 +1057,7 @@
                                         <label class="label" for="menor_nascimento">Data de nascimento <span
                                                 class="required-star">*</span></label>
                                         <input class="input input-icon input-icon-calendar" type="date"
-                                            id="menor_nascimento" required />
+                                            id="menor_nascimento" required autocomplete="bday" />
                                         <div id="err_menor_nascimento" class="small"
                                             style="display:none;color:#dc2626;margin-top:4px;font-weight:600;">Data de
                                             nascimento inválida.</div>
@@ -1187,7 +1190,7 @@
                                     <h3 style="font-size: 16px; margin-bottom: 12px;">Dados do Acompanhante</h3>
                                     <label class="label" for="acomp_nome">Nome completo <span
                                             class="required-star">*</span></label>
-                                    <input class="input input-icon input-icon-user" id="acomp_nome"
+                                    <input class="input input-icon input-icon-user" id="acomp_nome" autocomplete="name"
                                         placeholder="Ex.: Maria Souza" />
                                     <div class="input-row">
                                         <div>
@@ -1285,7 +1288,7 @@
                                         Responsável 1</h3>
                                     <label class="label" for="resp1_nome">Nome completo <span
                                             class="required-star">*</span></label>
-                                    <input class="input input-icon input-icon-user" id="resp1_nome"
+                                    <input class="input input-icon input-icon-user" id="resp1_nome" autocomplete="name"
                                         placeholder="Ex.: João Souza" />
                                     <div class="input-row">
                                         <div>
@@ -1316,7 +1319,7 @@
                                         Responsável 2</h3>
                                     <label class="label" for="resp2_nome">Nome completo <span
                                             class="required-star">*</span></label>
-                                    <input class="input input-icon input-icon-user" id="resp2_nome"
+                                    <input class="input input-icon input-icon-user" id="resp2_nome" autocomplete="name"
                                         placeholder="Ex.: Maria Souza" />
                                     <div class="input-row">
                                         <div>
@@ -2106,12 +2109,17 @@
                 if (el.type === 'checkbox') o[ids[i]] = el.checked;
                 else o[ids[i]] = el.value;
             }
-            localStorage.setItem(SAVE_KEY, JSON.stringify(o));
+            o._saved_at = Date.now();
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); } catch (e) { }
         }
 
         function loadForm() {
             try {
                 var o = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+                if (o._saved_at && (Date.now() - o._saved_at) > 7 * 24 * 60 * 60 * 1000) {
+                    localStorage.removeItem(SAVE_KEY);
+                    return;
+                }
                 for (var k in o) {
                     var el = document.getElementById(k);
                     if (!el) continue;
@@ -2577,6 +2585,75 @@
                     if (destino && destino < currentStep) { clearStepError(); showStep(destino); }
                 });
             });
+        })();
+
+
+        // ========== CONVERSÃO LEVA 2 (18/12/2026): parentesco por toque + e-mail sincronizado ==========
+        (function () {
+            var OPCOES = ['Pai', 'Mãe', 'Avô', 'Avó', 'Outro'];
+            ['acomp_parentesco', 'resp1_parentesco', 'resp2_parentesco'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (!el || !el.parentNode) return;
+                var wrap = document.createElement('div');
+                wrap.className = 'parentesco-chips';
+                wrap.setAttribute('role', 'group');
+                wrap.setAttribute('aria-label', 'Parentesco');
+                var livre = document.createElement('input');
+                livre.className = 'input';
+                livre.placeholder = 'Ex.: Tia, Tutor(a), Responsável legal';
+                livre.style.display = 'none';
+                livre.setAttribute('aria-label', 'Outro parentesco');
+                var chips = {};
+                function marcar(valor) {
+                    OPCOES.forEach(function (op) { chips[op].classList.toggle('selecionado', op === valor); });
+                }
+                function definir(valor) {
+                    if (el.tagName === 'SELECT') {
+                        var existe = Array.prototype.some.call(el.options, function (o) { return o.value === valor; });
+                        if (!existe && valor) { var opt = document.createElement('option'); opt.value = valor; opt.textContent = valor; el.appendChild(opt); }
+                    }
+                    el.value = valor;
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                OPCOES.forEach(function (op) {
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.className = 'parentesco-chip'; b.textContent = op;
+                    b.addEventListener('click', function () {
+                        marcar(op);
+                        if (op === 'Outro') { livre.style.display = ''; livre.focus(); definir(livre.value.trim()); }
+                        else { livre.style.display = 'none'; definir(op); }
+                    });
+                    chips[op] = b; wrap.appendChild(b);
+                });
+                livre.addEventListener('input', function () { definir(livre.value.trim()); });
+                el.parentNode.insertBefore(wrap, el);
+                el.parentNode.insertBefore(livre, el);
+                el.style.display = 'none';
+                el.setAttribute('aria-hidden', 'true');
+                el.tabIndex = -1;
+                // Sincroniza com valor restaurado do rascunho / padrão do select
+                function sincronizar() {
+                    var v = (el.value || '').trim();
+                    if (!v) return;
+                    if (OPCOES.indexOf(v) >= 0 && v !== 'Outro') { marcar(v); livre.style.display = 'none'; }
+                    else { marcar('Outro'); livre.style.display = ''; if (!livre.value) livre.value = v; }
+                }
+                sincronizar();
+                setTimeout(sincronizar, 700);
+            });
+            // E-mail do passo 3 acompanha o do passo 1 (editável; não sobrescreve edição manual)
+            var e1 = document.getElementById('email_passo1');
+            var e3 = document.getElementById('email');
+            if (e1 && e3) {
+                var ultimoSync = e3.value || '';
+                e1.addEventListener('input', function () {
+                    if (!e3.value || e3.value === ultimoSync) { e3.value = e1.value; ultimoSync = e1.value; }
+                });
+                setTimeout(function () {
+                    if (e1.value && !e3.value) { e3.value = e1.value; ultimoSync = e1.value; }
+                }, 700);
+            }
         })();
 
         // ========== PREVIEW E PAGAMENTO ==========
