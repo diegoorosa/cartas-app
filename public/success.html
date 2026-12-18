@@ -1266,6 +1266,11 @@
             "autorizacao-retirada-crianca-escola": "Autorização para Retirada de Criança na Escola",
             "termo-vistoria-imovel": "Termo de Vistoria de Imóvel",
             "pedido-demissao": "Pedido de Demissão",
+            "termo-entrega-chaves": "Termo de Entrega de Chaves",
+            "declaracao-renda-autonomo": "Declaração de Renda — Autônomo",
+            "declaracao-comparecimento": "Declaração de Comparecimento",
+            "declaracao-hipossuficiencia": "Declaração de Hipossuficiência",
+            "contrato-prestacao-servicos": "Contrato de Prestação de Serviços",
             "carta-cancelamento-smart-fit": "Carta de Cancelamento — Smart Fit",
             "carta-reclamacao-smart-fit-cobranca-indevida": "Reclamação por Cobrança Indevida — Smart Fit",
             "carta-cancelamento-bluefit": "Carta de Cancelamento — Bluefit",
@@ -1934,7 +1939,12 @@
                 'autorizacao-passeio-escolar': 14.90,
                 'autorizacao-retirada-crianca-escola': 14.90,
                 'termo-vistoria-imovel': 9.90,
-                'pedido-demissao': 9.90
+                'pedido-demissao': 9.90,
+                'termo-entrega-chaves': 9.90,
+                'declaracao-renda-autonomo': 9.90,
+                'declaracao-comparecimento': 9.90,
+                'declaracao-hipossuficiencia': 9.90,
+                'contrato-prestacao-servicos': 14.90
             };
 
             function precoDe(s) { return s.price || PRICE_MAP[s.slug] || PRICE_MAP['default']; }
@@ -1948,7 +1958,12 @@
                 'carta-bagagem': { url: '/bagagem.html', title: 'Reclamação de Bagagem', desc: 'Extraviada, danificada ou atrasada — indenização', price: 19.90 },
                 'notificacao-extrajudicial': { url: '/cobranca.html', title: 'Notificação Extrajudicial / Cobrança', desc: 'Constituição em mora formal com chave Pix', price: 9.90 },
                 'acordo-confissao-divida': { url: '/acordo-confissao-divida.html', title: 'Acordo e Confissão de Dívida', desc: 'Formalize o parcelamento com tabela de vencimentos', price: 14.90 },
-                'pedido-demissao': { url: '/pedido-demissao.html', title: 'Pedido de Demissão', desc: 'Carta formal com aviso prévio calculado', price: 9.90 }
+                'pedido-demissao': { url: '/pedido-demissao.html', title: 'Pedido de Demissão', desc: 'Carta formal com aviso prévio calculado', price: 9.90 },
+                'termo-entrega-chaves': { url: '/termo-entrega-chaves.html', title: 'Termo de Entrega de Chaves', desc: 'Entrega e devolução das chaves registradas por escrito', price: 9.90 },
+                'declaracao-renda-autonomo': { url: '/declaracao-renda-autonomo.html', title: 'Declaração de Renda — Autônomo', desc: 'Renda média mensal declarada sob as penas da lei', price: 9.90 },
+                'declaracao-comparecimento': { url: '/declaracao-comparecimento.html', title: 'Declaração de Comparecimento', desc: 'Comprove presença com data e horários', price: 9.90 },
+                'declaracao-hipossuficiencia': { url: '/declaracao-hipossuficiencia.html', title: 'Declaração de Hipossuficiência', desc: 'Justiça gratuita nos termos do CPC', price: 9.90 },
+                'contrato-prestacao-servicos': { url: '/contrato-prestacao-servicos.html', title: 'Contrato de Prestação de Serviços', desc: 'Objeto, valor, prazo e autonomia por escrito', price: 14.90 }
             };
 
             // Encontra o registro do slug comprado (se for do catálogo)
