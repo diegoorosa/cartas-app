@@ -75,6 +75,11 @@ const TITLE_MAP = {
     'distrato': 'Distrato de Contrato',
     'contrato-locacao-residencial': 'Contrato de Locação Residencial',
     'declaracao-residencia': 'Declaração de Residência',
+    'acordo-confissao-divida': 'Acordo e Confissão de Dívida',
+    'autorizacao-passeio-escolar': 'Autorização para Passeio Escolar',
+    'autorizacao-retirada-crianca-escola': 'Autorização para Retirada de Criança na Escola',
+    'termo-vistoria-imovel': 'Termo de Vistoria de Imóvel',
+    'pedido-demissao': 'Pedido de Demissão',
 };
 
 function tituloAmigavel(slug) {

@@ -843,6 +843,151 @@ function gerarReembolsoPassagem(p) {
     };
 }
 
+function escHtmlFrente2(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function parseNumFrente2(v) {
+    v = String(v || '').replace(/[^0-9,.-]/g, '');
+    if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(v); return isNaN(n) ? 0 : n;
+}
+function brlFrente2(n) {
+    return 'R$ ' + Number(n).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function dataBRFrente2(iso) {
+    if (!iso) return '____/____/________';
+    var p = String(iso).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+}
+function tabelaParcelasFrente2(valorTotal, numParcelas, dataPrimeiraISO) {
+    var base = Math.floor(valorTotal / numParcelas * 100) / 100;
+    var parcelas = []; var soma = 0;
+    var p = String(dataPrimeiraISO).split('-');
+    var ano = parseInt(p[0], 10), mes = parseInt(p[1], 10), dia = parseInt(p[2], 10);
+    for (var i = 0; i < numParcelas; i++) {
+        var valor = (i === numParcelas - 1) ? Math.round((valorTotal - soma) * 100) / 100 : base;
+        soma = Math.round((soma + valor) * 100) / 100;
+        var m = mes - 1 + i; var a = ano + Math.floor(m / 12); var mm = (m % 12) + 1;
+        var ultimoDia = new Date(a, mm, 0).getDate(); var d = Math.min(dia, ultimoDia);
+        parcelas.push({ numero: i + 1, valor: valor, vencimento: String(d).padStart(2, '0') + '/' + String(mm).padStart(2, '0') + '/' + a });
+    }
+    return parcelas;
+}
+
+function gerarAcordoConfissaoDivida(p) {
+    var total = parseNumFrente2(p.valor_total);
+    var n = Math.max(1, Math.min(120, parseInt(p.num_parcelas, 10) || 1));
+    var parcelas = tabelaParcelasFrente2(total, n, p.data_primeira);
+    var linhas = parcelas.map(function (x) {
+        return '<tr><td>' + x.numero + '</td><td>' + x.vencimento + '</td><td>' + brlFrente2(x.valor) + '</td></tr>';
+    }).join('');
+    var tabela = '<table style="width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;">'
+        + '<tr><th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Parcela</th>'
+        + '<th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Vencimento</th>'
+        + '<th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Valor</th></tr>' + linhas + '</table>';
+    return {
+        saudacao: 'ACORDO E CONFISSÃO DE DÍVIDA',
+        corpo_paragrafos: [
+            'Pelo presente instrumento particular, <strong>' + escHtmlFrente2(p.devedor_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.devedor_doc || '____________________') + ', doravante denominado(a) <strong>DEVEDOR(A)</strong>, reconhece e confessa dever a <strong>' + escHtmlFrente2(p.credor_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.credor_doc || '____________________') + ', doravante denominado(a) <strong>CREDOR(A)</strong>, a quantia líquida e certa de <strong>' + brlFrente2(total) + '</strong>, originada de ' + escHtmlFrente2(p.origem) + '.',
+            '<strong>Cláusula 1ª — Do pagamento.</strong> O(A) DEVEDOR(A) pagará a dívida em ' + n + ' parcela(s) mensal(is) e sucessiva(s), conforme a tabela abaixo, por Pix, transferência ou outro meio combinado entre as partes, valendo o comprovante como recibo de cada parcela:' + tabela,
+            '<strong>Cláusula 2ª — Do atraso.</strong> O atraso no pagamento de qualquer parcela sujeitará o(a) DEVEDOR(A) a multa de ' + escHtmlFrente2(p.multa_pct || '2') + '% sobre o valor em atraso, juros de mora de ' + escHtmlFrente2(p.juros_pct || '1') + '% ao mês e atualização monetária pelo IPCA, contados do vencimento até o efetivo pagamento.',
+            '<strong>Cláusula 3ª — Do vencimento antecipado.</strong> O atraso superior a 30 (trinta) dias em qualquer parcela torna vencidas antecipadamente todas as parcelas restantes, podendo o(a) CREDOR(A) cobrar o saldo total de uma só vez.',
+            '<strong>Cláusula 4ª — Da quitação.</strong> Pagas todas as parcelas, o(a) CREDOR(A) dará plena e geral quitação da dívida aqui confessada, nada mais podendo reclamar a esse título.',
+            '<strong>Cláusula 5ª — Disposições gerais.</strong> A presente confissão não importa novação da dívida original. Assinado pelo(a) DEVEDOR(A) e por duas testemunhas, este instrumento constitui título executivo extrajudicial, nos termos do art. 784, III, do Código de Processo Civil. Fica eleito o foro da comarca de ' + escHtmlFrente2(p.cidade) + ' para dirimir qualquer questão decorrente deste acordo.'
+        ],
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.devedor_nome || 'Devedor(a)') + ' (Devedor(a))\n\n\n___________________________________\n' + (p.credor_nome || 'Credor(a)') + ' (Credor(a))'
+            + '\n\n\n___________________________________\nTestemunha 1: ' + (p.testemunha1 || '____________________')
+            + '\n\n\n___________________________________\nTestemunha 2: ' + (p.testemunha2 || '____________________')
+    };
+}
+
+function gerarAutorizacaoPasseioEscolar(p) {
+    var paragrafos = [
+        'Eu, <strong>' + escHtmlFrente2(p.responsavel_nome) + '</strong>, inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.responsavel_doc || '____________________') + ', na qualidade de ' + escHtmlFrente2(p.parentesco) + ' e responsável legal, <strong>AUTORIZO</strong> a participação de <strong>' + escHtmlFrente2(p.crianca_nome) + '</strong>'
+        + (p.crianca_nascimento ? ', nascido(a) em ' + dataBRFrente2(p.crianca_nascimento) : '')
+        + (p.turma ? ', aluno(a) da turma ' + escHtmlFrente2(p.turma) : '')
+        + ', no passeio escolar organizado pela <strong>' + escHtmlFrente2(p.escola) + '</strong>, com destino a <strong>' + escHtmlFrente2(p.destino) + '</strong>, no dia <strong>' + dataBRFrente2(p.data_passeio) + '</strong>'
+        + (p.horario_saida ? ', com saída às ' + escHtmlFrente2(p.horario_saida) : '')
+        + (p.horario_retorno ? ' e retorno previsto às ' + escHtmlFrente2(p.horario_retorno) : '') + '.',
+        'Autorizo, ainda, o transporte da criança no veículo contratado pela escola para o trajeto de ida e volta, bem como a adoção das providências urgentes de saúde que se fizerem necessárias durante o passeio, devendo a escola me comunicar imediatamente pelo telefone ' + escHtmlFrente2(p.telefone_emergencia) + '.'
+    ];
+    if (p.observacoes) paragrafos.push('<strong>Observações de saúde:</strong> ' + escHtmlFrente2(p.observacoes));
+    paragrafos.push('Declaro estar ciente das informações do passeio repassadas pela escola e de que esta autorização vale exclusivamente para a atividade e a data acima indicadas, não transferindo guarda nem autorizando viagem diversa.');
+    return {
+        saudacao: 'AUTORIZAÇÃO PARA PASSEIO ESCOLAR',
+        corpo_paragrafos: paragrafos,
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.responsavel_nome || 'Responsável') + '\n(' + (p.parentesco || 'responsável legal') + ' / responsável legal)\nTelefone: ' + (p.telefone_emergencia || '')
+    };
+}
+
+function gerarAutorizacaoRetiradaCriancaEscola(p) {
+    var validade = p.validade_tipo === 'dia'
+        ? 'exclusivamente no dia <strong>' + dataBRFrente2(p.data_inicio) + '</strong>'
+        : 'no período de <strong>' + dataBRFrente2(p.data_inicio) + '</strong>' + (p.data_fim ? ' a <strong>' + dataBRFrente2(p.data_fim) + '</strong>' : ' até comunicação escrita em contrário');
+    var paragrafos = [
+        'Eu, <strong>' + escHtmlFrente2(p.responsavel_nome) + '</strong>, inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.responsavel_doc || '____________________') + ', na qualidade de ' + escHtmlFrente2(p.parentesco) + ' e responsável legal, <strong>AUTORIZO</strong> a <strong>' + escHtmlFrente2(p.escola) + '</strong> a entregar <strong>' + escHtmlFrente2(p.crianca_nome) + '</strong>'
+        + (p.turma ? ', aluno(a) da turma ' + escHtmlFrente2(p.turma) : '')
+        + ', a <strong>' + escHtmlFrente2(p.autorizado_nome) + '</strong>, inscrito(a) sob o documento nº ' + escHtmlFrente2(p.autorizado_doc) + ', ' + escHtmlFrente2(p.autorizado_parentesco) + ' da criança'
+        + (p.autorizado_telefone ? ', telefone ' + escHtmlFrente2(p.autorizado_telefone) : '') + ', ' + validade + '.',
+        'A pessoa autorizada deverá apresentar documento de identidade na retirada. Em caso de dúvida, a escola poderá confirmar comigo pelo telefone ' + escHtmlFrente2(p.telefone_emergencia) + ' antes da entrega.'
+    ];
+    if (p.observacoes) paragrafos.push('<strong>Observações:</strong> ' + escHtmlFrente2(p.observacoes));
+    paragrafos.push('Esta autorização pode ser revogada por mim a qualquer momento, mediante comunicação escrita à escola, e não transfere guarda nem poder familiar.');
+    return {
+        saudacao: 'AUTORIZAÇÃO PARA RETIRADA DE CRIANÇA NA ESCOLA',
+        corpo_paragrafos: paragrafos,
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.responsavel_nome || 'Responsável') + '\n(' + (p.parentesco || 'responsável legal') + ' / responsável legal)\nTelefone: ' + (p.telefone_emergencia || '')
+    };
+}
+
+function gerarTermoVistoriaImovel(p) {
+    var tipo = p.tipo_vistoria === 'saida' ? 'saída (devolução do imóvel)' : 'entrada (entrega das chaves ao locatário)';
+    var linhas = String(p.descricao_comodos || '').split('\n').filter(function (x) { return x.trim(); })
+        .map(function (x) { return '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;">' + escHtmlFrente2(x.trim()) + '</td></tr>'; }).join('');
+    var paragrafos = [
+        'As partes abaixo assinadas, <strong>' + escHtmlFrente2(p.locador_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.locador_doc || '____________________') + ', doravante <strong>LOCADOR(A)</strong>, e <strong>' + escHtmlFrente2(p.locatario_nome) + '</strong>, inscrito(a) sob o CPF/CNPJ nº ' + escHtmlFrente2(p.locatario_doc || '____________________') + ', doravante <strong>LOCATÁRIO(A)</strong>, registram neste termo a vistoria de <strong>' + tipo + '</strong> do imóvel situado em <strong>' + escHtmlFrente2(p.imovel_endereco) + '</strong>, realizada em <strong>' + dataBRFrente2(p.data_vistoria) + '</strong>.',
+        '<strong>Estado do imóvel, cômodo a cômodo:</strong><table style="width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;">' + linhas + '</table>'
+    ];
+    if (p.chaves) paragrafos.push('<strong>Chaves e controles:</strong> ' + escHtmlFrente2(p.chaves) + '.');
+    var med = [];
+    if (p.leitura_agua) med.push('água: ' + escHtmlFrente2(p.leitura_agua));
+    if (p.leitura_luz) med.push('luz: ' + escHtmlFrente2(p.leitura_luz));
+    if (med.length) paragrafos.push('<strong>Leitura dos medidores:</strong> ' + med.join('; ') + '.');
+    if (p.observacoes) paragrafos.push('<strong>Observações:</strong> ' + escHtmlFrente2(p.observacoes));
+    paragrafos.push(p.tipo_vistoria === 'saida'
+        ? 'As partes declaram que o estado acima foi conferido em conjunto na devolução do imóvel, servindo este termo, comparado à vistoria de entrada, para apuração de eventuais danos além do desgaste do uso normal (Lei nº 8.245/1991, art. 23, III).'
+        : 'As partes declaram que o estado acima foi conferido em conjunto na entrega das chaves, comprometendo-se o(a) LOCATÁRIO(A) a devolver o imóvel no mesmo estado, salvo as deteriorações decorrentes do uso normal (Lei nº 8.245/1991, art. 23, III).');
+    return {
+        saudacao: 'TERMO DE VISTORIA DE IMÓVEL',
+        corpo_paragrafos: paragrafos,
+        fechamento: (p.cidade || 'Local') + ', ' + getTodaySimple() + '.\n\n\n___________________________________\n' + (p.locador_nome || 'Locador(a)') + ' (Locador(a))\n\n\n___________________________________\n' + (p.locatario_nome || 'Locatário(a)') + ' (Locatário(a))'
+    };
+}
+
+function gerarPedidoDemissao(p) {
+    var aviso;
+    if (p.aviso_opcao === 'cumprir') {
+        var d = new Date(p.data_carta + 'T12:00:00');
+        d.setDate(d.getDate() + 30);
+        var ultimo = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+        aviso = 'Cumprirei o aviso prévio de 30 (trinta) dias, contados a partir do dia seguinte ao desta carta, sendo meu último dia de trabalho <strong>' + ultimo + '</strong>, nos termos do art. 487, II, da CLT.';
+    } else if (p.aviso_opcao === 'pedir-dispensa') {
+        aviso = 'Solicito, respeitosamente, a dispensa do cumprimento do aviso prévio de 30 (trinta) dias, ficando no aguardo da confirmação da empresa por escrito.';
+    } else {
+        aviso = 'Comunico que não cumprirei o aviso prévio, estando ciente de que a empresa poderá descontar os salários correspondentes ao período, nos termos do art. 487, § 2º, da CLT.';
+    }
+    return {
+        saudacao: 'PEDIDO DE DEMISSÃO',
+        corpo_paragrafos: [
+            'À <strong>' + escHtmlFrente2(p.empresa_nome) + '</strong>' + (p.empresa_doc ? ', inscrita no CNPJ sob o nº ' + escHtmlFrente2(p.empresa_doc) : '') + '.',
+            'Eu, <strong>' + escHtmlFrente2(p.empregado_nome) + '</strong>, inscrito(a) no CPF sob o nº ' + escHtmlFrente2(p.empregado_doc || '____________________') + (p.cargo ? ', ocupante do cargo de ' + escHtmlFrente2(p.cargo) : '') + ', venho, por meio desta, comunicar meu <strong>pedido de demissão</strong> e a rescisão do meu contrato de trabalho' + (p.motivo ? ', por ' + escHtmlFrente2(String(p.motivo).replace(/\.$/, '')) : '') + '.',
+            aviso,
+            'Solicito o pagamento das verbas rescisórias e a entrega dos documentos da rescisão no prazo legal de até 10 (dez) dias contados do término do contrato (CLT, art. 477, § 6º). Agradeço a oportunidade e o período de trabalho na empresa.'
+        ],
+        fechamento: (p.cidade || 'Local') + ', ' + dataBRFrente2(p.data_carta) + '.\n\n\n___________________________________\n' + (p.empregado_nome || 'Empregado(a)') + '\n\n\nRecebido em ____/____/________\n\n___________________________________\n' + (p.empresa_nome || 'Empresa')
+    };
+}
+
 async function gerarConsumoGenerico(p, tipo, slug) {
     // Prioridade: nome da academia digitado > entidade (vem do frontend via slugs.js brand) > empresa > loja > slug
     let empresa = (p.nome_academia || p.entidade || p.empresa || p.loja || '').trim();
@@ -1151,6 +1296,16 @@ exports.handler = async function(event) {
             output = gerarLocacao(p);
         } else if (tipo === 'declaracao_residencia') {
             output = gerarDeclaracaoResidencia(p);
+        } else if (tipo === 'acordo-confissao-divida') {
+            output = gerarAcordoConfissaoDivida(p);
+        } else if (tipo === 'autorizacao-passeio-escolar') {
+            output = gerarAutorizacaoPasseioEscolar(p);
+        } else if (tipo === 'autorizacao-retirada-crianca-escola') {
+            output = gerarAutorizacaoRetiradaCriancaEscola(p);
+        } else if (tipo === 'termo-vistoria-imovel') {
+            output = gerarTermoVistoriaImovel(p);
+        } else if (tipo === 'pedido-demissao') {
+            output = gerarPedidoDemissao(p);
         } else {
             const r = await gerarConsumoGenerico(p, tipo, slug);
             output = r.doc;
