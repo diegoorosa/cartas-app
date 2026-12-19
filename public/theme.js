@@ -226,3 +226,48 @@ document.addEventListener('DOMContentLoaded', function () {
   container.appendChild(aside);
   container.classList.add('guide-grid');
 });
+
+// --- Botão de tema em todas as páginas (2026-12-19) ---
+// Páginas sem botão no HTML ganham um idêntico ao padrão (.btn-theme 🌙)
+// dentro da .nav-actions da topbar; sem topbar, botão fixo no canto.
+// Não toca formulário, checkout nem checkbox: só adiciona o botão no header.
+document.addEventListener('DOMContentLoaded', function () {
+  function icone() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+  }
+  var existentes = document.querySelectorAll('.btn-theme, .hv-themebtn, [onclick*="toggleTheme"]');
+  existentes.forEach(function (b) { b.textContent = icone(); });
+  if (existentes.length) {
+    existentes.forEach(function (b) {
+      b.addEventListener('click', function () {
+        setTimeout(function () {
+          existentes.forEach(function (x) { x.textContent = icone(); });
+        }, 0);
+      });
+    });
+    return;
+  }
+  var btn = document.createElement('button');
+  btn.className = 'btn-theme';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Alternar tema');
+  btn.textContent = icone();
+  btn.style.cssText = 'background: transparent; border: 1px solid var(--border, #e2e8f0); color: var(--text-primary, inherit); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-size: 16px; flex: none;';
+  btn.addEventListener('click', function () {
+    toggleTheme();
+    btn.textContent = icone();
+  });
+  var destino = document.querySelector('.nav-actions') ||
+    document.querySelector('.hv-topbar-in') ||
+    document.querySelector('.navbar-content');
+  if (destino) {
+    destino.appendChild(btn);
+  } else {
+    btn.style.position = 'fixed';
+    btn.style.top = '12px';
+    btn.style.right = '12px';
+    btn.style.zIndex = '9999';
+    btn.style.background = 'var(--bg-card, var(--bg, #fff))';
+    document.body.appendChild(btn);
+  }
+});
