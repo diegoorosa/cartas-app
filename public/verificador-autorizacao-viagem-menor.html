@@ -11,7 +11,7 @@
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments);};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","u4x90t35gk");</script>
 <style>
 .auth-box{background:var(--bg-secondary);border:1px solid var(--border);border-left:5px solid #1e3a5f;padding:20px;border-radius:10px;margin:24px 0}
-.auth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.auth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;margin:18px 0}
 .auth-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:18px}
 .auth-card h3{margin-top:0} .auth-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
 .auth-table th,.auth-table td{border:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}
@@ -22,22 +22,40 @@
 .verif label{display:block;font-weight:700;margin:18px 0 8px} .verif select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--border);background:var(--bg-primary);color:var(--text-primary);font-size:16px}
 .verif button{margin-top:22px;width:100%;padding:15px;border:0;border-radius:999px;background:#1e3a5f;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
 #resultado{display:none;margin-top:24px} .fonte{font-size:14px;color:var(--text-secondary)}
+html,body{overflow-x:hidden;max-width:100%}
+.article-container,.article-body,.auth-box,.verif{box-sizing:border-box;max-width:100%;min-width:0}
+.auth-box,.verif,.auth-cta a{overflow-wrap:break-word}
+.verif select{box-sizing:border-box;max-width:100%;appearance:none;-webkit-appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231e3a5f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px}
+html[data-theme="dark"] .verif select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.verif select:focus-visible,.verif button:focus-visible,.btn-theme:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.verif select[aria-invalid="true"]{border-color:#dc2626;box-shadow:0 0 0 1px #dc2626}
+.campo-erro{display:none;color:#b91c1c;font-size:14px;font-weight:600;margin:6px 0 0}
+html[data-theme="dark"] .campo-erro{color:#fca5a5}
+.form-erro{display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:12px 14px;margin-top:18px;font-weight:600}
+html[data-theme="dark"] .form-erro{background:#450a0a;border-color:#7f1d1d;color:#fecaca}
+.resumo-respostas{background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:16px 0}
+.resumo-respostas h3{margin-top:0}.resumo-respostas ul{margin-bottom:0}
+.btn-theme{width:44px!important;height:44px!important;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+html[data-theme="dark"] .btn-theme{background:#1e293b!important;border-color:#94a3b8!important;color:#f8fafc!important}
+html[data-theme="dark"] .auth-main{background:#2563eb;color:#fff!important}
+html[data-theme="dark"] .verif button{background:#2563eb}
+@media(max-width:560px){.auth-box{padding:16px}.auth-cta a{flex:1 1 100%;text-align:center;box-sizing:border-box}}
 </style></head><body>
 <nav class="navbar"><div class="container"><div class="navbar-content" style="display:flex;justify-content:space-between;align-items:center;height:60px">
 <a href="/" class="logo" style="display:flex;align-items:center;gap:10px;text-decoration:none"><picture><source srcset="/logo.avif" type="image/avif"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="CartasApp" style="height:42px;width:auto"></picture><span style="font-weight:800;font-size:20px;color:var(--text-primary)">CartasApp</span></a>
-<div class="nav-actions"><button class="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema" style="background:transparent;border:1px solid var(--border);color:var(--text-primary);width:38px;height:38px;border-radius:50%;cursor:pointer">🌙</button></div>
+<div class="nav-actions"><button class="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema" style="background:transparent;border:1px solid var(--border);color:var(--text-primary);width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;cursor:pointer">🌙</button></div>
 </div></div></nav>
 <section class="article-page"><div class="article-container"><div class="article-header"><a href="/" class="article-back-link">← Voltar ao início</a>
 <p class="article-eyebrow">Ferramenta gratuita · Viagem de menor</p><h1 class="article-title">Precisa ou não precisa de autorização de viagem?</h1>
 <div class="article-meta"><p class="small">Atualizado em 19 de dezembro de 2026 • Fontes oficiais conferidas • Conteúdo informativo, não é consultoria jurídica</p></div></div>
 <div class="article-body"><div class="auth-box"><p style="margin:0"><strong>Resposta em menos de 1 minuto, sem cadastro e sem pedir CPF da criança.</strong> Informe idade, destino, acompanhante e hospedagem. O verificador indica o documento provável, quem assina e o checklist. Ele não substitui a conferência da Polícia Federal, da companhia, do hotel ou de decisão judicial existente.</p></div>
-<form class="verif" id="verif">
-<label for="idade">Idade na data da viagem</label><select id="idade" required><option value="">Selecione</option><option value="0-15">0 a 15 anos</option><option value="16-17">16 ou 17 anos</option><option value="18">18 anos ou mais</option></select>
-<label for="destino">Destino</label><select id="destino" required><option value="">Selecione</option><option value="nacional">Dentro do Brasil</option><option value="internacional">Fora do Brasil</option></select>
-<label for="companhia">Com quem vai viajar?</label><select id="companhia" required><option value="">Selecione</option><option value="ambos">Com pai e mãe / ambos responsáveis</option><option value="um">Com apenas um dos pais ou responsáveis</option><option value="parente">Com avós, tios ou irmão maior de 18 anos</option><option value="terceiro">Com terceiro, escola, excursão ou amigo da família</option><option value="sozinho">Sozinho / desacompanhado</option></select>
-<label for="hotel">Vai se hospedar em hotel, pousada ou similar sem os pais?</label><select id="hotel" required><option value="">Selecione</option><option value="nao">Não</option><option value="sim">Sim</option></select>
-<label for="conflito">Existe recusa de um dos pais, pai/mãe não localizado ou decisão judicial restringindo viagem?</label><select id="conflito" required><option value="">Selecione</option><option value="nao">Não</option><option value="sim">Sim / não sei</option></select>
-<button type="submit">Ver o que eu preciso →</button></form>
+<form class="verif" id="verif" novalidate>
+<label for="idade">Idade na data da viagem</label><select id="idade" required aria-describedby="erro-idade"><option value="">Selecione</option><option value="0-15">0 a 15 anos</option><option value="16-17">16 ou 17 anos</option><option value="18">18 anos ou mais</option></select><p class="campo-erro" id="erro-idade" role="alert"></p>
+<label for="destino">Destino</label><select id="destino" required aria-describedby="erro-destino"><option value="">Selecione</option><option value="nacional">Dentro do Brasil</option><option value="internacional">Fora do Brasil</option></select><p class="campo-erro" id="erro-destino" role="alert"></p>
+<label for="companhia">Com quem vai viajar?</label><select id="companhia" required aria-describedby="erro-companhia"><option value="">Selecione</option><option value="ambos">Com pai e mãe / ambos responsáveis</option><option value="um">Com apenas um dos pais ou responsáveis</option><option value="parente">Com avós, tios ou irmão maior de 18 anos</option><option value="terceiro">Com terceiro, escola, excursão ou amigo da família</option><option value="sozinho">Sozinho / desacompanhado</option></select><p class="campo-erro" id="erro-companhia" role="alert"></p>
+<label for="hotel">Vai se hospedar em hotel, pousada ou similar sem os pais?</label><select id="hotel" required aria-describedby="erro-hotel"><option value="">Selecione</option><option value="nao">Não</option><option value="sim">Sim</option></select><p class="campo-erro" id="erro-hotel" role="alert"></p>
+<label for="conflito">Existe recusa de um dos pais, pai/mãe não localizado ou decisão judicial restringindo viagem?</label><select id="conflito" required aria-describedby="erro-conflito"><option value="">Selecione</option><option value="nao">Não</option><option value="sim">Sim / não sei</option></select><p class="campo-erro" id="erro-conflito" role="alert"></p>
+<div class="form-erro" id="form-erro" role="alert" tabindex="-1"></div><button type="submit">Ver o que eu preciso →</button></form>
 <div id="resultado" class="auth-box" aria-live="polite"></div>
 <h2>Como o verificador decide</h2><p>Viagem nacional segue principalmente o art. 83 do ECA e a Resolução CNJ nº 295/2019: menor de 16 anos fora da comarca de residência precisa de autorização quando desacompanhado ou com terceiro, com dispensa para ascendente ou parente colateral até o terceiro grau maior de 18 anos, desde que o parentesco seja comprovado documentalmente. Viagem internacional segue o art. 84 do ECA e a Resolução CNJ nº 131/2011, com consentimento de quem não viaja.</p>
 <p>Hospedagem é outra camada: o art. 82 do ECA trata de hospedagem de criança ou adolescente desacompanhado dos pais ou responsável. Mesmo quando a viagem dispensa autorização, o hotel pode exigir autorização de hospedagem.</p>
@@ -54,17 +72,112 @@
 <p>Este site não presta aconselhamento jurídico. Aviso Legal: o CartasApp é uma ferramenta tecnológica privada para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos documentos oficiais e não possuímos qualquer vínculo com o Governo, Polícia Federal, Tribunais ou Cartórios. Formulários oficiais podem ser obtidos gratuitamente nos respectivos órgãos.</p>
 <p style="margin-top:10px">CartasApp &copy; 2026 &middot; <a href="/termos.html" class="footer-link">Termos de Uso</a> &middot; <a href="/privacidade.html" class="footer-link">Política de Privacidade</a> &middot; <a href="/sobre.html" class="footer-link">Sobre</a> &middot; <a href="/blog.html" class="footer-link">Central de Ajuda</a></p>
 </div></div></footer><script>
-document.getElementById('verif').addEventListener('submit',function(e){e.preventDefault();
-var idade=document.getElementById('idade').value,dest=document.getElementById('destino').value,comp=document.getElementById('companhia').value,hotel=document.getElementById('hotel').value,conflito=document.getElementById('conflito').value;
-var titulo='',texto='',check='';
-if(conflito==='sim'){titulo='Procure a via judicial antes de comprar ou embarcar';texto='Recusa, genitor não localizado ou restrição judicial não se resolve com modelo em cartório. Pode ser necessário suprimento judicial da autorização. Não assine pelo outro genitor.';}
-else if(idade==='18'){titulo='Não precisa de autorização de viagem de menor';texto='Com 18 anos completos na data da viagem, valem as regras comuns de documento e embarque do destino.';}
-else if(dest==='nacional'&&idade==='16-17'){titulo='Em regra, não precisa de autorização para viajar no Brasil';texto='Aos 16 e 17 anos, a viagem nacional não exige autorização dos pais pela regra geral. Leve documento oficial com foto e confira a regra da companhia, principalmente em serviço de menor desacompanhado.';}
-else if(comp==='ambos'){titulo='Em regra, não precisa de autorização escrita';texto='Viajando com ambos os pais ou responsáveis legais, leve os documentos de todos e, no exterior, passaporte ou documento aceito pelo destino. Decisão judicial em contrário muda o caso.';}
-else if(dest==='nacional'&&comp==='parente'){titulo='A lei pode dispensar, mas prove o parentesco';texto='Avós, bisavós, tios e irmãos maiores de 18 anos entram na dispensa nacional quando o parentesco é comprovado por documentos. Na prática, levar uma autorização reconhecida evita discussão no embarque.';}
-else if(dest==='nacional'&&comp==='um'){titulo='Em regra, um dos pais pode viajar no Brasil sem autorização do outro';texto='Confira se há decisão judicial ou exigência específica da empresa. Leve documento que comprove a filiação.';}
-else if(dest==='internacional'&&comp==='um'){titulo='Precisa da autorização de quem não vai viajar';texto='Na saída do Brasil com apenas um dos pais, em regra é exigida autorização do outro, com firma reconhecida, AEV, autorização no passaporte ou decisão judicial.';}
-else{titulo='Precisa de autorização dos pais ou responsáveis';texto=dest==='internacional'?'Para sair do Brasil sozinho ou com terceiro, em regra ambos os pais ou responsáveis autorizam, com firma reconhecida, AEV ou decisão judicial.':'Para viajar no Brasil sozinho ou com terceiro antes dos 16 anos, os pais ou responsáveis autorizam por escrito, com reconhecimento de firma ou AEV.';}
-check='<ul><li>Documento oficial da criança ou adolescente</li><li>Documento de quem acompanha, se houver</li>'+(dest==='internacional'?'<li>Autorização em duas vias originais: uma fica com a Polícia Federal</li><li>Passaporte válido ou documento aceito no destino</li>':'<li>Autorização original, quando exigida</li>')+(hotel==='sim'?'<li><strong>Autorização de hospedagem separada para o hotel</strong></li>':'')+'<li>Confira validade, destino, período e nomes antes do cartório</li></ul>';
-var r=document.getElementById('resultado');r.innerHTML='<h2 style="margin-top:0">'+titulo+'</h2><p>'+texto+'</p><h3>Checklist</h3>'+check+'<div class="auth-cta"><a class="auth-main" href="/viagem.html">Gerar a autorização →</a><a class="auth-alt" href="/autorizacao-viagem-papel-aev-passaporte-judicial.html">Comparar papel, AEV e passaporte</a></div>';r.style.display='block';r.scrollIntoView({behavior:'smooth',block:'start'});});
+(function(){
+var form=document.getElementById('verif');
+var campos=[
+ {id:'idade',rotulo:'Idade na data da viagem',erro:'Selecione a idade na data da viagem.'},
+ {id:'destino',rotulo:'Destino',erro:'Selecione se o destino é dentro ou fora do Brasil.'},
+ {id:'companhia',rotulo:'Com quem vai viajar',erro:'Selecione com quem a criança ou adolescente vai viajar.'},
+ {id:'hotel',rotulo:'Hospedagem sem os pais',erro:'Informe se vai se hospedar em hotel, pousada ou similar sem os pais.'},
+ {id:'conflito',rotulo:'Recusa ou restrição judicial',erro:'Informe se existe recusa, genitor não localizado ou decisão judicial restringindo a viagem.'}
+];
+function el(id){return document.getElementById(id);}
+function textoSelecionado(id){var s=el(id);return s.options[s.selectedIndex]?s.options[s.selectedIndex].text:'';}
+function limparErro(c){var s=el(c.id),e=el('erro-'+c.id);s.removeAttribute('aria-invalid');if(e){e.textContent='';e.style.display='none';}}
+campos.forEach(function(c){el(c.id).addEventListener('change',function(){limparErro(c);});});
+function validar(){
+ var faltando=[];
+ campos.forEach(function(c){
+  if(!el(c.id).value){faltando.push(c);el(c.id).setAttribute('aria-invalid','true');var e=el('erro-'+c.id);e.textContent=c.erro;e.style.display='block';}
+  else limparErro(c);
+ });
+ var caixa=el('form-erro');
+ if(faltando.length){
+  caixa.textContent=faltando.length===1?'Falta responder 1 pergunta para ver o resultado.':'Faltam responder '+faltando.length+' perguntas para ver o resultado.';
+  caixa.style.display='block';el(faltando[0].id).focus();return false;
+ }
+ caixa.textContent='';caixa.style.display='none';return true;
+}
+function lista(itens){return '<ul>'+itens.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul>';}
+form.addEventListener('submit',function(e){
+ e.preventDefault();
+ if(!validar())return;
+ var idade=el('idade').value,dest=el('destino').value,comp=el('companhia').value,hotel=el('hotel').value,conflito=el('conflito').value;
+ var titulo='',texto='',check=[],cta='',tipo='';
+ var hosp=hotel==='sim'?'<strong>Autorização de hospedagem separada para o hotel, pousada ou similar</strong>':null;
+ if(conflito==='sim'){
+  tipo='judicial';
+  titulo='Procure a via judicial antes de comprar ou embarcar';
+  texto='Recusa de um dos pais, genitor não localizado ou restrição judicial não se resolve gerando um modelo para cartório. Pode ser necessário pedir suprimento judicial da autorização. Não assine pelo outro genitor e não tente embarcar só com um documento gerado aqui.';
+  check=[
+   'Reúna documento oficial da criança ou adolescente e dos responsáveis',
+   'Guarde provas da recusa, das tentativas de contato ou da decisão judicial existente, se houver',
+   'Procure a Vara da Infância e Juventude da comarca de residência ou um advogado/defensoria para avaliar o suprimento judicial',
+   'Só compre passagem ou reserve hospedagem sem reembolso depois de saber o prazo e a decisão',
+   'Se o juiz autorizar, leve a decisão judicial original ou cópia autenticada conforme a orientação recebida'
+  ];
+  if(hosp)check.push('A hospedagem também pode depender dessa autorização: confirme com o hotel antes da reserva');
+  cta='<div class="auth-cta"><a class="auth-alt" href="/pai-nao-assina-autorizacao-viagem-menor.html">Entender o caminho quando um dos pais não assina</a><a class="auth-alt" href="https://wa.me/5547988616874">Tirar dúvida no WhatsApp</a></div>';
+ }else if(idade==='18'){
+  tipo='dispensado';
+  titulo='Não precisa de autorização de viagem de menor';
+  texto='Com 18 anos completos na data da viagem, valem as regras comuns de documento, embarque e entrada no destino.';
+  check=['Documento oficial com foto válido','Passaporte e visto, quando o destino exigir','Confira validade dos documentos e regras da companhia'];
+ }else if(dest==='nacional'&&idade==='16-17'){
+  tipo='dispensado';
+  titulo='Em regra, não precisa de autorização para viajar no Brasil';
+  texto='Aos 16 e 17 anos, a viagem nacional não exige autorização dos pais pela regra geral. Confira a regra da companhia, principalmente se for serviço de menor desacompanhado.';
+  check=['Documento oficial com foto do adolescente','Documento de quem acompanha, se houver','Confirme antes com a companhia se ela exige algum formulário próprio'];
+  if(hosp)check.push(hosp);
+ }else if(comp==='ambos'){
+  tipo='dispensado';
+  titulo='Em regra, não precisa de autorização escrita';
+  texto='Viajando com ambos os pais ou responsáveis legais, leve os documentos de todos. No exterior, confira passaporte, documento aceito pelo destino e eventuais exigências do país.';
+  check=['Documento oficial da criança ou adolescente','Documento oficial de ambos os pais ou responsáveis','Documento que comprove filiação ou responsabilidade, quando necessário'];
+  if(dest==='internacional')check.push('Passaporte válido ou documento aceito pelo destino','Confira visto, vacina e regra de entrada do país de destino');
+ }else if(dest==='nacional'&&comp==='parente'){
+  tipo='dispensado';
+  titulo='A lei pode dispensar, mas prove o parentesco';
+  texto='Avós, bisavós, tios e irmãos maiores de 18 anos entram na dispensa nacional quando o parentesco é comprovado por documentos. Se a prova não estiver clara, uma autorização reconhecida evita discussão no embarque.';
+  check=['Documento oficial da criança ou adolescente','Documento oficial do parente maior de 18 anos','Documentos que comprovem o parentesco, como certidões','Confira a exigência da companhia antes do embarque'];
+  if(hosp)check.push(hosp);
+ }else if(dest==='nacional'&&comp==='um'){
+  tipo='dispensado';
+  titulo='Em regra, um dos pais pode viajar no Brasil sem autorização do outro';
+  texto='Confira se há decisão judicial ou exigência específica da empresa. Leve documento que comprove a filiação.';
+  check=['Documento oficial da criança ou adolescente','Documento oficial do pai, mãe ou responsável que acompanha','Documento que comprove a filiação ou responsabilidade'];
+  if(hosp)check.push(hosp);
+ }else if(dest==='internacional'&&comp==='um'){
+  tipo='precisa';
+  titulo='Precisa da autorização de quem não vai viajar';
+  texto='Na saída do Brasil com apenas um dos pais, em regra é exigida autorização do outro, com firma reconhecida, AEV, autorização no passaporte ou decisão judicial.';
+  check=['Documento oficial da criança ou adolescente','Passaporte válido ou documento aceito no destino','Autorização de quem não viaja, em duas vias originais: uma pode ficar com a Polícia Federal','Documento de quem acompanha e de quem autoriza, conforme o formulário usado','Confira validade, destino, período, nomes e assinaturas antes do cartório'];
+  if(hosp)check.push(hosp);
+ }else{
+  tipo='precisa';
+  titulo='Precisa de autorização dos pais ou responsáveis';
+  texto=dest==='internacional'?'Para sair do Brasil sozinho ou com terceiro, em regra ambos os pais ou responsáveis autorizam, com firma reconhecida, AEV ou decisão judicial.':'Para viajar no Brasil sozinho ou com terceiro antes dos 16 anos, os pais ou responsáveis autorizam por escrito, com reconhecimento de firma ou AEV.';
+  check=['Documento oficial da criança ou adolescente'];
+  if(comp!=='sozinho')check.push('Documento oficial de quem acompanha');
+  if(dest==='internacional'){
+   check.push('Passaporte válido ou documento aceito no destino','Autorização em duas vias originais: uma pode ficar com a Polícia Federal');
+  }else{
+   check.push('Autorização original assinada pelos pais ou responsáveis, com firma reconhecida ou AEV');
+  }
+  check.push('Confira validade, destino, período, nomes e assinaturas antes do cartório');
+  if(comp==='sozinho')check.push('Confirme com a companhia as regras e taxas do serviço de menor desacompanhado');
+  if(hosp)check.push(hosp);
+ }
+ if(tipo==='precisa'){
+  cta='<div class="auth-cta"><a class="auth-main" href="/viagem.html">Gerar a autorização →</a><a class="auth-alt" href="/autorizacao-viagem-papel-aev-passaporte-judicial.html">Comparar papel, AEV e passaporte</a></div>';
+ }else if(tipo==='dispensado'){
+  cta='<p><strong>Opcional:</strong> se quiser evitar discussão no embarque ou no hotel, você pode gerar uma autorização mesmo quando ela é dispensada.</p><div class="auth-cta"><a class="auth-alt" href="/viagem.html">Gerar autorização opcional</a><a class="auth-alt" href="/erros-que-barram-embarque-menor.html">Ver erros que barram o embarque</a></div>';
+ }
+ var resumo='<div class="resumo-respostas"><h3>Suas respostas</h3><ul>'+campos.map(function(c){return '<li><strong>'+c.rotulo+':</strong> '+textoSelecionado(c.id)+'</li>';}).join('')+'</ul></div>';
+ var r=el('resultado');
+ r.innerHTML='<h2 style="margin-top:0">'+titulo+'</h2>'+resumo+'<p>'+texto+'</p><h3>Checklist para este cenário</h3>'+lista(check)+cta;
+ r.style.display='block';
+ r.scrollIntoView({behavior:'smooth',block:'start'});
+});
+})();
 </script></body></html>
