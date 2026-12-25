@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Gumroad vs Ko-fi Fee Calculator | CartasApp</title>
+<meta name="description" content="Compare what you keep on Gumroad (direct 10% + $0.50 + processing; Discover 30%) vs Ko-fi (5% shop fee + processing; Gold 0%). Per sale and per month."/>
+<link rel="canonical" href="https://www.cartasapp.com.br/en/gumroad-vs-kofi-fee-calculator.html"/>
+<meta property="og:type" content="website"/><meta property="og:url" content="https://www.cartasapp.com.br/en/gumroad-vs-kofi-fee-calculator.html"/>
+<meta property="og:title" content="Gumroad vs Ko-fi Fee Calculator | CartasApp"/><meta property="og:description" content="Compare what you keep on Gumroad (direct 10% + $0.50 + processing; Discover 30%) vs Ko-fi (5% shop fee + processing; Gold 0%). Per sale and per month."/>
+<link rel="icon" type="image/png" href="/logo.png"/>
+<style>
+:root{--navy:#123a6d;--blue:#1b6ac9;--ink:#1c2733;--mut:#5a6b7a;--bg:#f4f7fb;--card:#fff;--line:#dbe4ee;--acc:#0e7c61}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:14px 20px}header a{color:#fff;text-decoration:none;font-weight:700}
+.hero{background:var(--navy);color:#fff;padding:28px 20px 34px}.hero h1{margin:0 0 10px;font-size:clamp(26px,5vw,40px);line-height:1.15}.hero p{margin:0;max-width:760px;opacity:.92}
+main{max-width:920px;margin:-18px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 10px rgba(18,58,109,.06)}
+label{display:block;font-weight:600;margin:14px 0 5px;font-size:15px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9c7d6;border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;margin:8px 8px 0 0}
+.btn.alt{background:var(--acc)}.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.out{background:#fbfcfe;border:1px dashed #9db6cf;border-radius:10px;padding:20px;white-space:pre-wrap;font-family:Georgia,serif;margin-top:16px}
+.note{background:#fff8e6;border:1px solid #ecd9a0;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.big{font-size:30px;font-weight:800;color:var(--navy)}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{font-weight:700;cursor:pointer}
+footer{max-width:920px;margin:0 auto 40px;padding:0 16px;color:var(--mut);font-size:14px}
+@media print{header,.hero,.noprint,footer{display:none}main{margin:0}.card{box-shadow:none;border:0}.out{border:0}}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Gumroad vs Ko-fi: which keeps more on a US$ 20 sale?", "acceptedAnswer": {"@type": "Answer", "text": "At US$ 20: Gumroad direct keeps US$ 16.62 (12.9% + US$ 0.80 all-in), Gumroad Discover keeps US$ 14.00 (30%), Ko-fi free shop keeps about US$ 18.12 (5% + estimated processing), and Ko-fi Gold keeps about US$ 19.12 before its US$ 12/month cost."}}, {"@type": "Question", "name": "Does Gumroad's 10% include payment processing?", "acceptedAnswer": {"@type": "Answer", "text": "No. On direct sales, card processing (2.9% + US$ 0.30) comes on top of Gumroad's 10% + US$ 0.50. Only Discover sales fold processing into the flat 30%."}}, {"@type": "Question", "name": "When does Ko-fi Gold pay for itself?", "acceptedAnswer": {"@type": "Answer", "text": "Gold removes the 5% service fee for US$ 12/month, so it breaks even around US$ 240/month in fee-bearing sales (12 ÷ 0.05), before processor fees which apply either way."}}]}</script></head><body>
+<header><a href="/">CartasApp</a></header>
+<section class="hero"><h1>Gumroad vs Ko-fi Fee Calculator</h1><p>Same price, different keep. Compare a direct Gumroad sale, a Discover sale, Ko-fi free shop and Ko-fi Gold — per sale and per month.</p></section>
+<main>
+
+<div class="card"><h2>Compare your keep per sale</h2>
+<div class="grid">
+<div><label>Product price (US$)</label><input id="price" type="number" step="0.01" value="20"></div>
+<div><label>Sales per month</label><input id="sales" type="number" step="1" value="50"></div>
+</div>
+<button class="btn" onclick="calc()">Calculate</button><div id="res" style="margin-top:18px"></div></div>
+<div class="card"><h2>Rates used and worked example</h2>
+<p><strong>Gumroad direct</strong> (your profile/links): 10% + US$ 0.50, plus card processing 2.9% + US$ 0.30 = 12.9% + US$ 0.80 all-in. <strong>Gumroad Discover</strong> (marketplace finds the buyer): flat 30%, processing included. <strong>Ko-fi shop (free)</strong>: 5% service fee plus your processor (estimated here as Stripe US 2.9% + US$ 0.30) = 7.9% + US$ 0.30. <strong>Ko-fi Gold</strong>: 0% service fee, processor only, minus US$ 12/month. Ko-fi source: <a href="https://ko-fi.com/pricing" rel="noopener">Ko-fi pricing</a>. Not affiliated with Gumroad or Ko-fi.</p>
+<p><strong>Example at US$ 20:</strong> Gumroad direct fee US$ 3.38 → keep <strong>US$ 16.62</strong>. Gumroad Discover fee US$ 6.00 → keep <strong>US$ 14.00</strong>. Ko-fi free fee US$ 1.88 → keep <strong>US$ 18.12</strong>. Ko-fi Gold fee US$ 0.88 → keep <strong>US$ 19.12</strong> before the US$ 12/month Gold cost.</p>
+<div class="note">Estimate only — not financial advice. Taxes/VAT handling, affiliate splits, refunds, payout and currency fees differ by platform and country; confirm current fees on each platform's official pricing/help pages. Gumroad's high-volume direct rate and PayPal processing are not modeled.</div></div>
+<script>
+function m(x){return 'US$ '+x.toFixed(2)}
+function row(name,fee,price,sales,extra){
+var keep=price-fee,month=keep*sales-(extra||0);
+return '<tr><td>'+name+'</td><td>-'+m(fee)+'</td><td><strong>'+m(keep)+'</strong></td><td>'+m(month)+'</td></tr>';
+}
+function calc(){
+var price=+document.getElementById('price').value||0,sales=+document.getElementById('sales').value||0;
+var gDirect=price*0.129+0.80,gDisc=price*0.30,kFree=price*0.079+0.30,kGold=price*0.029+0.30;
+document.getElementById('res').innerHTML='<table><tr><th>Platform</th><th>Fee / sale</th><th>You keep / sale</th><th>You keep / month</th></tr>'
++row('Gumroad direct (10% + 0.50 + processing)',gDirect,price,sales)
++row('Gumroad Discover (30% flat)',gDisc,price,sales)
++row('Ko-fi shop free (5% + processing est.)',kFree,price,sales)
++row('Ko-fi Gold (0% + processing, -US$ 12/mo)',kGold,price,sales,12)
++'</table><p>Monthly keep = keep per sale × sales (minus US$ 12 for Gold).</p>';
+}
+calc();
+</script>
+<div class="card noprint"><h2>Track the real numbers</h2><p>Pair this calculator with a ready-made spreadsheet:</p><a class="btn alt" href="https://ko-fi.com/s/4661ce595f" rel="noopener">Freelancer Finance Tracker — US$ 12.99</a> <a class="btn ghost" href="https://ko-fi.com/s/e50f10c95d" rel="noopener">Personal Budget Planner — US$ 9.99</a></div>
+<div class="card noprint"><h2>More free tools &amp; guides</h2><ul>
+<li><a href="/en/child-travel-consent-form.html">Child travel consent form (EN)</a> · <a href="/es/autorizacion-viaje-menor.html">Autorización de viaje de menor (ES)</a> · <a href="/guia-definitivo-viagem-menor.html">Guia em português (PT)</a></li>
+<li><a href="/en/medical-consent-form-for-minor.html">Medical consent for a minor (EN)</a> · <a href="/es/autorizacion-medica-menor.html">Autorización médica de menor (ES)</a> · <a href="/en/medical-consent-camp-school.html">Medical consent for camp &amp; school</a></li>
+<li><a href="/en/notarization-apostille-checklist-child-travel.html">Notarization &amp; apostille checklist</a> · <a href="/en/traveling-with-grandparents-consent.html">Traveling with grandparents</a> · <a href="/en/documents-to-carry-child-travel.html">Documents to carry</a></li>
+<li><a href="/en/freelancer-hourly-rate-calculator.html">Freelancer hourly rate calculator</a> · <a href="/en/stripe-fee-calculator.html">Stripe fee calculator</a> · <a href="/en/gumroad-vs-kofi-fee-calculator.html">Gumroad vs Ko-fi fees</a> · <a href="/en/paypal-fee-calculator.html">PayPal fee calculator</a> · <a href="/en/etsy-fee-calculator.html">Etsy fee calculator</a></li>
+<li><a href="/en/vacation-rental-host-profit-calculator.html">Vacation rental profit calculator</a> · <a href="/en/vacation-rental-cleaning-fee-calculator.html">Cleaning fee calculator</a></li></ul></div>
+<div class="card"><h2>Frequently asked questions</h2><details><summary>Gumroad vs Ko-fi: which keeps more on a US$ 20 sale?</summary><p>At US$ 20: Gumroad direct keeps US$ 16.62 (12.9% + US$ 0.80 all-in), Gumroad Discover keeps US$ 14.00 (30%), Ko-fi free shop keeps about US$ 18.12 (5% + estimated processing), and Ko-fi Gold keeps about US$ 19.12 before its US$ 12/month cost.</p></details><details><summary>Does Gumroad's 10% include payment processing?</summary><p>No. On direct sales, card processing (2.9% + US$ 0.30) comes on top of Gumroad's 10% + US$ 0.50. Only Discover sales fold processing into the flat 30%.</p></details><details><summary>When does Ko-fi Gold pay for itself?</summary><p>Gold removes the 5% service fee for US$ 12/month, so it breaks even around US$ 240/month in fee-bearing sales (12 ÷ 0.05), before processor fees which apply either way.</p></details></div></main>
+<footer>CartasApp creates document templates and calculators. This page is general information and a template/estimate only — it is not legal, tax, medical or financial advice, and acceptance by airlines, border officers, schools, hospitals or platforms is never guaranteed. Always confirm requirements with the destination country, airline or institution before you travel or sign.</footer>
+</body></html>
