@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Vacation Rental Host Profit Calculator | CartasApp</title>
+<meta name="description" content="Vacation rental host profit calculator: nightly rate, occupancy, cleaning, platform fee and fixed costs — monthly profit, profit per night and break-even nights."/>
+<link rel="canonical" href="https://www.cartasapp.com.br/en/vacation-rental-host-profit-calculator.html"/>
+<meta property="og:type" content="website"/><meta property="og:url" content="https://www.cartasapp.com.br/en/vacation-rental-host-profit-calculator.html"/>
+<meta property="og:title" content="Vacation Rental Host Profit Calculator | CartasApp"/><meta property="og:description" content="Vacation rental host profit calculator: nightly rate, occupancy, cleaning, platform fee and fixed costs — monthly profit, profit per night and break-even nights."/>
+<link rel="icon" type="image/png" href="/logo.png"/>
+<style>
+:root{--navy:#123a6d;--blue:#1b6ac9;--ink:#1c2733;--mut:#5a6b7a;--bg:#f4f7fb;--card:#fff;--line:#dbe4ee;--acc:#0e7c61}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:14px 20px}header a{color:#fff;text-decoration:none;font-weight:700}
+.hero{background:var(--navy);color:#fff;padding:28px 20px 34px}.hero h1{margin:0 0 10px;font-size:clamp(26px,5vw,40px);line-height:1.15}.hero p{margin:0;max-width:760px;opacity:.92}
+main{max-width:920px;margin:-18px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 10px rgba(18,58,109,.06)}
+label{display:block;font-weight:600;margin:14px 0 5px;font-size:15px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9c7d6;border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;margin:8px 8px 0 0}
+.btn.alt{background:var(--acc)}.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.out{background:#fbfcfe;border:1px dashed #9db6cf;border-radius:10px;padding:20px;white-space:pre-wrap;font-family:Georgia,serif;margin-top:16px}
+.note{background:#fff8e6;border:1px solid #ecd9a0;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.big{font-size:30px;font-weight:800;color:var(--navy)}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{font-weight:700;cursor:pointer}
+footer{max-width:920px;margin:0 auto 40px;padding:0 16px;color:var(--mut);font-size:14px}
+@media print{header,.hero,.noprint,footer{display:none}main{margin:0}.card{box-shadow:none;border:0}.out{border:0}}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What host fee should I enter?", "acceptedAnswer": {"@type": "Answer", "text": "On the common split-fee model hosts pay about 3%; host-only pricing is typically 14\u201316%. Enter the rate your platform actually charges you."}}, {"@type": "Question", "name": "Does this include taxes?", "acceptedAnswer": {"@type": "Answer", "text": "No. Occupancy taxes collected by platforms and your income tax are excluded. Treat the result as an operating estimate."}}]}</script></head><body>
+<header><a href="/">CartasApp</a></header>
+<section class="hero"><h1>Vacation Rental Host Profit Calculator</h1><p>Work out whether your short-term rental actually makes money: revenue, platform fees, cleaning and fixed costs, plus break-even nights.</p></section>
+<main>
+<div class="card"><h2>Vacation rental host profit calculator</h2>
+<div class="grid">
+<div><label>Nightly rate (US$)</label><input id="rate" type="number" step="1" value="120"></div>
+<div><label>Nights booked per month</label><input id="nights" type="number" step="1" value="15"></div>
+<div><label>Cleaning fee charged per stay (US$)</label><input id="cleanfee" type="number" step="1" value="60"></div>
+<div><label>Average stay (nights)</label><input id="stay" type="number" step="0.5" value="3"></div>
+<div><label>Platform host fee (%)</label><input id="fee" type="number" step="0.1" value="3"></div>
+<div><label>Cleaning cost per stay (US$)</label><input id="cleancost" type="number" step="1" value="50"></div>
+<div><label>Monthly fixed costs — mortgage/rent, utilities, insurance, supplies (US$)</label><input id="fixed" type="number" step="1" value="900"></div>
+<div><label>Other cost per booked night (US$)</label><input id="pernight" type="number" step="1" value="8"></div>
+</div>
+<button class="btn" onclick="calc()">Calculate</button>
+<div id="res" style="margin-top:18px"></div></div>
+<div class="card"><h2>How to read the result</h2>
+<p>Gross revenue is nightly rate × booked nights plus cleaning fees collected. The platform percentage (many hosts pay around 3% on the split-fee model; some pay 14–16% host-only) is applied to the booking subtotal. Profit subtracts cleaning, per-night costs and your monthly fixed costs. Taxes, income tax and depreciation are not included — estimate only, not financial advice.</p></div>
+<div class="card noprint"><h2>Track the real numbers</h2>
+<p>Pair this calculator with a ready-made spreadsheet:</p>
+<a class="btn alt" href="https://ko-fi.com/s/4661ce595f" rel="noopener">Freelancer Finance Tracker — US$ 12.99</a>
+<a class="btn ghost" href="https://ko-fi.com/s/e50f10c95d" rel="noopener">Personal Budget Planner — US$ 9.99</a></div>
+<script>
+function n(id){return parseFloat(document.getElementById(id).value)||0}
+function m(x){return 'US$ '+x.toFixed(2)}
+function calc(){
+var nights=n('nights'),stays=n('stay')?nights/n('stay'):0;
+var gross=n('rate')*nights+n('cleanfee')*stays;
+var fee=gross*n('fee')/100;
+var costs=n('cleancost')*stays+n('fixed')+n('pernight')*nights;
+var profit=gross-fee-costs;
+var be=n('rate')?Math.ceil((n('fixed'))/(n('rate')*(1-n('fee')/100)-n('pernight')+ (n('stay')?(n('cleanfee')-n('cleancost'))/n('stay'):0))):0;
+document.getElementById('res').innerHTML='<div class="big">Monthly profit '+m(profit)+'</div><table>'+
+'<tr><td>Gross revenue</td><td>'+m(gross)+'</td></tr>'+
+'<tr><td>Platform fee</td><td>-'+m(fee)+'</td></tr>'+
+'<tr><td>Cleaning + per-night + fixed costs</td><td>-'+m(costs)+'</td></tr>'+
+'<tr><td>Profit per booked night</td><td>'+m(nights?profit/nights:0)+'</td></tr>'+
+'<tr><td>Break-even (approx. nights/month)</td><td>'+(isFinite(be)&&be>0?be:'—')+'</td></tr></table>';
+}
+calc();
+</script><div class="card"><h2>Frequently asked questions</h2><details><summary>What host fee should I enter?</summary><p>On the common split-fee model hosts pay about 3%; host-only pricing is typically 14–16%. Enter the rate your platform actually charges you.</p></details><details><summary>Does this include taxes?</summary><p>No. Occupancy taxes collected by platforms and your income tax are excluded. Treat the result as an operating estimate.</p></details></div></main>
+<footer>CartasApp creates document templates and calculators. This page is general information and a template/estimate only — it is not legal, tax, medical or financial advice, and acceptance by airlines, border officers, schools, hospitals or platforms is never guaranteed. Always confirm requirements with the destination country, airline or institution before you travel or sign.</footer>
+</body></html>

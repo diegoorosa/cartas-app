@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Etsy Fee Calculator — What You Keep per Sale | CartasApp</title>
+<meta name="description" content="Etsy fee calculator for US sellers: US$0.20 listing + 6.5% transaction + 3% + US$0.25 processing, with optional Offsite Ads. See fees, payout and profit instantly."/>
+<link rel="canonical" href="https://www.cartasapp.com.br/en/etsy-fee-calculator.html"/>
+<meta property="og:type" content="website"/><meta property="og:url" content="https://www.cartasapp.com.br/en/etsy-fee-calculator.html"/>
+<meta property="og:title" content="Etsy Fee Calculator — What You Keep per Sale | CartasApp"/><meta property="og:description" content="Etsy fee calculator for US sellers: US$0.20 listing + 6.5% transaction + 3% + US$0.25 processing, with optional Offsite Ads. See fees, payout and profit instantly."/>
+<link rel="icon" type="image/png" href="/logo.png"/>
+<style>
+:root{--navy:#123a6d;--blue:#1b6ac9;--ink:#1c2733;--mut:#5a6b7a;--bg:#f4f7fb;--card:#fff;--line:#dbe4ee;--acc:#0e7c61}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:14px 20px}header a{color:#fff;text-decoration:none;font-weight:700}
+.hero{background:var(--navy);color:#fff;padding:28px 20px 34px}.hero h1{margin:0 0 10px;font-size:clamp(26px,5vw,40px);line-height:1.15}.hero p{margin:0;max-width:760px;opacity:.92}
+main{max-width:920px;margin:-18px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 10px rgba(18,58,109,.06)}
+label{display:block;font-weight:600;margin:14px 0 5px;font-size:15px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9c7d6;border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;margin:8px 8px 0 0}
+.btn.alt{background:var(--acc)}.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.out{background:#fbfcfe;border:1px dashed #9db6cf;border-radius:10px;padding:20px;white-space:pre-wrap;font-family:Georgia,serif;margin-top:16px}
+.note{background:#fff8e6;border:1px solid #ecd9a0;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.big{font-size:30px;font-weight:800;color:var(--navy)}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{font-weight:700;cursor:pointer}
+footer{max-width:920px;margin:0 auto 40px;padding:0 16px;color:var(--mut);font-size:14px}
+@media print{header,.hero,.noprint,footer{display:none}main{margin:0}.card{box-shadow:none;border:0}.out{border:0}}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does Etsy take from a US$ 30 sale?", "acceptedAnswer": {"@type": "Answer", "text": "About US$ 3.30 without Offsite Ads: US$ 0.20 listing + 6.5% transaction + 3% + US$ 0.25 processing (US shop). Use the calculator for your exact price and shipping."}}, {"@type": "Question", "name": "Do fees apply to shipping?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The 6.5% transaction fee applies to item price plus shipping you charge, and processing applies to the order total."}}]}</script></head><body>
+<header><a href="/">CartasApp</a></header>
+<section class="hero"><h1>Etsy Fee Calculator — What You Keep per Sale</h1><p>See exactly what Etsy keeps from each sale — listing, transaction and processing fees, plus optional Offsite Ads — and what profit is left.</p></section>
+<main>
+<div class="card"><h2>Calculate your Etsy fees (US shop)</h2>
+<div class="grid">
+<div><label>Item price (US$)</label><input id="price" type="number" step="0.01" value="25"></div>
+<div><label>Shipping charged to buyer (US$)</label><input id="ship" type="number" step="0.01" value="5"></div>
+<div><label>Your item + shipping cost (US$)</label><input id="cost" type="number" step="0.01" value="10"></div>
+<div><label>Offsite Ads</label><select id="ads"><option value="0">No</option><option value="0.15">Yes — 15%</option><option value="0.12">Yes — 12% (US$10k+ shops)</option></select></div>
+</div>
+<button class="btn" onclick="calc()">Calculate</button>
+<div id="res" style="margin-top:18px"></div></div>
+<div class="card"><h2>How Etsy fees work (US sellers, checked Dec 2026)</h2>
+<table><tr><th>Fee</th><th>Rate</th><th>Charged on</th></tr>
+<tr><td>Listing</td><td>US$ 0.20</td><td>Per listing, 4 months</td></tr>
+<tr><td>Transaction</td><td>6.5%</td><td>Item price + shipping charged</td></tr>
+<tr><td>Payment processing</td><td>3% + US$ 0.25</td><td>Order total (US bank account)</td></tr>
+<tr><td>Offsite Ads (if attributed)</td><td>12–15%</td><td>Order total, capped at US$ 100</td></tr></table>
+<p>Rates vary by bank country and change over time — confirm on Etsy's official fees page. Estimate only, not tax or financial advice. This calculator is not affiliated with Etsy.</p></div>
+<div class="card noprint"><h2>Track the real numbers</h2>
+<p>Pair this calculator with a ready-made spreadsheet:</p>
+<a class="btn alt" href="https://ko-fi.com/s/4661ce595f" rel="noopener">Freelancer Finance Tracker — US$ 12.99</a>
+<a class="btn ghost" href="https://ko-fi.com/s/e50f10c95d" rel="noopener">Personal Budget Planner — US$ 9.99</a></div>
+<script>
+function n(id){return parseFloat(document.getElementById(id).value)||0}
+function m(x){return 'US$ '+x.toFixed(2)}
+function calc(){
+var price=n('price'),ship=n('ship'),cost=n('cost'),ads=parseFloat(document.getElementById('ads').value);
+var total=price+ship, listing=0.20, trans=total*0.065, proc=total*0.03+0.25, adfee=Math.min(total*ads,100);
+var fees=listing+trans+proc+adfee, keep=total-fees, profit=keep-cost;
+document.getElementById('res').innerHTML='<div class="big">You keep '+m(keep)+'</div><table>'+
+'<tr><td>Order total</td><td>'+m(total)+'</td></tr>'+
+'<tr><td>Listing fee</td><td>-'+m(listing)+'</td></tr>'+
+'<tr><td>Transaction fee (6.5%)</td><td>-'+m(trans)+'</td></tr>'+
+'<tr><td>Payment processing (3% + 0.25)</td><td>-'+m(proc)+'</td></tr>'+
+(adfee?'<tr><td>Offsite Ads</td><td>-'+m(adfee)+'</td></tr>':'')+
+'<tr><td><strong>Total fees</strong></td><td><strong>-'+m(fees)+'</strong> ('+(total? (fees/total*100).toFixed(1):0)+'%)</td></tr>'+
+'<tr><td>Profit after your costs</td><td><strong>'+m(profit)+'</strong></td></tr></table>';
+}
+calc();
+</script><div class="card"><h2>Frequently asked questions</h2><details><summary>How much does Etsy take from a US$ 30 sale?</summary><p>About US$ 3.30 without Offsite Ads: US$ 0.20 listing + 6.5% transaction + 3% + US$ 0.25 processing (US shop). Use the calculator for your exact price and shipping.</p></details><details><summary>Do fees apply to shipping?</summary><p>Yes. The 6.5% transaction fee applies to item price plus shipping you charge, and processing applies to the order total.</p></details></div></main>
+<footer>CartasApp creates document templates and calculators. This page is general information and a template/estimate only — it is not legal, tax, medical or financial advice, and acceptance by airlines, border officers, schools, hospitals or platforms is never guaranteed. Always confirm requirements with the destination country, airline or institution before you travel or sign.</footer>
+</body></html>
