@@ -1,22 +1,129 @@
 # CartasApp
 
-> Plataforma online para gerar documentos jurídicos simples (autorização de viagem para menores, contestações, reembolsos e outros) em minutos, com prévia gratuita antes do pagamento.
+> CartasApp (https://www.cartasapp.com.br/) é uma plataforma brasileira online para gerar documentos do dia a dia em minutos, com prévia gratuita antes do pagamento. Produto principal: autorização de viagem para criança/adolescente (nacional e internacional) por R$ 39,90, pagamento único, PDF + Word. Também oferece verificador gratuito de autorização, guias práticos, calculadoras gratuitas (trabalhista, MEI, aluguel, pensão) e geradores de documentos (recibo, procuração, distrato, contratos, declarações, cartas de reclamação/cancelamento e notificações de cobrança), em geral de R$ 9,90 a R$ 19,90. Conteúdo em português, com páginas em inglês e espanhol.
 
-## Produto principal
+## Como funciona
 
-- [Autorização de Viagem para Menor](https://www.cartasapp.com.br/viagem.html): gera a autorização de viagem nacional ou internacional, com prévia gratuita antes de pagar. Documento em PDF e Word, baseado na Resolução CNJ nº 295/2019.
-- [Perguntas frequentes sobre autorização de viagem](https://www.cartasapp.com.br/autorizacao-viagem-faq.html)
+1. A pessoa escolhe o documento e preenche um formulário curto.
+2. Vê a prévia gratuita do documento gerado antes de pagar.
+3. Paga uma única vez via Pix ou cartão (Mercado Pago) e baixa o documento pronto (PDF, e Word quando indicado na página).
+4. Quando o documento exige, imprime e reconhece firma em cartório.
 
-## Institucional
+Preços são pagamento único por documento, sem assinatura e sem mensalidade. Guias e calculadoras são gratuitos.
 
-- [Sobre o CartasApp](https://www.cartasapp.com.br/sobre.html)
-- [Contato](https://www.cartasapp.com.br/contato.html)
-- [Termos de Uso](https://www.cartasapp.com.br/termos.html)
+## Produto principal — autorização de viagem para menor
+
+- [Viagem](https://www.cartasapp.com.br/viagem.html): Autorização de viagem para criança/adolescente (nacional e internacional), modelo no padrão da Resolução CNJ nº 295/2019, prévia gratuita antes de pagar, PDF + Word, pagamento único via Pix ou cartão. R$ 39,90, sem expiração.
+- [Verificador autorizacao viagem menor](https://www.cartasapp.com.br/verificador-autorizacao-viagem-menor.html): Verificador gratuito: responde se o caso precisa de autorização, qual via usar (papel, AEV, passaporte ou judicial) e checklist por cenário.
+- [Guia definitivo viagem menor](https://www.cartasapp.com.br/guia-definitivo-viagem-menor.html): Guia definitivo: regras por idade, nacional x internacional, acompanhado x desacompanhado, documentos e prazos.
+- [Autorizacao viagem papel aev passaporte judicial](https://www.cartasapp.com.br/autorizacao-viagem-papel-aev-passaporte-judicial.html): Comparativo papel com firma reconhecida x AEV (e-Notariado) x autorização no passaporte x via judicial.
+- [Assinatura gov br autorizacao viagem menor](https://www.cartasapp.com.br/assinatura-gov-br-autorizacao-viagem-menor.html): Assinatura gov.br na autorização: quando vale e quando o cartório/companhia pode recusar.
+- [Erros que barram embarque menor](https://www.cartasapp.com.br/erros-que-barram-embarque-menor.html): Erros que barram o embarque do menor e como evitar cada um.
+- [Quanto custa autorizacao viagem](https://www.cartasapp.com.br/quanto-custa-autorizacao-viagem.html): Quanto custa a autorização: cartório, AEV, advogado e modelo online.
+- [Autorizacao viagem faq](https://www.cartasapp.com.br/autorizacao-viagem-faq.html): Perguntas frequentes sobre autorização de viagem de menor.
+
+## Guias de viagem com menor (cenários)
+
+- [Documentos embarque menor](https://www.cartasapp.com.br/documentos-embarque-menor.html): Documentos de embarque do menor por tipo de viagem.
+- [Pais separados autorizacao viagem](https://www.cartasapp.com.br/pais-separados-autorizacao-viagem.html): Pais separados/divorciados: quem assina e o que levar.
+- [Pai nao assina autorizacao viagem menor](https://www.cartasapp.com.br/pai-nao-assina-autorizacao-viagem-menor.html): Quando um dos pais não assina: caminhos e via judicial.
+- [Guarda compartilhada autorizacao viagem](https://www.cartasapp.com.br/guarda-compartilhada-autorizacao-viagem.html): Guarda compartilhada e autorização de viagem.
+- [Viagem onibus menor antt](https://www.cartasapp.com.br/viagem-onibus-menor-antt.html): Viagem de ônibus interestadual com menor (regras ANTT).
+- [Guia viagem internacional menor](https://www.cartasapp.com.br/guia-viagem-internacional-menor.html): Viagem internacional com menor: passaporte, autorização e Polícia Federal.
+- [Autorizacao viagem eletronica aev](https://www.cartasapp.com.br/autorizacao-viagem-eletronica-aev.html): AEV — Autorização Eletrônica de Viagem pelo e-Notariado: como funciona e custo.
+- [Passaporte de menor](https://www.cartasapp.com.br/passaporte-de-menor.html): Passaporte de menor: documentos, validade por idade e autorização embutida.
+- [Viagem cruzeiro maritimo menor](https://www.cartasapp.com.br/viagem-cruzeiro-maritimo-menor.html): Cruzeiro marítimo com menor, inclusive exigência de seguro em itinerário com Argentina.
+- [Seguro viagem crianca menor](https://www.cartasapp.com.br/seguro-viagem-crianca-menor.html): Seguro viagem para criança/adolescente: exigências e cobertura.
+- [Modelo word pdf autorizacao viagem](https://www.cartasapp.com.br/modelo-word-pdf-autorizacao-viagem.html): Modelo Word/PDF de autorização: o que conferir antes de usar um modelo gratuito.
+
+## Voo, bagagem e reembolso
+
+- [Bagagem](https://www.cartasapp.com.br/bagagem.html): Carta de reclamação por bagagem extraviada/danificada. R$ 19,90.
+- [Reembolso cancelamento passagem](https://www.cartasapp.com.br/reembolso-cancelamento-passagem.html): Carta de reembolso/cancelamento de passagem aérea. R$ 19,90.
+- [Direitos voo cancelado atraso](https://www.cartasapp.com.br/direitos-voo-cancelado-atraso.html): Direitos em voo cancelado ou atrasado (ANAC).
+- [Direitos viajante problemas voo](https://www.cartasapp.com.br/direitos-viajante-problemas-voo.html): Problemas de voo: assistência, reacomodação e indenização.
+
+## Calculadoras gratuitas
+
+- [Calculadora das mei](https://www.cartasapp.com.br/calculadora-das-mei.html): Calculadora gratuita, sem cadastro. Estimativa informativa; confira valores oficiais.
+- [Calculadora limite mei](https://www.cartasapp.com.br/calculadora-limite-mei.html): Calculadora gratuita, sem cadastro. Estimativa informativa; confira valores oficiais.
+- [Calculadora rescisao](https://www.cartasapp.com.br/calculadora-rescisao.html): Calculadora gratuita, sem cadastro.
+- [Calculadora ferias](https://www.cartasapp.com.br/calculadora-ferias.html): Calculadora gratuita, sem cadastro.
+- [Calculadora decimo terceiro](https://www.cartasapp.com.br/calculadora-decimo-terceiro.html): Calculadora gratuita, sem cadastro.
+- [Calculadora seguro desemprego](https://www.cartasapp.com.br/calculadora-seguro-desemprego.html): Calculadora gratuita, sem cadastro.
+- [Calculadora salario liquido](https://www.cartasapp.com.br/calculadora-salario-liquido.html): Calculadora gratuita, sem cadastro. Estimativa informativa; confira valores oficiais.
+- [Calculadora hora extra](https://www.cartasapp.com.br/calculadora-hora-extra.html): Calculadora gratuita, sem cadastro.
+- [Calculadora fgts](https://www.cartasapp.com.br/calculadora-fgts.html): Calculadora gratuita, sem cadastro.
+- [Calculadora aviso previo](https://www.cartasapp.com.br/calculadora-aviso-previo.html): Calculadora gratuita, sem cadastro.
+- [Calculadora adicional noturno](https://www.cartasapp.com.br/calculadora-adicional-noturno.html): Calculadora gratuita, sem cadastro.
+- [Calculadora insalubridade periculosidade](https://www.cartasapp.com.br/calculadora-insalubridade-periculosidade.html): Calculadora gratuita, sem cadastro.
+- [Calculadora saque aniversario fgts](https://www.cartasapp.com.br/calculadora-saque-aniversario-fgts.html): Calculadora gratuita, sem cadastro.
+- [Calculadora pensao alimenticia](https://www.cartasapp.com.br/calculadora-pensao-alimenticia.html): Calculadora gratuita, sem cadastro.
+- [Calculadora multa academia](https://www.cartasapp.com.br/calculadora-multa-academia.html): Calculadora gratuita, sem cadastro.
+- [Calculadora reajuste aluguel](https://www.cartasapp.com.br/calculadora-reajuste-aluguel.html): Calculadora gratuita, sem cadastro.
+- [Calculadora multa rescisao aluguel](https://www.cartasapp.com.br/calculadora-multa-rescisao-aluguel.html): Calculadora gratuita, sem cadastro.
+
+## Trabalhista e MEI
+
+- [Trabalhista](https://www.cartasapp.com.br/trabalhista.html): Pilar trabalhista: direitos, rescisão, FGTS e calculadoras.
+- [Mei](https://www.cartasapp.com.br/mei.html): Pilar MEI: DAS, limite, declaração anual e desenquadramento.
+- [Guia fui demitido direitos](https://www.cartasapp.com.br/guia-fui-demitido-direitos.html): Fui demitido: verbas, prazos e o que conferir na rescisão.
+- [Guia mei das e limite](https://www.cartasapp.com.br/guia-mei-das-e-limite.html): DAS e limite do MEI, valores oficiais 2026 e 2027.
+- [Blog salario minimo 2027 das mei](https://www.cartasapp.com.br/blog-salario-minimo-2027-das-mei.html): Salário mínimo 2027 oficial (R$ 1.743, Decreto 13.219/2026) e o DAS do MEI.
+- [Blog perdao dividas mei 31 dezembro](https://www.cartasapp.com.br/blog-perdao-dividas-mei-31-dezembro.html): Perdão de dívidas do MEI: o que conferir até 31/12.
+- [Pedido demissao](https://www.cartasapp.com.br/pedido-demissao.html): Gerador de pedido de demissão. R$ 9,90.
+
+## Imóvel, família e declarações
+
+- [Aluguel](https://www.cartasapp.com.br/aluguel.html): Pilar aluguel: reajuste, caução, despejo e documentos.
+- [Contrato locacao residencial](https://www.cartasapp.com.br/contrato-locacao-residencial.html): Gerador de contrato de locação residencial. R$ 9,90.
+- [Declaracao residencia](https://www.cartasapp.com.br/declaracao-residencia.html): Gerador de declaração de residência. R$ 9,90.
+- [Recibo](https://www.cartasapp.com.br/recibo.html): Gerador de recibo de pagamento/aluguel. R$ 9,90.
+- [Procuracao simples](https://www.cartasapp.com.br/procuracao-simples.html): Gerador de procuração simples. R$ 9,90.
+- [Distrato](https://www.cartasapp.com.br/distrato.html): Gerador de distrato. R$ 9,90.
+- [Acordo confissao divida](https://www.cartasapp.com.br/acordo-confissao-divida.html): Gerador de acordo e confissão de dívida. R$ 14,90.
+- [Contrato prestacao servicos](https://www.cartasapp.com.br/contrato-prestacao-servicos.html): Gerador de contrato de prestação de serviços. R$ 14,90.
+- [Autorizacao atendimento medico menor](https://www.cartasapp.com.br/autorizacao-atendimento-medico-menor.html): Autorização para atendimento médico de menor. R$ 14,90.
+- [Autorizacao passeio escolar](https://www.cartasapp.com.br/autorizacao-passeio-escolar.html): Autorização para passeio/excursão escolar. R$ 14,90.
+- [Autorizacao retirada crianca escola](https://www.cartasapp.com.br/autorizacao-retirada-crianca-escola.html): Autorização de retirada de criança na escola. R$ 14,90.
+- [Guia pensao alimenticia como e calculada](https://www.cartasapp.com.br/guia-pensao-alimenticia-como-e-calculada.html): Como a pensão alimentícia é calculada.
+
+## Consumidor e cobranças
+
+- [Consumidor](https://www.cartasapp.com.br/consumidor.html): Pilar consumidor: cobrança indevida, negativação, Pix e planos de saúde.
+- [Multa](https://www.cartasapp.com.br/multa.html): Recurso de multa de trânsito com argumentação por situação. R$ 19,90.
+- [Cobranca](https://www.cartasapp.com.br/cobranca.html): Notificação extrajudicial de cobrança. R$ 9,90.
+- [Contestacao cartao](https://www.cartasapp.com.br/contestacao-cartao.html): Contestação de compra no cartão. R$ 19,90.
+- [Negativacao indevida](https://www.cartasapp.com.br/negativacao-indevida.html): Carta por negativação indevida. R$ 19,90.
+- [Plano saude negativa](https://www.cartasapp.com.br/plano-saude-negativa.html): Carta contra negativa de plano de saúde. R$ 19,90.
+- [Cancelar contrato academia multa](https://www.cartasapp.com.br/cancelar-contrato-academia-multa.html): Cancelar contrato de academia e multa de fidelidade.
+- [Guia golpe pix med o que fazer](https://www.cartasapp.com.br/guia-golpe-pix-med-o-que-fazer.html): Golpe do Pix e MED: o que fazer e prazos.
+
+## English / Español
+
+- [Child travel consent form](https://www.cartasapp.com.br/en/child-travel-consent-form.html): Child travel consent form (EN).
+- [Medical consent form for minor](https://www.cartasapp.com.br/en/medical-consent-form-for-minor.html): Medical consent form for a minor (EN).
+- [Etsy fee calculator](https://www.cartasapp.com.br/en/etsy-fee-calculator.html): Etsy fee calculator (EN), free.
+- [Paypal fee calculator](https://www.cartasapp.com.br/en/paypal-fee-calculator.html): PayPal fee calculator (EN), free.
+- [Stripe fee calculator](https://www.cartasapp.com.br/en/stripe-fee-calculator.html): Stripe fee calculator (EN), free.
+- [Freelancer hourly rate calculator](https://www.cartasapp.com.br/en/freelancer-hourly-rate-calculator.html): Freelancer hourly rate calculator (EN), free.
+- [Vacation rental host profit calculator](https://www.cartasapp.com.br/en/vacation-rental-host-profit-calculator.html): Vacation rental host profit calculator (EN), free.
+- [Autorizacion viaje menor](https://www.cartasapp.com.br/es/autorizacion-viaje-menor.html): Autorización de viaje para menor (ES).
+- [Autorizacion medica menor](https://www.cartasapp.com.br/es/autorizacion-medica-menor.html): Autorización médica para menor (ES).
+
+## Blog e institucional
+
+- [Blog](https://www.cartasapp.com.br/blog.html): Blog: mudanças de regra e prazos que afetam documentos (MEI, salário mínimo, viagem de menor), 2x/semana.
+- [Sobre](https://www.cartasapp.com.br/sobre.html): Sobre o CartasApp.
+- [Contato](https://www.cartasapp.com.br/contato.html): Contato.
+- [Mapa do site](https://www.cartasapp.com.br/mapa-do-site.html): Mapa do site com todas as páginas.
+- [Ofertas](https://www.cartasapp.com.br/ofertas.html): Ofertas e produtos recomendados.
 
 ## Conteúdo completo
 
-- [llms-full.txt](https://www.cartasapp.com.br/llms-full.txt): texto integral das páginas principais (autorização de viagem, guia definitivo, custos, FAQ, sobre), sem necessidade de crawling.
+- [llms-full.txt](https://www.cartasapp.com.br/llms-full.txt): índice estendido com todas as páginas públicas do hub, agrupadas por editoria.
+- [Sitemap](https://www.cartasapp.com.br/sitemap.xml): todas as URLs públicas.
 
 ## Aviso legal
 
-O CartasApp é uma ferramenta tecnológica privada para geração e formatação de documentos. Não é despachante, não emite documentos oficiais e não possui vínculo, afiliação ou parceria com o Governo, Polícia Federal, Tribunais ou Cartórios.
+O CartasApp é uma ferramenta tecnológica privada de geração e formatação de documentos a partir dos dados preenchidos pelo usuário. Os documentos são modelos padronizados e o conteúdo dos guias é informativo: não é consultoria jurídica nem contábil, não substitui advogado ou contador e não garante aceitação por cartório, companhia aérea, Polícia Federal, escola, empresa ou qualquer órgão. Não é despachante, não emite documentos oficiais e não possui vínculo, afiliação ou parceria com Governo, Polícia Federal, tribunais ou cartórios. A Autorização Eletrônica de Viagem (AEV) é a via oficial dos cartórios pelo e-Notariado; o CartasApp explica essa via, mas não a emite.
