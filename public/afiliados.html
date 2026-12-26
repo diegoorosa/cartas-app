@@ -15,9 +15,9 @@
   .hero{background:var(--navy);color:#fff;padding:44px 20px 56px;text-align:center}
   .hero .chip{display:inline-block;background:#fff;border-radius:10px;padding:6px 14px;margin-bottom:18px}
   .hero .chip img{height:30px;display:block}
-  .hero h1{color:#fff;background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#fff;font-family:Georgia,serif;font-size:clamp(28px,5vw,42px);margin:0 auto 12px;max-width:760px;line-height:1.15}
+  .hero h1{color:#fff!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;font-family:Georgia,serif;font-size:clamp(28px,5vw,42px);margin:0 auto 12px;max-width:760px;line-height:1.15}
   .hero p{max-width:640px;margin:0 auto;color:#d7deee;font-size:17px;line-height:1.55}
-  .hero .valor{color:var(--gold);font-weight:800}
+  .hero .valor{color:#E3B93E!important;-webkit-text-fill-color:#E3B93E!important;background:none!important;font-weight:800}
   .wrap{max-width:880px;margin:-34px auto 0;padding:0 16px 60px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin-bottom:18px;box-shadow:0 8px 28px rgba(20,33,61,.08)}
   h2{font-family:Georgia,serif;color:var(--txt);margin:0 0 14px;font-size:24px}
@@ -46,6 +46,9 @@
   footer{text-align:center;color:var(--mut);font-size:13.5px;padding:0 16px 40px}
   footer a{color:inherit}
   .oculto{display:none}
+  input.invalido{border-color:#b91c1c;outline:2px solid rgba(185,28,28,.25)}
+  .dica{color:var(--mut);font-size:13px;margin-top:5px}
+  .aviso{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Programa de Afiliados CartasApp","url":"https://www.cartasapp.com.br/afiliados.html","description":"Comissão de 30% por autorização de viagem para menor indicada, pagamento via Pix dia 15."}
@@ -62,6 +65,8 @@
   <section class="card" id="painelCard" style="display:none">
     <h2>Seu painel de afiliado</h2>
     <p style="color:var(--mut);margin-top:0">Guarde este link: é por ele que você acompanha cliques, vendas e comissão.</p>
+    <div class="aviso"><strong>Link pessoal:</strong> não compartilhe o link do seu painel com ninguém — quem tiver o link vê suas vendas e comissões. Para divulgar, use só o link de divulgação abaixo.</div>
+    <p class="dica" id="dadosMascarados"></p>
     <div class="linkbox" id="meuLink"></div>
     <div class="stats">
       <div class="stat"><b id="stCliques">–</b><span>cliques no seu link</span></div>
@@ -100,6 +105,9 @@
       <input id="nome" autocomplete="name" required maxlength="120" placeholder="Ex.: Agência Viagem Boa" />
       <label for="email">E-mail</label>
       <input id="email" type="email" autocomplete="email" required maxlength="160" placeholder="voce@empresa.com.br" />
+      <label for="documento">CPF ou CNPJ</label>
+      <input id="documento" inputmode="numeric" autocomplete="off" required maxlength="18" placeholder="000.000.000-00 ou 00.000.000/0000-00" />
+      <p class="dica">Usado só para identificar seu cadastro e pagar sua comissão. Nunca aparece publicamente.</p>
       <label for="pix">Chave Pix para receber a comissão</label>
       <input id="pix" required maxlength="160" placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" />
       <button class="cta" type="submit" id="btnCadastrar">Quero meu link de afiliado</button>
@@ -110,7 +118,18 @@
       <div class="linkbox" id="linkDivulgacao"></div>
       <p><strong>Seu painel (guarde este link, ele é só seu):</strong></p>
       <div class="linkbox" id="linkPainel"></div>
+      <div class="aviso" id="cadEmailAviso">Enviamos esses dois links também para o seu e-mail. O link do painel é pessoal: não compartilhe.</div>
     </div>
+  </section>
+
+  <section class="card">
+    <h2>Já é afiliado e perdeu o link do painel?</h2>
+    <form id="formReenviar">
+      <label for="emailReenvio">E-mail do seu cadastro</label>
+      <input id="emailReenvio" type="email" autocomplete="email" required maxlength="160" placeholder="voce@empresa.com.br" />
+      <button class="cta" type="submit" id="btnReenviar">Reenviar meu acesso por e-mail</button>
+      <p class="msg" id="reenvioMsg"></p>
+    </form>
   </section>
 
   <section class="card">
@@ -122,7 +141,7 @@
       <li>Compra feita pelo próprio afiliado com o mesmo e-mail do cadastro não gera comissão.</li>
       <li>Proibido spam, anúncio enganoso e promessa de aceitação do documento em cartório, companhia aérea ou Polícia Federal — o CartasApp gera o documento; a aceitação depende do órgão e da situação de cada família.</li>
       <li>O CartasApp pode encerrar a conta de afiliado que fraudar o programa, cancelando comissões pendentes da fraude.</li>
-      <li>Seus dados de cadastro (nome, e-mail e chave Pix) são usados só para operar o programa e pagar sua comissão.</li>
+      <li>Seus dados de cadastro (nome, e-mail, CPF/CNPJ e chave Pix) são usados só para operar o programa e pagar sua comissão, e nunca são exibidos publicamente. O link do painel é pessoal e intransferível.</li>
     </ul>
   </section>
 </main>
@@ -145,6 +164,10 @@
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) { document.getElementById('painelMsg').textContent = d.error || 'Não foi possível carregar o painel.'; return; }
       document.getElementById('meuLink').textContent = d.link;
+      var masc = [];
+      if (d.documento_mascarado) masc.push('Documento: ' + d.documento_mascarado);
+      if (d.pix_mascarado) masc.push('Chave Pix: ' + d.pix_mascarado);
+      document.getElementById('dadosMascarados').textContent = masc.join(' · ');
       document.getElementById('stCliques').textContent = d.cliques;
       document.getElementById('stVendas').textContent = d.vendas;
       document.getElementById('stPendente').textContent = brl(d.pendente);
@@ -163,11 +186,47 @@
     });
   }
 
+  // --- CPF/CNPJ: máscara conforme digita + dígitos verificadores ---
+  function soDigitos(v) { return String(v || '').replace(/\D/g, '').slice(0, 14); }
+  function mascararDocumento(v) {
+    var d = soDigitos(v);
+    if (d.length <= 11) { // CPF 000.000.000-00
+      return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    } // CNPJ 00.000.000/0000-00
+    return d.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+  }
+  function documentoValido(v) {
+    var d = soDigitos(v), i, soma, dig;
+    if (/^(\d)\1+$/.test(d)) return false;
+    if (d.length === 11) {
+      for (var t = 9; t < 11; t++) { soma = 0; for (i = 0; i < t; i++) soma += Number(d[i]) * (t + 1 - i); if ((soma * 10) % 11 % 10 !== Number(d[t])) return false; }
+      return true;
+    }
+    if (d.length === 14) {
+      for (var t2 = 12; t2 < 14; t2++) { soma = 0; var peso = t2 - 7; for (i = 0; i < t2; i++) { soma += Number(d[i]) * peso--; if (peso < 2) peso = 9; } dig = soma % 11 < 2 ? 0 : 11 - (soma % 11); if (dig !== Number(d[t2])) return false; }
+      return true;
+    }
+    return false;
+  }
+  var campoDoc = document.getElementById('documento');
+  campoDoc.addEventListener('input', function () {
+    campoDoc.value = mascararDocumento(campoDoc.value);
+    campoDoc.classList.remove('invalido');
+  });
+  campoDoc.addEventListener('blur', function () {
+    if (campoDoc.value && !documentoValido(campoDoc.value)) campoDoc.classList.add('invalido');
+  });
+
   var form = document.getElementById('formAfiliado');
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var btn = document.getElementById('btnCadastrar');
     var msg = document.getElementById('cadMsg');
+    if (!documentoValido(campoDoc.value)) {
+      campoDoc.classList.add('invalido'); campoDoc.focus();
+      msg.textContent = 'CPF ou CNPJ inválido. Confira os números digitados e tente de novo.';
+      msg.className = 'msg err'; return;
+    }
     btn.disabled = true; btn.textContent = 'Cadastrando...'; msg.textContent = ''; msg.className = 'msg';
     fetch('/api/capture-lead', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -175,6 +234,7 @@
         acao: 'afiliado-cadastro',
         nome: document.getElementById('nome').value,
         email: document.getElementById('email').value,
+        documento: soDigitos(campoDoc.value),
         pix: document.getElementById('pix').value
       })
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -184,6 +244,7 @@
           document.getElementById('cadOk').classList.remove('oculto');
           document.getElementById('linkDivulgacao').textContent = res.d.link;
           document.getElementById('linkPainel').textContent = res.d.painel;
+          if (!res.d.email_enviado) document.getElementById('cadEmailAviso').textContent = 'Guarde os dois links acima. O link do painel é pessoal: não compartilhe. Se perder, use "Reenviar meu acesso" aqui embaixo.';
         } else {
           msg.textContent = res.d.error || 'Erro ao cadastrar. Tente de novo.';
           msg.className = 'msg err';
@@ -194,6 +255,23 @@
         msg.className = 'msg err';
         btn.disabled = false; btn.textContent = 'Quero meu link de afiliado';
       });
+  });
+  document.getElementById('formReenviar').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var btn = document.getElementById('btnReenviar');
+    var msg = document.getElementById('reenvioMsg');
+    btn.disabled = true; btn.textContent = 'Enviando...'; msg.textContent = ''; msg.className = 'msg';
+    fetch('/api/capture-lead', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ acao: 'afiliado-reenviar', email: document.getElementById('emailReenvio').value })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      msg.textContent = d.mensagem || 'Se este e-mail tiver cadastro de afiliado, enviamos o link do painel para ele.';
+      btn.disabled = false; btn.textContent = 'Reenviar meu acesso por e-mail';
+    }).catch(function () {
+      msg.textContent = 'Erro de conexão. Tente de novo.';
+      msg.className = 'msg err';
+      btn.disabled = false; btn.textContent = 'Reenviar meu acesso por e-mail';
+    });
   });
 })();
 </script>

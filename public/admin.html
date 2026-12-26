@@ -122,12 +122,17 @@
       if(!d.afiliados.length){el.textContent='Nenhum afiliado cadastrado ainda.';return;}
       var html='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th align="left">Afiliado</th><th>Cliques</th><th>Vendas</th><th>Pendente</th><th></th></tr>';
       d.afiliados.forEach(function(a){
-        html+='<tr style="border-top:1px solid #eee"><td><strong>'+a.nome+'</strong>'+(a.ativo?'':' (inativo)')+'<br>'+a.codigo+' · '+a.email+'<br>Pix: '+a.pix+'</td><td align="center">'+a.cliques+'</td><td align="center">'+a.vendas+'</td><td align="center"><strong>'+brl(a.pendente)+'</strong></td><td align="right">'+(a.pendente>0?'<button data-pagar="'+a.codigo+'" data-valor="'+a.pendente+'" style="width:auto;padding:8px 12px;margin:0">Marcar pago</button> ':'')+'<button data-toggle="'+a.codigo+'" class="secondary" style="width:auto;padding:8px 12px;margin:0">'+(a.ativo?'Desativar':'Ativar')+'</button></td></tr>';
+        html+='<tr style="border-top:1px solid #eee"><td><strong>'+a.nome+'</strong>'+(a.ativo?'':' (inativo)')+'<br>'+a.codigo+' · '+a.email+(a.documento_mascarado?'<br>Documento: '+a.documento_mascarado:'')+'<br>Pix: '+a.pix+'</td><td align="center">'+a.cliques+'</td><td align="center">'+a.vendas+'</td><td align="center"><strong>'+brl(a.pendente)+'</strong></td><td align="right">'+(a.pendente>0?'<button data-pagar="'+a.codigo+'" data-valor="'+a.pendente+'" style="width:auto;padding:8px 12px;margin:0">Marcar pago</button> ':'')+'<button data-toggle="'+a.codigo+'" class="secondary" style="width:auto;padding:8px 12px;margin:0">'+(a.ativo?'Desativar':'Ativar')+'</button> <button data-excluir="'+a.codigo+'" class="secondary" style="width:auto;padding:8px 12px;margin:0;color:#b91c1c">Excluir</button></td></tr>';
       });
       el.innerHTML=html+'</table>';
       el.querySelectorAll('[data-pagar]').forEach(function(b){b.addEventListener('click',async function(){
         if(!confirm('Confirmar pagamento de '+brl(b.dataset.valor)+' para '+b.dataset.pagar+'?'))return;
         await fetch('/api/capture-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'afiliado-admin-pagar',codigo:b.dataset.pagar,valor:Number(b.dataset.valor)})});
+        carregar();
+      });});
+      el.querySelectorAll('[data-excluir]').forEach(function(b){b.addEventListener('click',async function(){
+        if(!confirm('Excluir definitivamente o afiliado '+b.dataset.excluir+'? O cadastro, o link e o painel deixam de existir.'))return;
+        await fetch('/api/capture-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'afiliado-admin-excluir',codigo:b.dataset.excluir})});
         carregar();
       });});
       el.querySelectorAll('[data-toggle]').forEach(function(b){b.addEventListener('click',async function(){
