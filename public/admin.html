@@ -102,5 +102,42 @@
   refreshStatus();
 })();
 </script>
+
+  <div class="card" id="cardAfiliados" style="display:none;max-width:760px;margin-top:18px;">
+    <h1>Afiliados</h1>
+    <p>Comissão de 30% na autorização de viagem. Pague via Pix dia 15 (mínimo R$ 30) e marque como pago aqui.</p>
+    <div id="listaAfiliados">Carregando...</div>
+  </div>
+<script>
+(function(){
+  function brl(n){return 'R$ '+Number(n||0).toFixed(2).replace('.',',');}
+  async function carregar(){
+    try{
+      var r=await fetch('/api/capture-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'afiliado-admin'})});
+      var d=await r.json().catch(function(){return{};});
+      if(!r.ok||!d.ok){return;}
+      document.getElementById('cardAfiliados').style.display='block';
+      document.body.style.flexDirection='column';
+      var el=document.getElementById('listaAfiliados');
+      if(!d.afiliados.length){el.textContent='Nenhum afiliado cadastrado ainda.';return;}
+      var html='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th align="left">Afiliado</th><th>Cliques</th><th>Vendas</th><th>Pendente</th><th></th></tr>';
+      d.afiliados.forEach(function(a){
+        html+='<tr style="border-top:1px solid #eee"><td><strong>'+a.nome+'</strong>'+(a.ativo?'':' (inativo)')+'<br>'+a.codigo+' · '+a.email+'<br>Pix: '+a.pix+'</td><td align="center">'+a.cliques+'</td><td align="center">'+a.vendas+'</td><td align="center"><strong>'+brl(a.pendente)+'</strong></td><td align="right">'+(a.pendente>0?'<button data-pagar="'+a.codigo+'" data-valor="'+a.pendente+'" style="width:auto;padding:8px 12px;margin:0">Marcar pago</button> ':'')+'<button data-toggle="'+a.codigo+'" class="secondary" style="width:auto;padding:8px 12px;margin:0">'+(a.ativo?'Desativar':'Ativar')+'</button></td></tr>';
+      });
+      el.innerHTML=html+'</table>';
+      el.querySelectorAll('[data-pagar]').forEach(function(b){b.addEventListener('click',async function(){
+        if(!confirm('Confirmar pagamento de '+brl(b.dataset.valor)+' para '+b.dataset.pagar+'?'))return;
+        await fetch('/api/capture-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'afiliado-admin-pagar',codigo:b.dataset.pagar,valor:Number(b.dataset.valor)})});
+        carregar();
+      });});
+      el.querySelectorAll('[data-toggle]').forEach(function(b){b.addEventListener('click',async function(){
+        await fetch('/api/capture-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'afiliado-admin-toggle',codigo:b.dataset.toggle})});
+        carregar();
+      });});
+    }catch(e){}
+  }
+  carregar();
+})();
+</script>
 </body>
 </html>

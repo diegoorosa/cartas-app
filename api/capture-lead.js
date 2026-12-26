@@ -7,6 +7,14 @@ exports.handler = async (event) => {
         if (event.httpMethod !== 'POST') return { statusCode: 200, body: 'ok' };
 
         const body = JSON.parse(event.body || '{}');
+
+        // Programa de afiliados (ações próprias, sem afetar a captura de lead)
+        if (body.acao && String(body.acao).indexOf('afiliado-') === 0) {
+            const supabaseAf = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+            const resp = await require('./_afiliados').handleAfiliados(supabaseAf, body, event);
+            if (resp) return resp;
+        }
+
         const { email, telefone, nome, slug, payload } = body;
 
         // Se não tiver contato mínimo, ignora

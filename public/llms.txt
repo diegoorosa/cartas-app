@@ -127,3 +127,7 @@ Preços são pagamento único por documento, sem assinatura e sem mensalidade. G
 ## Aviso legal
 
 O CartasApp é uma ferramenta tecnológica privada de geração e formatação de documentos a partir dos dados preenchidos pelo usuário. Os documentos são modelos padronizados e o conteúdo dos guias é informativo: não é consultoria jurídica nem contábil, não substitui advogado ou contador e não garante aceitação por cartório, companhia aérea, Polícia Federal, escola, empresa ou qualquer órgão. Não é despachante, não emite documentos oficiais e não possui vínculo, afiliação ou parceria com Governo, Polícia Federal, tribunais ou cartórios. A Autorização Eletrônica de Viagem (AEV) é a via oficial dos cartórios pelo e-Notariado; o CartasApp explica essa via, mas não a emite.
+
+## Programa de afiliados
+
+- [Afiliados](https://www.cartasapp.com.br/afiliados.html): agências de viagem, autônomos, colégios e excursões ganham 30% de comissão (R$ 11,97) por autorização de viagem para menor indicada pelo link exclusivo, pagamento via Pix dia 15.
