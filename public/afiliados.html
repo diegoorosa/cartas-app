@@ -76,6 +76,7 @@
     </div>
     <div id="vendasBox"></div>
     <p class="msg" id="painelMsg"></p>
+    <button type="button" id="btnExcluirConta" style="background:none;border:1px solid #b91c1c;color:#b91c1c;border-radius:8px;padding:10px 14px;cursor:pointer;margin-top:10px">Excluir minha conta de afiliado</button>
   </section>
 
   <section class="card">
@@ -184,6 +185,16 @@
     }).catch(function () {
       document.getElementById('painelMsg').textContent = 'Erro de conexão ao carregar o painel.';
     });
+    document.getElementById('btnExcluirConta').addEventListener('click', function () {
+      if (!confirm('Excluir definitivamente sua conta de afiliado? Seu link de divulgação e painel deixam de existir e o e-mail fica livre para um novo cadastro.')) return;
+      fetch('/api/capture-lead', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acao: 'afiliado-excluir-proprio', codigo: c, token: t })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.ok) { document.getElementById('painelMsg').textContent = 'Conta excluída. Você já pode se cadastrar de novo com o mesmo e-mail, no formulário abaixo.'; document.getElementById('btnExcluirConta').style.display = 'none'; }
+        else document.getElementById('painelMsg').textContent = d.error || 'Não foi possível excluir.';
+      }).catch(function () { document.getElementById('painelMsg').textContent = 'Erro de conexão ao excluir.'; });
+    });
   }
 
   // --- CPF/CNPJ: máscara conforme digita + dígitos verificadores ---
@@ -245,6 +256,15 @@
           document.getElementById('linkDivulgacao').textContent = res.d.link;
           document.getElementById('linkPainel').textContent = res.d.painel;
           if (!res.d.email_enviado) document.getElementById('cadEmailAviso').textContent = 'Guarde os dois links acima. O link do painel é pessoal: não compartilhe. Se perder, use "Reenviar meu acesso" aqui embaixo.';
+        } else if (res.d.codigo_erro === 'email_existente') {
+          msg.innerHTML = 'Este e-mail já tem cadastro de afiliado. <button type="button" id="btnReenviarDup" style="background:none;border:none;color:inherit;font:inherit;font-weight:bold;text-decoration:underline;cursor:pointer;padding:0">Reenviar meu acesso por e-mail</button>';
+          msg.className = 'msg err';
+          btn.disabled = false; btn.textContent = 'Quero meu link de afiliado';
+          document.getElementById('btnReenviarDup').addEventListener('click', function () {
+            document.getElementById('emailReenvio').value = document.getElementById('email').value;
+            document.getElementById('formReenviar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('btnReenviar').click();
+          });
         } else {
           msg.textContent = res.d.error || 'Erro ao cadastrar. Tente de novo.';
           msg.className = 'msg err';

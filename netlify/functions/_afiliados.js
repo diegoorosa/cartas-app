@@ -218,7 +218,7 @@ async function handleAfiliados(supabase, body, event) {
         const { data: existente } = await supabase.from('leads')
             .select('id').eq('slug', SLUG_AFILIADO).eq('email', email).limit(1);
         if (existente && existente.length) {
-            return { statusCode: 409, body: JSON.stringify({ error: 'Este e-mail já tem cadastro de afiliado. Use o link do painel que você recebeu no cadastro.' }) };
+            return { statusCode: 409, body: JSON.stringify({ error: 'Este e-mail já tem cadastro de afiliado. Quer receber o link do painel de novo?', codigo_erro: 'email_existente' }) };
         }
         let codigo = null;
         for (let i = 0; i < 8 && !codigo; i++) {
@@ -261,6 +261,17 @@ async function handleAfiliados(supabase, body, event) {
             documento_mascarado: mascararDocumento(afiliado.payload),
             link: 'https://www.cartasapp.com.br/viagem.html?ref=' + codigo
         }, resumo)) };
+    }
+
+    if (acao === 'afiliado-excluir-proprio') {
+        const codigo = String(body.codigo || '').toUpperCase();
+        const afiliado = await buscarAfiliado(supabase, codigo);
+        if (!afiliado || !tokenConfere(body.token, afiliado.payload.token_hash)) {
+            return { statusCode: 401, body: JSON.stringify({ error: 'Link do painel inválido.' }) };
+        }
+        const { error } = await supabase.from('leads').delete().eq('id', afiliado.id);
+        if (error) return { statusCode: 500, body: JSON.stringify({ error: 'Erro ao excluir.' }) };
+        return { statusCode: 200, body: JSON.stringify({ ok: true, excluido: true }) };
     }
 
     if (acao === 'afiliado-reenviar') {
