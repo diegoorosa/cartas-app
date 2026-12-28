@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5fa5">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Voo Divertido — Painel Admin</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--azul:#0b5fa5;--ceu:#e8f4fc;--sol:#ffb703;--verde:#1f7a6f;--rosa:#ef476f;--texto:#17324a;--cartao:#fff;--borda:#cfe3f2;--mut:#5a7186}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#bfe6ff,#e8f4fc 220px);color:var(--texto)}
+main{max-width:980px;margin:0 auto;padding:16px 12px 48px}
+header{text-align:center;padding:10px 0 4px}
+header .aviao{font-size:38px;line-height:1}
+h1{margin:4px 0 2px;font-size:26px;color:var(--azul)}
+.sub{margin:0;color:var(--mut);font-size:14px}
+.cartao{background:var(--cartao);border:2px solid var(--borda);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(11,95,165,.08)}
+.cartao h2{margin:0 0 8px;font-size:19px}
+.btn{display:inline-block;padding:11px 16px;border:0;border-radius:12px;background:var(--azul);color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
+.btn.sol{background:var(--sol);color:#5a3d00}
+.btn.claro{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+.btn:disabled{opacity:.45}
+label{font-weight:700;font-size:14px}
+input[type=password],input[type=search],select{width:100%;padding:12px;font-size:16px;border:2px solid var(--borda);border-radius:12px;margin:4px 0 10px;font-family:inherit;background:#fff;color:var(--texto)}
+.status{font-weight:700;min-height:22px}
+.status.erro{color:var(--rosa)}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.numero{background:var(--ceu);border:2px solid var(--borda);border-radius:14px;padding:12px;text-align:center}
+.numero b{display:block;font-size:26px;color:var(--azul)}
+.numero span{font-size:13px;font-weight:700;color:var(--mut)}
+.aviso{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;border:2px solid var(--borda);background:#fff}
+.aviso b{display:block}
+.aviso.erro{border-color:var(--rosa);background:#fff0f4}
+.aviso.aviso-nivel{border-color:var(--sol);background:#fff8e6}
+.aviso.info{border-color:var(--borda);background:var(--ceu)}
+.rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda);vertical-align:top;word-break:break-word}
+th{color:var(--azul);white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--ceu);color:var(--azul);white-space:nowrap}
+.tag.ok{background:#d9f3ec;color:var(--verde)}
+.tag.vence{background:#ffe9b8;color:#8a5a00}
+.tag.vencida,.tag.revogado{background:#ffe0e8;color:#a4133c}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.linha>*{flex:1;min-width:180px}
+.oculto{display:none!important}
+.mut{color:var(--mut);font-size:13px}
+code{background:var(--ceu);padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="aviao" aria-hidden="true">✈️</div>
+  <h1>Voo Divertido — Admin</h1>
+  <p class="sub">Contas, aparelhos, pedidos e progresso. Somente leitura.</p>
+</header>
+
+<section id="telaLogin" class="cartao">
+  <h2>Entrar</h2>
+  <p class="mut">A senha é a que você definiu na Vercel (<code>VOO_ADMIN_SENHA_HASH</code> ou <code>VOO_ADMIN_SENHA</code>). Ela nunca fica nesta página nem no código — a conferência é no servidor e a sessão dura 60 minutos.</p>
+  <form id="formLogin">
+    <label for="senha">Senha do painel</label>
+    <input type="password" id="senha" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="btnEntrar">Entrar</button>
+  </form>
+  <p class="status" id="statusLogin" role="status"></p>
+</section>
+
+<section id="telaPainel" class="oculto">
+  <div class="cartao">
+    <div class="linha">
+      <div>
+        <h2 style="margin:0">Resumo</h2>
+        <p class="mut" id="geradoEm"></p>
+      </div>
+      <div style="flex:0 1 auto">
+        <button class="btn claro" id="btnAtualizar" type="button">Atualizar</button>
+        <button class="btn sol" id="btnSair" type="button">Sair</button>
+      </div>
+    </div>
+    <div class="grade" id="resumo"></div>
+    <p class="mut" id="progressoResumo"></p>
+  </div>
+
+  <div class="cartao" id="cartaoAvisos">
+    <h2>Avisos</h2>
+    <div id="avisos"></div>
+  </div>
+
+  <div class="cartao">
+    <h2>Contas</h2>
+    <div class="linha">
+      <div>
+        <label for="busca">Buscar e-mail</label>
+        <input type="search" id="busca" placeholder="parte do e-mail">
+      </div>
+      <div>
+        <label for="filtroConta">Situação</label>
+        <select id="filtroConta">
+          <option value="">Todas</option>
+          <option value="ativa">Ativas</option>
+          <option value="vencendo30">Vencem em até 30 dias</option>
+          <option value="vencendo7">Vencem em até 7 dias</option>
+          <option value="vencida">Vencidas</option>
+          <option value="limite">No limite de 2 aparelhos</option>
+        </select>
+      </div>
+    </div>
+    <div class="rolagem"><table>
+      <thead><tr><th>E-mail</th><th>Situação</th><th>Acesso até</th><th>Aparelhos</th><th>Progresso</th><th>Último pagamento</th><th>Criada em</th></tr></thead>
+      <tbody id="tbContas"></tbody>
+    </table></div>
+    <p class="mut" id="contasInfo"></p>
+  </div>
+
+  <div class="cartao">
+    <h2>Aparelhos</h2>
+    <div class="rolagem"><table>
+      <thead><tr><th>Conta</th><th>Aparelho</th><th>Plataforma</th><th>Vinculado em</th><th>Último acesso</th><th>Situação</th></tr></thead>
+      <tbody id="tbAparelhos"></tbody>
+    </table></div>
+  </div>
+
+  <div class="cartao">
+    <h2>Pedidos</h2>
+    <div class="rolagem"><table>
+      <thead><tr><th>Pedido</th><th>E-mail</th><th>Origem</th><th>Registrado em</th></tr></thead>
+      <tbody id="tbPedidos"></tbody>
+    </table></div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+var API = "/api/voo-divertido";
+var CHAVE = "voo-admin-token";
+var dados = null;
+function $(id){ return document.getElementById(id); }
+function esc(v){
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function data(v){
+  if(!v) return "—";
+  var d = new Date(v);
+  return isNaN(d) ? esc(v) : d.toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"});
+}
+function reais(v){
+  return Number(v || 0).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+}
+async function chamar(corpo){
+  var r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo)});
+  var j = {};
+  try { j = await r.json(); } catch(e) {}
+  return {status:r.status, corpo:j};
+}
+function sair(msg){
+  sessionStorage.removeItem(CHAVE);
+  dados = null;
+  $("telaPainel").classList.add("oculto");
+  $("telaLogin").classList.remove("oculto");
+  $("senha").value = "";
+  var s = $("statusLogin");
+  s.textContent = msg || "";
+  s.className = "status" + (msg ? " erro" : "");
+}
+function situacaoConta(c){
+  if(c.diasRestantes < 0) return {classe:"vencida", rotulo:"Vencida há " + Math.abs(c.diasRestantes) + "d"};
+  if(c.diasRestantes <= 7) return {classe:"vence", rotulo:"Vence em " + c.diasRestantes + "d"};
+  if(c.diasRestantes <= 30) return {classe:"vence", rotulo:"Vence em " + c.diasRestantes + "d"};
+  return {classe:"ok", rotulo:"Ativa · " + c.diasRestantes + "d"};
+}
+function renderContas(){
+  if(!dados) return;
+  var busca = $("busca").value.trim().toLowerCase();
+  var filtro = $("filtroConta").value;
+  var lista = dados.contas.filter(function(c){
+    if(busca && String(c.email).toLowerCase().indexOf(busca) < 0) return false;
+    if(filtro === "ativa" && c.diasRestantes < 0) return false;
+    if(filtro === "vencida" && c.diasRestantes >= 0) return false;
+    if(filtro === "vencendo7" && !(c.diasRestantes >= 0 && c.diasRestantes <= 7)) return false;
+    if(filtro === "vencendo30" && !(c.diasRestantes >= 0 && c.diasRestantes <= 30)) return false;
+    if(filtro === "limite" && c.aparelhosAtivos < 2) return false;
+    return true;
+  });
+  $("tbContas").innerHTML = lista.map(function(c){
+    var s = situacaoConta(c);
+    var p = c.progresso
+      ? esc(c.progresso.xp) + " XP · " + esc(c.progresso.estrelas) + "★ · " + esc(c.progresso.fases) + " fases"
+      : "sem sync";
+    return "<tr><td>" + esc(c.email) + "</td>" +
+      '<td><span class="tag ' + s.classe + '">' + esc(s.rotulo) + "</span></td>" +
+      "<td>" + data(c.acessoAte) + "</td>" +
+      "<td>" + esc(c.aparelhosAtivos) + "/2</td>" +
+      "<td>" + p + "</td>" +
+      "<td>" + data(c.ultimoPagamentoEm) + "</td>" +
+      "<td>" + data(c.criadoEm) + "</td></tr>";
+  }).join("") || '<tr><td colspan="7">Nenhuma conta neste filtro.</td></tr>';
+  $("contasInfo").textContent = "Mostrando " + lista.length + " de " + dados.contas.length + " conta(s) carregadas" +
+    (dados.resumo.contas > dados.contas.length ? " (total " + dados.resumo.contas + "; lista limitada às mais recentes)" : "") + ".";
+}
+function render(){
+  var r = dados.resumo, p = r.progresso || {};
+  var cartoes = [
+    [r.contas, "contas"], [r.contasAtivas, "ativas"], [r.vencendo30, "vencem ≤30d"],
+    [r.contasVencidas, "vencidas"], [r.aparelhosAtivos, "aparelhos ativos"],
+    [r.pedidos, "pedidos"], [reais(r.receitaEstimada), "receita estimada*"]
+  ];
+  $("resumo").innerHTML = cartoes.map(function(c){
+    return '<div class="numero"><b>' + esc(c[0]) + "</b><span>" + esc(c[1]) + "</span></div>";
+  }).join("");
+  $("progressoResumo").textContent =
+    "Progresso agregado: " + (p.contasComProgresso || 0) + " conta(s) com sync · " +
+    (p.xpTotal || 0) + " XP no total (média " + (p.xpMedio || 0) + ") · " +
+    (p.estrelasTotal || 0) + " estrelas · " + (p.fasesConcluidasTotal || 0) + " fases concluídas · " +
+    (p.historicoTotal || 0) + " registros de histórico" +
+    (p.ultimoSync ? " · último sync " + data(p.ultimoSync) : "") +
+    ". *Receita estimada = pedidos × R$ 19,90, sem taxas nem reembolsos.";
+  $("geradoEm").textContent = "Atualizado em " + data(dados.geradoEm) +
+    (dados.sessaoExpiraEm ? " · sessão até " + data(dados.sessaoExpiraEm) : "");
+  $("avisos").innerHTML = (dados.avisos || []).map(function(a){
+    var classe = a.nivel === "erro" ? "erro" : (a.nivel === "aviso" ? "aviso-nivel" : "info");
+    return '<div class="aviso ' + classe + '"><b>' + esc(a.titulo) + "</b>" + esc(a.detalhe) + "</div>";
+  }).join("") || '<div class="aviso info"><b>Tudo certo</b>Nenhum aviso de vencimento ou configuração.</div>';
+  renderContas();
+  $("tbAparelhos").innerHTML = dados.aparelhos.map(function(a){
+    var sit = a.revogadoEm
+      ? '<span class="tag revogado">Revogado ' + data(a.revogadoEm) + "</span>"
+      : '<span class="tag ok">Ativo</span>';
+    return "<tr><td>" + esc(a.email) + "</td><td>" + esc(a.nome || "Aparelho") +
+      ' <span class="mut">' + esc(a.aparelho) + "</span></td><td>" + esc(a.plataforma || "—") +
+      "</td><td>" + data(a.vinculadoEm) + "</td><td>" + data(a.ultimoAcessoEm) +
+      "</td><td>" + sit + "</td></tr>";
+  }).join("") || '<tr><td colspan="6">Nenhum aparelho vinculado ainda.</td></tr>';
+  $("tbPedidos").innerHTML = dados.pedidos.map(function(ped){
+    return "<tr><td>" + esc(ped.pedidoId) + "</td><td>" + esc(ped.email) + "</td><td>" +
+      esc(ped.origem || "—") + "</td><td>" + data(ped.criadoEm) + "</td></tr>";
+  }).join("") || '<tr><td colspan="4">Nenhum pedido registrado ainda.</td></tr>';
+}
+async function carregar(){
+  var token = sessionStorage.getItem(CHAVE);
+  if(!token) return false;
+  var res = await chamar({acao:"admin", op:"dados", token:token});
+  if(res.status === 401){ sair("Sessão expirada. Entre de novo."); return false; }
+  if(res.status !== 200){ sair("Não consegui carregar os dados agora (erro " + res.status + ")."); return false; }
+  dados = res.corpo;
+  $("telaLogin").classList.add("oculto");
+  $("telaPainel").classList.remove("oculto");
+  render();
+  return true;
+}
+$("formLogin").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var btn = $("btnEntrar"), s = $("statusLogin");
+  btn.disabled = true;
+  s.className = "status";
+  s.textContent = "Conferindo…";
+  try {
+    var res = await chamar({acao:"admin", op:"login", senha:$("senha").value});
+    if(res.status === 200 && res.corpo.token){
+      sessionStorage.setItem(CHAVE, res.corpo.token);
+      $("senha").value = "";
+      s.textContent = "";
+      await carregar();
+    } else if(res.status === 503){
+      s.className = "status erro";
+      s.textContent = "Senha do painel ainda não definida na Vercel (VOO_ADMIN_SENHA_HASH ou VOO_ADMIN_SENHA). Defina a env, faça um novo deploy e volte aqui — roteiro em docs/voo-divertido-producao.md.";
+    } else if(res.status === 429){
+      s.className = "status erro";
+      s.textContent = "Muitas tentativas. Espere alguns minutos e tente de novo.";
+    } else {
+      s.className = "status erro";
+      s.textContent = "Senha incorreta.";
+    }
+  } catch(e) {
+    s.className = "status erro";
+    s.textContent = "Sem conexão com o servidor. Confira a internet e tente de novo.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("btnAtualizar").addEventListener("click", carregar);
+$("btnSair").addEventListener("click", function(){ sair(""); });
+$("busca").addEventListener("input", renderContas);
+$("filtroConta").addEventListener("change", renderContas);
+carregar();
+</script>
+</body>
+</html>

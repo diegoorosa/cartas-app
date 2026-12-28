@@ -1,5 +1,6 @@
-/* Voo Divertido — service worker v5: cache-first seguro do app shell. */
-const CACHE = "voo-divertido-v6";
+/* Voo Divertido — service worker: cache-first seguro do app shell.
+   Painel admin e API nunca entram no cache (dado do painel é só da sessão). */
+const CACHE = "voo-divertido-v7";
 const ARQUIVOS = ["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {
@@ -16,6 +17,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("/voo-divertido/admin.html") || url.pathname.startsWith("/api/")) return;
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((emCache) => {
       if (emCache) return emCache;

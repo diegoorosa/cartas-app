@@ -2,7 +2,7 @@
 
 PWA em `public/voo-divertido/` (grátis jogável sem conta; completo com login).
 Não toca `viagem.html`, checkout nem páginas existentes — só arquivos novos:
-`public/voo-divertido/{index.html,sw.js,manifest.webmanifest,icon.svg}`,
+`public/voo-divertido/{index.html,admin.html,sw.js,manifest.webmanifest,icon.svg}`,
 `api/voo-divertido.js` e este documento.
 
 ## Backend — Supabase existente do CartasApp (viável, sem projeto novo)
@@ -85,6 +85,49 @@ progresso mescla por união/maior valor (nunca regride entre mãe e pai).
 Pendente fase 2: "esqueci a senha" por e-mail e avisos 30/7 dias antes do
 vencimento.
 
+## Painel admin — roteiro para o Diego definir a senha (Vercel)
+
+Painel somente leitura em
+`https://www.cartasapp.com.br/voo-divertido/admin.html` (contas, aparelhos,
+pedidos, progresso agregado, avisos de vencimento e de configuração
+pendente). Login pela ação `admin` de `api/voo-divertido.js`; a senha fica
+**só** numa env da Vercel — nunca em código, GitHub ou chat — e a sessão é
+um token curto de 60 minutos guardado no `sessionStorage` do navegador
+(some ao fechar a aba; botão **Sair** encerra na hora). Tentativas de login
+erradas são limitadas por IP. Enquanto a env não existir, o painel avisa
+"senha ainda não definida" e ninguém entra.
+
+Passo a passo (uma vez, ~2 min):
+
+1. Escolha uma senha forte e exclusiva do painel (não reutilize a de outro
+   serviço). Não mande essa senha para ninguém, nem no chat com o Muse.
+2. **Opção preferencial (hash):** num terminal com Node (PC do escritório ou
+   VM), rode o comando abaixo, digite a senha quando pedir e copie a saída
+   (`salt:hash` — a saída pode ir para a Vercel, a senha não sai do terminal):
+
+   ```bash
+   node -e "const c=require('crypto'),r=require('readline').createInterface({input:process.stdin,output:process.stdout});r.question('Senha do painel: ',s=>{const salt=c.randomBytes(16).toString('hex');console.log(salt+':'+c.scryptSync(s,salt,64).toString('hex'));r.close();});"
+   ```
+
+   Na Vercel: projeto do CartasApp → **Settings → Environment Variables** →
+   criar `VOO_ADMIN_SENHA_HASH` com a saída do comando, ambientes
+   **Production** (e **Preview** se quiser testar no PR), marcar **Sensitive**
+   se a opção aparecer.
+3. **Opção simples (alternativa):** criar `VOO_ADMIN_SENHA` com a senha em si,
+   mesmos ambientes, marcada **Sensitive**. Funciona igual, mas o hash é
+   melhor: nem quem lê as envs descobre a senha. Se as duas existirem, o
+   hash manda.
+4. Env nova só vale em deploy novo: faça **Redeploy** do último deploy (ou
+   aguarde o merge deste PR, que já deploya com a env presente).
+5. Abra `https://www.cartasapp.com.br/voo-divertido/admin.html`, digite a
+   senha e confira os avisos no topo — eles dizem o que ainda falta
+   (SQL, `VOO_WEBHOOK_SECRET`, contas vencendo/vencidas).
+
+Trocar a senha depois: gerar hash novo (passo 2), substituir a env e
+redeployar — sessões já abertas caem na hora, porque o segredo da sessão
+deriva da credencial configurada. O painel não edita nada: desvincular
+aparelho, renovar ou reembolsar continua pelos fluxos existentes.
+
 ## Vitrine R$ 19,90 — preparo sem gasto (Hotmart/Kiwify/Greenn)
 
 Contas existentes (kits já publicados): Hotmart e Kiwify configuradas,
@@ -116,4 +159,6 @@ Bloqueios para vender de verdade: (1) rodar o SQL acima; (2) criar
 o produto na Hotmart (ou completar identidade na Kiwify) e colar o link;
 (4) ícones PNG 192/512 ficaram fora deste PR (push agrupado só aceita
 UTF-8) — manifest usa `icon.svg`; subir os PNG depois melhora a
-instalação no Android.
+instalação no Android. Para acompanhar as vendas: (5) definir
+`VOO_ADMIN_SENHA_HASH` (ou `VOO_ADMIN_SENHA`) na Vercel pelo roteiro do
+painel admin acima.
