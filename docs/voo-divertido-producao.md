@@ -5,6 +5,16 @@ Não toca `viagem.html`, checkout nem páginas existentes — só arquivos novos
 `public/voo-divertido/{index.html,admin.html,sw.js,manifest.webmanifest,icon.svg}`,
 `api/voo-divertido.js` e este documento.
 
+> **Limite de functions (28/12/2026):** o plano Hobby da Vercel aceita no
+> máximo **12 Serverless Functions por deployment** e o CartasApp já tinha 12
+> — o primeiro deploy deste PR falhou com
+> `exceeded_serverless_functions_per_deployment` (a `api/voo-divertido.js`
+> era a 13ª). Correção sem custo (sem Pro): `api/submit-review.js` foi
+> consolidado em `api/reviews.js` (GET lista, POST envia avaliação, código em
+> `api/_submit-review.js`) e o rewrite no `vercel.json` mantém a URL pública
+> `/api/submit-review` igual. **Não criar nova `api/*.js` sem consolidar
+> outra antes** — helpers com prefixo `_` não contam como function.
+
 ## Backend — Supabase existente do CartasApp (viável, sem projeto novo)
 
 A função `api/voo-divertido.js` reaproveita o mesmo projeto Supabase do
