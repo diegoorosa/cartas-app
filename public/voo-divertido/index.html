@@ -96,6 +96,31 @@ input[type=email],input[type=password]{width:100%;padding:12px;font-size:16px;bo
 .labSetas{text-align:center;margin-top:10px}.labSetas .btn{min-width:64px}
 #histTexto p{font-size:17px;line-height:1.55}
 @media (max-width:420px){.carta{font-size:28px}h1{font-size:24px}}
+/* ===== Responsivo: celular, tablet/iPad e desktop ===== */
+img,svg,canvas{max-width:100%}
+@media (max-width:560px){.linha{flex-wrap:wrap}.linha>*{min-width:140px}nav button{font-size:14px;padding:11px 2px}.btn{padding:12px 14px}}
+@media (min-width:600px){ /* tablet retrato / celular grande */
+  main{max-width:860px;padding:0 20px 48px}
+  h1{font-size:34px}.sub{font-size:17px}
+  .cartao{padding:22px}.cartao h2{font-size:24px}.cartao p{font-size:16px}
+  #qcGrade{max-width:460px}#labGrade{max-width:560px}
+  #cpGrade button{font-size:18px}.carta{font-size:44px}
+  #mapaProgresso{grid-template-columns:repeat(3,1fr)}
+  .passos{grid-template-columns:1fr 1fr}
+}
+@media (min-width:900px){ /* iPad paisagem / desktop: 2 colunas de cartões */
+  main{max-width:1180px}
+  section.tela.ativa{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  section.tela.ativa>.cartao{margin:0}
+  #mapaProgresso{grid-template-columns:1fr 1fr}
+  nav button{max-width:220px;font-size:17px;padding:14px 6px}
+}
+@media (min-width:1280px){main{max-width:1280px}h1{font-size:38px}}
+@media (orientation:landscape) and (max-height:500px){ /* celular deitado */
+  header{padding-top:8px}header .aviao{font-size:28px}h1{font-size:22px}
+  nav{padding:6px}nav button{padding:8px 4px}
+}
+@media (pointer:coarse){.btn,nav button,.opcao{min-height:48px}.cor{width:48px;height:48px}}
 </style>
 </head>
 <body>
