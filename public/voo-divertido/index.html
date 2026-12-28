@@ -3,12 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b5fa5">
+<meta name="theme-color" content="#073b6e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Voo Divertido">
-<meta name="description" content="Jogos para crianças e ferramentas de viagem que funcionam 100% offline, no modo avião.">
+<meta name="description" content="Voo Divertido, do CartasApp: o entretenimento de bordo da família brasileira. Mais de 100 horas de jogos e ferramentas de viagem, 100% offline no modo avião.">
+<link rel="canonical" href="https://www.cartasapp.com.br/voo-divertido/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CartasApp">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Voo Divertido — entretenimento de bordo da família">
+<meta property="og:description" content="Jogos, histórias e ferramentas de viagem que funcionam 100% offline, no modo avião. R$ 19,90 por 1 ano, até 2 aparelhos.">
+<meta property="og:url" content="https://www.cartasapp.com.br/voo-divertido/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Voo Divertido — entretenimento de bordo da família">
+<meta name="twitter:description" content="Mais de 100 horas de jogos offline para o voo, sem anúncios para a criança.">
 <title>Voo Divertido — Jogos e Ferramentas Offline</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -277,9 +287,59 @@ footer{max-width:1180px;margin:34px auto 0}
  .item.feito span,.entrada small,.aparelho small{color:#9ec0d9}
 }
 
+
+/* ===== PREMIUM V2 2026-12-28: identidade CartasApp + PWA best practices =====
+   Referências: web.dev PWA (instalação após valor, offline UX com estado claro,
+   alvos de toque 48px, standalone sem barra do navegador) e WCAG 2.2. */
+:root{--foco:#ffb703;--btnH:52px}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.skipLink{position:absolute;left:12px;top:-140px;z-index:50;background:#fff;color:var(--navy);
+ font-weight:900;padding:12px 16px;border-radius:999px;box-shadow:var(--sombra);transition:top .15s}
+.skipLink:focus{top:calc(10px + env(safe-area-inset-top))}
+.marcaSub .porCartas{color:#ffd166}
+.btn,.btnHero,nav button{min-height:var(--btnH)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+ line-height:1.2;transition:transform .15s,box-shadow .15s,filter .15s}
+.btn.verde{background:linear-gradient(135deg,#0a6b4f,#0d7a6a)}
+.btn:not(.claro):not(.verde):not(.sol){background:linear-gradient(135deg,var(--navy),#0b6e7d)}
+.btn.sol{background:linear-gradient(180deg,#ffd166,#ffb703)}
+@media(hover:hover){.btn:hover,.btnHero:hover{transform:translateY(-2px);filter:brightness(1.05);
+ box-shadow:0 12px 24px rgba(7,59,110,.22)}nav button:hover{transform:translateY(-1px)}}
+.btn:disabled{transform:none;filter:grayscale(.3)}
+select,input,textarea{transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--turq);
+ box-shadow:0 0 0 4px rgba(16,179,163,.22)}
+nav{max-width:1180px;margin:0 auto;border-radius:0 0 22px 22px}
+.tileJogo{min-height:132px}
+.tileJogo:focus-visible,.carta:focus-visible,.opcao:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+.bannerRede{max-width:1180px;margin:10px auto 0;padding:0 12px}
+.bannerRede[hidden]{display:none}
+.bannerRede .inner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ background:#fff3d6;border:1px solid #f2c94c;color:#5a3d00;border-radius:16px;padding:12px 14px;
+ font-weight:800;font-size:14.5px;box-shadow:0 6px 18px rgba(7,59,110,.10)}
+.bannerRede.online .inner{background:#d9f3ec;border-color:#7fd8c3;color:#0d5c50}
+.toastUpdate{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;
+ max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:18px;padding:14px 16px;
+ display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ box-shadow:0 18px 40px rgba(4,28,54,.35);font-weight:800}
+.toastUpdate[hidden]{display:none}
+.toastUpdate button{background:linear-gradient(180deg,#ffd166,#ffb703);color:#5a3d00;border:0;
+ border-radius:999px;padding:12px 18px;font:inherit;font-weight:900;cursor:pointer;min-height:48px}
+.rodapeCard a{color:#ffd166;font-weight:900}
+@media(max-width:560px){.btn{width:auto}.linha .btn{width:100%}.tileJogo{min-height:124px}}
+.btn:focus-visible,.btnHero:focus-visible,nav button:focus-visible,.toastUpdate button:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+@media(forced-colors:active){select:focus,input:focus,textarea:focus{outline:3px solid Highlight;outline-offset:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-contrast:more){.cartao,.tileJogo,.stat{border-width:2px}.chips li{border-width:2px}}
+@media(prefers-color-scheme:dark){.skipLink{background:#102f49;color:#fff}
+ .bannerRede .inner{background:#3a2f12;color:#fff3d6}.bannerRede.online .inner{background:#124a42;color:#d9f3ec}}
+
 </style>
 </head>
 <body>
+<a class="skipLink" href="#conteudo">Pular para os jogos</a>
 <header class="hero">
   <div class="heroCard">
     <div class="marca"><svg class="logoSvg" viewBox="0 0 512 512" role="img" aria-label="Logo do Voo Divertido" xmlns="http://www.w3.org/2000/svg">
@@ -301,7 +361,7 @@ footer{max-width:1180px;margin:34px auto 0}
 <rect x="354" y="456" width="140" height="32" rx="16" opacity=".8"/></g>
 </svg>
       <div><div class="marcaNome">Voo Divertido</div>
-      <div class="marcaSub">Jogos + ferramentas de viagem</div></div>
+      <div class="marcaSub"><span class="porCartas">Um produto CartasApp</span> • Jogos + ferramentas de viagem</div></div>
     </div>
     <h1>O entretenimento de bordo da <span class="destaque">família brasileira</span> — sem depender da tela do avião.</h1>
     <p class="heroSub">Mais de <b>100 horas</b> de jogos, histórias e desafios para as crianças (e para os adultos entrarem na brincadeira), além das ferramentas da viagem. Baixe em casa, ligue o modo avião e voe tranquilo: funciona <b>100% offline</b>, inclusive em voo doméstico sem telinha.</p>
@@ -327,6 +387,7 @@ footer{max-width:1180px;margin:34px auto 0}
     <div class="stat"><b>47</b><span>aeroportos no acompanhador de voo</span></div>
   </div>
 </header>
+<div class="bannerRede" id="bannerRede" hidden role="status" aria-live="polite"><div class="inner"><span id="bannerRedeTexto"></span></div></div>
 
 <nav aria-label="Seções do Voo Divertido">
   <button data-tela="jogos" class="ativo"><span class="navIco">🎮</span> Jogos</button>
@@ -334,7 +395,7 @@ footer{max-width:1180px;margin:34px auto 0}
   <button data-tela="pro"><span class="navIco">⭐</span> Completo</button>
 </nav>
 
-<main>
+<main id="conteudo" tabindex="-1">
 <!-- ================= JOGOS ================= -->
 <section class="tela ativa" id="tela-jogos">
   <div class="dash" id="dashboard" aria-label="Seu painel no Voo Divertido">
@@ -621,9 +682,10 @@ footer{max-width:1180px;margin:34px auto 0}
 <circle cx="382" cy="458" r="28" opacity=".8"/><circle cx="428" cy="444" r="36" opacity=".8"/>
 <rect x="354" y="456" width="140" height="32" rx="16" opacity=".8"/></g>
 </svg>
-    <p><b>Voo Divertido</b> — feito para famílias viajantes. Jogos e diário ficam no aparelho; a conta guarda só e-mail, aparelhos vinculados e progresso sincronizado. Boa viagem! ✈️</p>
+    <p><b>Voo Divertido</b>, um produto <a href="https://www.cartasapp.com.br/">CartasApp</a> — feito para famílias viajantes. Jogos e diário ficam no aparelho; a conta guarda só e-mail, aparelhos vinculados e progresso sincronizado. Boa viagem! ✈️</p>
   </div>
 </footer>
+<div class="toastUpdate" id="toastUpdate" hidden role="status"><span>✈️ Nova versão do Voo Divertido pronta.</span><button id="btnAtualizarApp" type="button">Atualizar agora</button><button id="btnDepoisUpdate" type="button">Depois</button></div>
 
 <script>
 "use strict";
@@ -764,7 +826,7 @@ $("btnSair").addEventListener("click",()=>{ if(!confirm("Sair da conta neste apa
   sairDaConta("Você saiu neste aparelho. Entre de novo com a mesma conta quando quiser."); });
 
 /* ============ baixar tudo / selo pronto pra voar ============ */
-const ARQUIVOS_APP=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.svg","./icon-512.svg"];
+const ARQUIVOS_APP=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.svg","./icon-512.svg","./icon-maskable-512.svg"];
 function atualizarSelo(){
   const ok=store.get("prontoPraVoar",false);
   $("seloPronto").classList.toggle("ok",!!ok);
@@ -776,7 +838,7 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
   st.textContent="Baixando… não feche esta tela.";
   try{
     if("serviceWorker" in navigator) await navigator.serviceWorker.ready;
-    const cache=await caches.open("voo-divertido-v10"); // manter igual ao CACHE do sw.js
+    const cache=await caches.open("voo-divertido-v11"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{ const r=await fetch(arq,{cache:"reload"}); if(r.ok){ await cache.put(arq,r.clone()); ok++; } }catch(e){}
@@ -813,6 +875,12 @@ function badgeRede(){
     : (on ? "🌐 com internet — baixe tudo antes do voo" : "✈️ sem internet (ainda não baixado)");
   $("badgeRede").classList.toggle("off", !!pronto);
   const aviso=$("avisoCompraOffline"); if(aviso) aviso.hidden=on;
+  const banner=$("bannerRede");
+  if(banner){ const estavaOculto=banner.hidden; banner.hidden=on;
+    const escrever=()=>{ $("bannerRedeTexto").textContent = pronto
+      ? "✈️ Você está offline — e está tudo certo: jogos e ferramentas já estão neste aparelho."
+      : "✈️ Você está offline. Para deixar tudo pronto, conecte-se e toque em “Baixar tudo agora” na aba Completo."; };
+    if(!on && estavaOculto) requestAnimationFrame(escrever); else if(!on) escrever(); }
 }
 window.addEventListener("online", badgeRede); window.addEventListener("offline", badgeRede); badgeRede();
 let promptInstalar = null;
@@ -840,8 +908,30 @@ $("btnInstalar").addEventListener("click", async ()=>{ if(promptInstalar){ promp
   const r=await promptInstalar.userChoice; promptInstalar=null;
   if(r&&r.outcome==="accepted")$("btnInstalar").hidden=true; } });
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>badgeRede()).catch(()=>{});
+  let recarregando=false;
+  const tinhaControlador=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(!tinhaControlador||recarregando) return; recarregando=true; location.reload(); });
+  const mostrarToast=worker=>{
+    const t=$("toastUpdate"); if(!t||!worker) return; t.hidden=false;
+    $("btnAtualizarApp").onclick=()=>worker.postMessage({type:"SKIP_WAITING"});
+    $("btnDepoisUpdate").onclick=()=>{ t.hidden=true; };
+  };
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    if(reg.waiting && navigator.serviceWorker.controller) mostrarToast(reg.waiting);
+    reg.addEventListener("updatefound",()=>{
+      const novo=reg.installing; if(!novo) return;
+      novo.addEventListener("statechange",()=>{
+        if(novo.state==="installed" && navigator.serviceWorker.controller) mostrarToast(novo);
+      });
+    });
+    return navigator.serviceWorker.ready;
+  }).then(()=>badgeRede()).catch(()=>{});
 }
+/* Atalhos do ícone (manifest shortcuts): ?tela=jogos|ferramentas|pro */
+(function(){ const t=new URLSearchParams(location.search).get("tela");
+  if(t && ["jogos","ferramentas","pro"].includes(t)){ trocarTela(t);
+    history.replaceState(null,"",location.pathname); } })();
 const embaralhar = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 
 /* ============ memória ============ */
