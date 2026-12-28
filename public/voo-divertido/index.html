@@ -527,21 +527,23 @@ footer{max-width:1180px;margin:34px auto 0}
   <div class="cartao">
     <h2>📲 Passo a passo: colocar na tela inicial</h2>
     <p>Faça isso <b>em casa, com internet</b>, no celular da mãe e no do pai. Leva 1 minuto em cada um.</p>
-    <h3>🍎 iPhone / iPad (Safari)</h3>
+    <div id="instIOS"><h3>🍎 iPhone / iPad (Safari)</h3>
     <div class="passos">
       <div class="passo"><span class="n">1</span><span class="icone">🧭</span><span>Abra esta página no <b>Safari</b> (não no Instagram/WhatsApp).</span></div>
       <div class="passo"><span class="n">2</span><span class="icone">⬆️</span><span>Toque no botão <b>Compartilhar</b> (quadrado com seta pra cima), embaixo na tela.</span></div>
       <div class="passo"><span class="n">3</span><span class="icone">➕</span><span>Role e toque em <b>“Adicionar à Tela de Início”</b>.</span></div>
       <div class="passo"><span class="n">4</span><span class="icone">✅</span><span>Toque em <b>Adicionar</b>. O ícone ✈️ aparece junto dos outros apps.</span></div>
     </div>
-    <h3>🤖 Android (Chrome)</h3>
+    </div><div id="instAndroid"><h3>🤖 Android (Chrome)</h3>
     <div class="passos">
       <div class="passo"><span class="n">1</span><span class="icone">🌐</span><span>Abra esta página no <b>Chrome</b>.</span></div>
       <div class="passo"><span class="n">2</span><span class="icone">⋮</span><span>Toque nos <b>três pontinhos</b> no canto de cima.</span></div>
       <div class="passo"><span class="n">3</span><span class="icone">📲</span><span>Toque em <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b> — ou use o botão abaixo, se aparecer.</span></div>
       <div class="passo"><span class="n">4</span><span class="icone">✅</span><span>Confirme em <b>Instalar</b>. Pronto: ícone ✈️ na tela inicial.</span></div>
     </div>
-    <button class="btn" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
+    </div><div id="instDesktop" hidden><h3>💻 Computador</h3><p>Você está no computador. Para o voo, abra esta página no celular ou tablet da família — lá o app mostra o passo certo do aparelho. Aqui no Chrome/Edge, use o ícone de instalar na barra de endereço, se aparecer.</p></div>
+    <div class="selo" id="seloInstalado" hidden>✅ JÁ INSTALADO NESTE APARELHO<br><small>Você abriu pelo ícone da tela inicial. Agora é só baixar tudo abaixo.</small></div>
+    <button class="btn verde" id="btnInstalar" hidden>📲 Instalar agora — 1 toque</button>
   </div>
 
   <div class="cartao">
@@ -814,8 +816,29 @@ function badgeRede(){
 }
 window.addEventListener("online", badgeRede); window.addEventListener("offline", badgeRede); badgeRede();
 let promptInstalar = null;
-window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); promptInstalar = e; $("btnInstalar").hidden = false; });
-$("btnInstalar").addEventListener("click", async ()=>{ if(promptInstalar){ promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar=null; $("btnInstalar").hidden=true; } });
+/* Detecção de aparelho: iOS ensina Compartilhar→Tela de Início (Apple não permite automático);
+   Android/Chrome ganha botão de instalar em 1 toque; já instalado mostra selo. */
+function detectarInstalacao(){
+  const ua=navigator.userAgent||"";
+  const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const android=/Android/i.test(ua);
+  const instalado=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  if($("instIOS"))$("instIOS").hidden=!ios||instalado;
+  if($("instAndroid"))$("instAndroid").hidden=!android||instalado;
+  if($("instDesktop"))$("instDesktop").hidden=ios||android||instalado;
+  if($("seloInstalado"))$("seloInstalado").hidden=!instalado;
+  if(instalado)$("btnInstalar").hidden=true;
+  return {ios,android,instalado};
+}
+detectarInstalacao();
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); promptInstalar = e;
+  if(!detectarInstalacao().instalado)$("btnInstalar").hidden = false; });
+window.addEventListener("appinstalled", ()=>{ promptInstalar=null; $("btnInstalar").hidden=true;
+  if($("seloInstalado"))$("seloInstalado").hidden=false;
+  if($("instIOS"))$("instIOS").hidden=true; if($("instAndroid"))$("instAndroid").hidden=true; });
+$("btnInstalar").addEventListener("click", async ()=>{ if(promptInstalar){ promptInstalar.prompt();
+  const r=await promptInstalar.userChoice; promptInstalar=null;
+  if(r&&r.outcome==="accepted")$("btnInstalar").hidden=true; } });
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>badgeRede()).catch(()=>{});
 }
