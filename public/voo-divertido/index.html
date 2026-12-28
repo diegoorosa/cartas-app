@@ -12,7 +12,7 @@
 <title>Voo Divertido — Jogos e Ferramentas Offline</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.svg">
 <style>
 :root{--azul:#0b5fa5;--ceu:#e8f4fc;--sol:#ffb703;--verde:#1f7a6f;--rosa:#ef476f;--texto:#17324a;--cartao:#fff;--borda:#cfe3f2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -137,18 +137,198 @@ img,svg,canvas{max-width:100%}
 @media (min-width:600px){#menuJogos{grid-template-columns:repeat(3,minmax(0,1fr))}.tileJogo .ico{font-size:56px}.tileJogo .nome{font-size:18px}}
 @media (min-width:900px){#menuJogos{grid-template-columns:repeat(4,minmax(0,1fr))}section.tela.ativa{display:block}section.tela.ativa>.cartao{margin:12px auto;max-width:860px}}
 button{color:inherit;font-family:inherit}.opcao,.tileJogo,.velha button,.letras button{touch-action:manipulation}.entrada,.item span,.aparelho{overflow-wrap:anywhere;min-width:0}
+
+/* ===== PREMIUM 2026-12-28: hero, dashboard, landing, polish ===== */
+:root{--navy:#073b6e;--turq:#10b3a3;--sol2:#ffb703;--sombra:0 10px 30px rgba(7,59,110,.16);--raio:22px}
+body{background:linear-gradient(180deg,#a8dcff 0,#e8f4fc 340px,#f4fafd 720px)}
+:focus-visible{outline:3px solid var(--sol2);outline-offset:2px;border-radius:8px}
+header.hero{max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 12px 6px;text-align:left}
+.heroCard{position:relative;overflow:hidden;border-radius:28px;padding:26px 22px 22px;color:#fff;
+ background:radial-gradient(560px 300px at 88% -10%,rgba(255,183,3,.45),transparent 60%),
+ radial-gradient(700px 380px at -10% 115%,rgba(16,179,163,.55),transparent 60%),
+ linear-gradient(125deg,#062f57 0%,#0b5fa5 55%,#0d8f9e 100%);box-shadow:var(--sombra)}
+.heroCard::after{content:"";position:absolute;inset:auto -60px -90px auto;width:340px;height:340px;border-radius:50%;
+ border:2px dashed rgba(255,255,255,.35);pointer-events:none}
+.marca{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.marca .logoSvg{width:58px;height:58px;flex:none;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.30)}
+.marcaNome{font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.marcaSub{font-size:12.5px;font-weight:700;opacity:.88;letter-spacing:.06em;text-transform:uppercase}
+.heroCard h1{color:#fff;font-size:clamp(28px,6.4vw,46px);line-height:1.08;letter-spacing:-.025em;margin:20px 0 10px;max-width:15.5em;position:relative;z-index:1}
+.heroCard h1 .destaque{color:#ffd166}
+.heroSub{font-size:clamp(15px,2.6vw,18px);line-height:1.5;margin:0 0 18px;max-width:38em;opacity:.96;position:relative;z-index:1}
+.heroCtas{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+.btnHero{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:16px;border-radius:999px;padding:14px 22px;min-height:52px}
+.btnHero.jogar{background:linear-gradient(180deg,#ffd166,#ffb703);color:#5a3d00;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.btnHero.completo{background:rgba(4,28,54,.42);color:#fff;border:2px solid rgba(255,255,255,.85)}
+.btnHero:active{transform:scale(.97)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none;position:relative;z-index:1}
+.chips li{font-size:13px;font-weight:800;background:rgba(4,28,54,.42);border:1px solid rgba(255,255,255,.35);
+ padding:7px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.heroBadges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
+.heroBadges .badge{margin:0;background:rgba(255,255,255,.94);color:var(--navy)}
+.heroBadges .badge.off{color:#0d5c50}
+.dash,#menuTitulo,.landing h2{scroll-margin-top:78px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:1180px;margin:12px auto 2px;padding:0 12px}
+.stat{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:14px 8px;text-align:center;box-shadow:0 4px 14px rgba(7,59,110,.08)}
+.stat b{display:block;font-size:clamp(20px,4.6vw,30px);color:var(--navy);letter-spacing:-.02em;line-height:1.05}
+.stat span{font-size:12px;font-weight:800;color:#546e82;line-height:1.25;display:block;margin-top:3px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.heroCard{padding:22px 18px 20px;border-radius:24px}
+ .btnHero{flex:1 1 100%}.marca .logoSvg{width:50px;height:50px}.marcaNome{font-size:21px}}
+/* nav refinada */
+nav{background:rgba(232,244,252,.92);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(7,59,110,.14)}
+nav button{border-radius:999px;border-width:2px;transition:transform .15s,background .15s,color .15s}
+nav button.ativo{background:linear-gradient(120deg,var(--navy),#0d8f9e);border-color:transparent;box-shadow:0 6px 14px rgba(7,59,110,.28)}
+nav button:active{transform:scale(.97)}
+/* dashboard */
+.dash{background:linear-gradient(130deg,#ffffff,#eef8ff);border:1px solid var(--borda);border-radius:var(--raio);
+ padding:18px;margin:14px 0 4px;box-shadow:var(--sombra)}
+#tela-jogos.jogoAberto .dash{display:none}
+.dashTopo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.dashTopo h2{margin:0;font-size:20px;color:var(--navy);letter-spacing:-.01em}
+.dashStatus{font-size:13px;font-weight:900;padding:7px 12px;border-radius:999px;background:#d9f3ec;color:#0d5c50}
+.dashStatus.pendente{background:#fff3d6;color:#7a5200}
+.dashGrade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.dashItem{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:12px 10px;text-align:center;min-width:0}
+.dashItem .ico{font-size:22px;line-height:1}
+.dashItem b{display:block;font-size:19px;color:var(--navy);margin-top:5px;overflow-wrap:anywhere}
+.dashItem span{font-size:11.5px;font-weight:800;color:#546e82;display:block;line-height:1.25}
+.dashBarra{height:12px;background:#dceef9;border-radius:999px;overflow:hidden;margin-top:14px}
+.dashBarra i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--azul),var(--turq),var(--sol2));transition:width .5s}
+.dashRodape{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.dashRodape p{margin:0;font-size:14px;font-weight:700;color:#39566e}
+@media(max-width:640px){.dashGrade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* tiles premium */
+.tileJogo{border:1px solid rgba(7,59,110,.10);border-radius:24px;padding:22px 10px 18px;
+ box-shadow:0 8px 20px rgba(7,59,110,.10);transition:transform .16s,box-shadow .16s}
+.tileJogo .ico{display:grid;place-items:center;width:76px;height:76px;margin:0 auto;border-radius:24px;
+ background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 14px rgba(7,59,110,.14);font-size:42px}
+.tileJogo .nome{margin-top:12px;color:var(--navy)}
+.tileJogo .desc{color:#39566e}
+.tileJogo:nth-child(6n+1){background:linear-gradient(160deg,#d8efff,#f2faff)}
+.tileJogo:nth-child(6n+2){background:linear-gradient(160deg,#ffe9c2,#fff8ec)}
+.tileJogo:nth-child(6n+3){background:linear-gradient(160deg,#d5f4ec,#f0fdf9)}
+.tileJogo:nth-child(6n+4){background:linear-gradient(160deg,#ffe0ea,#fff5f8)}
+.tileJogo:nth-child(6n+5){background:linear-gradient(160deg,#e6e2ff,#f7f5ff)}
+.tileJogo:nth-child(6n+6){background:linear-gradient(160deg,#ffe3d3,#fff7f1)}
+@media(hover:hover){.tileJogo:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(7,59,110,.18)}}
+.cartao{border-width:1px;border-radius:var(--raio);box-shadow:0 6px 20px rgba(7,59,110,.09)}
+.btn{border-radius:999px;box-shadow:0 5px 12px rgba(7,59,110,.16)}
+.btn:active{transform:scale(.97)}
+/* landing abaixo do app */
+.landing{max-width:1180px;margin:6px auto 0;padding:0 12px}
+.landing h2{font-size:clamp(22px,4.6vw,30px);color:var(--navy);letter-spacing:-.02em;margin:30px 0 6px;text-align:center}
+.landing .lead{text-align:center;color:#39566e;font-size:16px;margin:0 auto 16px;max-width:42em;line-height:1.5}
+.comoFunciona{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.passoPremium{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:20px;box-shadow:0 6px 18px rgba(7,59,110,.08)}
+.passoPremium .num{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;
+ background:linear-gradient(135deg,var(--azul),var(--turq))}
+.passoPremium h3{margin:12px 0 6px;font-size:18px;color:var(--navy)}
+.passoPremium p{margin:0;font-size:15px;line-height:1.55;color:#39566e}
+@media(max-width:760px){.comoFunciona{grid-template-columns:1fr}}
+.compWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--borda);
+ border-radius:var(--raio);box-shadow:0 6px 18px rgba(7,59,110,.08)}
+table.comp{border-collapse:collapse;width:100%;min-width:600px;font-size:14.5px}
+table.comp th,table.comp td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--borda);vertical-align:top}
+table.comp thead th{background:linear-gradient(120deg,var(--navy),#0d8f9e);color:#fff;font-size:15px}
+table.comp tbody th{color:var(--navy);white-space:nowrap}
+table.comp tr:last-child td,table.comp tr:last-child th{border-bottom:0}
+.faq details{background:#fff;border:1px solid var(--borda);border-radius:16px;margin:10px 0;box-shadow:0 4px 12px rgba(7,59,110,.06)}
+.faq summary{cursor:pointer;font-weight:900;color:var(--navy);padding:16px 18px;font-size:16px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;font-size:22px;line-height:1;color:var(--turq)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0;padding:0 18px 16px;font-size:15px;line-height:1.55;color:#39566e}
+footer{max-width:1180px;margin:34px auto 0}
+.rodapeCard{background:linear-gradient(130deg,#062f57,#0b5fa5 60%,#0d8f9e);color:#fff;border-radius:24px;
+ padding:22px;text-align:center;box-shadow:var(--sombra)}
+.rodapeCard .logoSvg{width:52px;height:52px;border-radius:14px}
+.rodapeCard p{margin:8px auto 0;max-width:46em;font-size:14px;line-height:1.55;opacity:.95}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(prefers-color-scheme:dark){
+ body{background:linear-gradient(180deg,#06263f 0,#0a2c47 340px,#0b3049 720px);color:#e6f2fa}
+ :root{--texto:#e6f2fa;--cartao:#102f49;--borda:#1f4a6b;--ceu:#143a59}
+ nav{background:rgba(10,44,71,.94)} nav button{background:#102f49;color:#bfe2f7}
+ .cartao,.stat,.passoPremium,.faq details,.compWrap,.dashItem{background:#102f49;color:#e6f2fa}
+ .dash{background:linear-gradient(130deg,#102f49,#123a59)}
+ .stat b,.dashTopo h2,.dashItem b,.landing h2,.passoPremium h3,.faq summary,table.comp tbody th{color:#eaf6ff}
+ .stat span,.dashItem span,.landing .lead,.passoPremium p,.faq details p,.dashRodape p{color:#b9d4e8}
+ .tileJogo{color:#e6f2fa}.tileJogo .nome{color:#fff}.tileJogo .desc{color:#d6eaf7}
+ .tileJogo:nth-child(6n+1){background:linear-gradient(160deg,#0e4a7d,#123a59)}
+ .tileJogo:nth-child(6n+2){background:linear-gradient(160deg,#6b4d08,#3d3410)}
+ .tileJogo:nth-child(6n+3){background:linear-gradient(160deg,#0c5a4f,#123a3a)}
+ .tileJogo:nth-child(6n+4){background:linear-gradient(160deg,#6d2545,#3c2233)}
+ .tileJogo:nth-child(6n+5){background:linear-gradient(160deg,#3b3480,#272452)}
+ .tileJogo:nth-child(6n+6){background:linear-gradient(160deg,#74401e,#402c1c)}
+ .tileJogo .ico{background:rgba(255,255,255,.16);box-shadow:none}
+ select,input,textarea{background:#0d2a44;color:#e6f2fa}
+ .opcao{background:#102f49;color:#e6f2fa}
+ .mapaItem,.passo{background:#143a59}
+ .btn.claro{background:#102f49;color:#bfe2f7}
+ footer{color:#b9d4e8}
+ :root{color-scheme:dark}
+ .aviso{background:#3a2f12;color:#fff3d6}
+ .limite{background:#4a1b28;color:#ffe1e8}
+ .opcao.certa{background:#124a42;color:#e6f2fa}
+ .opcao.errada{background:#5c1d2e;color:#e6f2fa}
+ body .letras button,body .velha button{background:#143a59;color:#e6f2fa}
+ #cpGrade button.sel,body .premio.atual{color:#17324a}
+ body .premio.garantido{background:#124a42;color:#a7e8d8}
+ .tag:not(.pro),.resultado,.preco,.timerGrande,#menuTitulo{color:#7cc7ff!important}
+ .item.feito span,.entrada small,.aparelho small{color:#9ec0d9}
+}
+
 </style>
 </head>
 <body>
-<header>
-  <div class="aviao" aria-hidden="true">✈️</div>
-  <h1>Voo Divertido</h1>
-  <p class="sub">Jogos para as crianças + ferramentas de viagem.<br><b>Mais de 100 horas de voo de entretenimento, 100% offline no modo avião.</b></p>
-  <span class="badge" id="badgeRede">verificando conexão…</span>
-  <span class="badge" id="badgePro">versão grátis</span>
+<header class="hero">
+  <div class="heroCard">
+    <div class="marca"><svg class="logoSvg" viewBox="0 0 512 512" role="img" aria-label="Logo do Voo Divertido" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="lgHero" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#073b6e"/><stop offset=".52" stop-color="#0b5fa5"/><stop offset="1" stop-color="#10b3a3"/>
+</linearGradient><linearGradient id="solHero" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ffb703"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#lgHero)"/>
+<circle cx="402" cy="108" r="66" fill="#ffb703" opacity=".22"/>
+<circle cx="402" cy="108" r="44" fill="url(#solHero)"/>
+<path d="M64 428 C150 348 250 392 322 306 C372 246 404 196 438 150" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-dasharray="2 30" opacity=".9"/>
+<circle cx="64" cy="428" r="15" fill="#ffb703" stroke="#fff" stroke-width="6"/>
+<g transform="translate(248 244) rotate(45) scale(13.4) translate(-12 -12)">
+<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#ffffff"/>
+</g>
+<g fill="#ffffff"><circle cx="86" cy="448" r="34" opacity=".95"/><circle cx="140" cy="428" r="46" opacity=".95"/>
+<circle cx="200" cy="446" r="36" opacity=".95"/><rect x="52" y="446" width="184" height="38" rx="19" opacity=".95"/>
+<circle cx="382" cy="458" r="28" opacity=".8"/><circle cx="428" cy="444" r="36" opacity=".8"/>
+<rect x="354" y="456" width="140" height="32" rx="16" opacity=".8"/></g>
+</svg>
+      <div><div class="marcaNome">Voo Divertido</div>
+      <div class="marcaSub">Jogos + ferramentas de viagem</div></div>
+    </div>
+    <h1>O entretenimento de bordo da <span class="destaque">família brasileira</span> — sem depender da tela do avião.</h1>
+    <p class="heroSub">Mais de <b>100 horas</b> de jogos, histórias e desafios para as crianças (e para os adultos entrarem na brincadeira), além das ferramentas da viagem. Baixe em casa, ligue o modo avião e voe tranquilo: funciona <b>100% offline</b>, inclusive em voo doméstico sem telinha.</p>
+    <div class="heroCtas">
+      <button class="btnHero jogar" id="heroJogar" type="button">▶ Jogar grátis agora</button>
+      <button class="btnHero completo" id="heroCompleto" type="button">⭐ Ver o Completo — R$ 19,90/ano</button>
+    </div>
+    <ul class="chips" aria-label="Vantagens do Voo Divertido">
+      <li>✈️ 100% offline no modo avião</li>
+      <li>🚫 Sem anúncios para a criança</li>
+      <li>📱 2 aparelhos por conta</li>
+      <li>💳 R$ 19,90 por 1 ano, sem mensalidade</li>
+    </ul>
+    <div class="heroBadges">
+      <span class="badge" id="badgeRede">verificando conexão…</span>
+      <span class="badge" id="badgePro">versão grátis</span>
+    </div>
+  </div>
+  <div class="stats" aria-label="O Voo Divertido em números">
+    <div class="stat"><b>374</b><span>fases de jogos</span></div>
+    <div class="stat"><b>100h+</b><span>de entretenimento</span></div>
+    <div class="stat"><b>12</b><span>histórias para o voo</span></div>
+    <div class="stat"><b>47</b><span>aeroportos no acompanhador de voo</span></div>
+  </div>
 </header>
 
-<nav>
+<nav aria-label="Seções do Voo Divertido">
   <button data-tela="jogos" class="ativo"><span class="navIco">🎮</span> Jogos</button>
   <button data-tela="ferramentas"><span class="navIco">🧰</span> Ferramentas</button>
   <button data-tela="pro"><span class="navIco">⭐</span> Completo</button>
@@ -157,6 +337,23 @@ button{color:inherit;font-family:inherit}.opcao,.tileJogo,.velha button,.letras 
 <main>
 <!-- ================= JOGOS ================= -->
 <section class="tela ativa" id="tela-jogos">
+  <div class="dash" id="dashboard" aria-label="Seu painel no Voo Divertido">
+    <div class="dashTopo">
+      <h2>🧭 Seu painel de voo</h2>
+      <span class="dashStatus pendente" id="dashStatus">verificando…</span>
+    </div>
+    <div class="dashGrade">
+      <div class="dashItem"><div class="ico" aria-hidden="true">⭐</div><b id="dashEstrelas">0</b><span>estrelas</span></div>
+      <div class="dashItem"><div class="ico" aria-hidden="true">🏆</div><b id="dashXp">0 XP</b><span>pontos de aventura</span></div>
+      <div class="dashItem"><div class="ico" aria-hidden="true">🗺️</div><b id="dashFases">0 de 374</b><span>fases concluídas</span></div>
+      <div class="dashItem"><div class="ico" aria-hidden="true">📱</div><b id="dashPlano">Grátis</b><span id="dashPlanoSub">toque em Completo para liberar tudo</span></div>
+    </div>
+    <div class="dashBarra" role="progressbar" aria-label="Progresso nas fases" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dashBarra"><i id="dashBarraFill"></i></div>
+    <div class="dashRodape">
+      <p id="dashMensagem">Comece por qualquer jogo abaixo — o progresso fica salvo neste aparelho.</p>
+      <button class="btn verde" id="dashAcao" type="button">⬇️ Deixar pronto pra voar</button>
+    </div>
+  </div>
   <div class="cartao">
     <h2>🧠 Jogo da Memória <span class="tag" id="tagMem">grátis: níveis 1–5</span></h2>
     <p>Ache os pares iguais. Toque em duas cartas.</p>
@@ -358,12 +555,78 @@ button{color:inherit;font-family:inherit}.opcao,.tileJogo,.velha button,.letras 
 </section>
 </main>
 
-<footer>Voo Divertido — feito para famílias viajantes. Jogos e diário ficam no aparelho; a conta guarda só e-mail, aparelhos vinculados e progresso sincronizado.</footer>
+<div class="landing">
+  <h2>Como funciona</h2>
+  <p class="lead">Três passos em casa e o voo inteiro resolvido — sem Wi-Fi do avião, sem gastar dados, sem depender de telinha.</p>
+  <div class="comoFunciona">
+    <div class="passoPremium"><div class="num">1</div><h3>Jogue grátis ou libere o Completo</h3>
+      <p>Comece de graça aqui mesmo. Para liberar todas as 374 fases, compre o Completo por <b>R$ 19,90 por 1 ano</b> e entre com o mesmo e-mail e senha em até <b>2 aparelhos</b> — por exemplo, o celular da mãe e o do pai.</p></div>
+    <div class="passoPremium"><div class="num">2</div><h3>Baixe tudo em casa</h3>
+      <p>Com internet, adicione o Voo Divertido à tela inicial e toque em <b>“Baixar tudo agora”</b> na aba Completo. O app confere parte por parte e mostra o selo <b>“Pronto pra voar”</b>.</p></div>
+    <div class="passoPremium"><div class="num">3</div><h3>Modo avião e diversão</h3>
+      <p>Na poltrona, abra o ícone e jogue: memória, labirinto, Jogo do Milhão em Família, histórias e muito mais. O progresso salva no aparelho e sincroniza quando a internet voltar.</p></div>
+  </div>
+
+  <h2>Por que não só a tela do avião ou um app qualquer?</h2>
+  <p class="lead">Comparação honesta: cada opção tem seu lugar. O Voo Divertido foi feito para o que costuma faltar no voo com criança.</p>
+  <div class="compWrap"><table class="comp">
+    <thead><tr><th scope="col">&nbsp;</th><th scope="col">✈️ Voo Divertido</th><th scope="col">Tela da companhia</th><th scope="col">Apps de vídeo e jogos em geral</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Funciona sem internet</th><td>Sim — 100% offline depois de baixar</td><td>Sim, quando o avião tem tela</td><td>Vídeo e muitos jogos pedem internet ou download prévio</td></tr>
+      <tr><th scope="row">Voo doméstico sem telinha</th><td>Funciona no seu celular ou tablet</td><td>Sem tela, sem entretenimento</td><td>Funciona, se já estiver baixado</td></tr>
+      <tr><th scope="row">Anúncios para a criança</th><td>Sem anúncios</td><td>Sem anúncios nos filmes</td><td>Comum em jogos grátis</td></tr>
+      <tr><th scope="row">Feito para a família brasileira</th><td>Português, idades de 4 a 13+ e jogos para jogar junto</td><td>Catálogo geral, nem sempre para a idade</td><td>Varia muito; pouco pensado para voo em família</td></tr>
+      <tr><th scope="row">Filmes de Hollywood</th><td>Não tem — aqui é jogo e brincadeira</td><td>É o forte dela, quando há tela</td><td>Tem, com assinatura e download</td></tr>
+      <tr><th scope="row">Ferramentas da viagem</th><td>Checklist, frases EN/ES, conversor, fuso, diário e acompanhador de voo</td><td>Mapa do voo</td><td>Espalhadas em vários apps</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Perguntas frequentes</h2>
+  <p class="lead">O essencial antes de embarcar.</p>
+  <div class="faq">
+    <details><summary>Funciona mesmo sem internet, no modo avião?</summary>
+      <p>Sim. Depois de abrir uma vez com internet e tocar em “Baixar tudo agora” (aba Completo), todos os jogos e ferramentas ficam guardados no aparelho. No voo, é só abrir o ícone — sem login de novo. Recomendamos testar em casa: ligue o modo avião, feche e reabra o app.</p></details>
+    <details><summary>Quantos aparelhos posso usar?</summary>
+      <p>Até 2 aparelhos por conta, com o mesmo e-mail e senha — por exemplo, o celular da mãe e o do pai. Trocou de celular? Desvincule o aparelho antigo na aba Completo para liberar a vaga.</p></details>
+    <details><summary>Para que idade é?</summary>
+      <p>Para a família toda: há jogos para 4 a 6 anos, 7 a 9, 10 a 12 e 13 anos + adultos. O Jogo do Milhão em Família ajusta as perguntas pela idade de quem responde, e vários jogos foram feitos para jogar junto, revezando na poltrona.</p></details>
+    <details><summary>Como funciona a renovação?</summary>
+      <p>O Completo custa R$ 19,90 por 1 ano de acesso, sem mensalidade e sem cobrança automática escondida: quando vencer, você renova por R$ 19,90 no próximo voo, se quiser. Seu progresso e histórico continuam guardados.</p></details>
+    <details><summary>E se eu me arrepender da compra?</summary>
+      <p>Você tem 7 dias corridos após a compra para pedir o reembolso pela plataforma de pagamento (Greenn), conforme o direito de arrependimento. E dá para conhecer antes: a versão grátis já traz jogos e ferramentas para testar.</p></details>
+    <details><summary>Preciso baixar da loja de aplicativos?</summary>
+      <p>Não. O Voo Divertido abre no navegador e você adiciona à tela inicial (passo a passo na aba Completo). Ele vira um ícone como qualquer app e funciona offline do mesmo jeito.</p></details>
+  </div>
+</div>
+
+<footer>
+  <div class="rodapeCard">
+    <svg class="logoSvg" viewBox="0 0 512 512" role="img" aria-label="Logo do Voo Divertido" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="lgRodape" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#073b6e"/><stop offset=".52" stop-color="#0b5fa5"/><stop offset="1" stop-color="#10b3a3"/>
+</linearGradient><linearGradient id="solRodape" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ffb703"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#lgRodape)"/>
+<circle cx="402" cy="108" r="66" fill="#ffb703" opacity=".22"/>
+<circle cx="402" cy="108" r="44" fill="url(#solRodape)"/>
+<path d="M64 428 C150 348 250 392 322 306 C372 246 404 196 438 150" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-dasharray="2 30" opacity=".9"/>
+<circle cx="64" cy="428" r="15" fill="#ffb703" stroke="#fff" stroke-width="6"/>
+<g transform="translate(248 244) rotate(45) scale(13.4) translate(-12 -12)">
+<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#ffffff"/>
+</g>
+<g fill="#ffffff"><circle cx="86" cy="448" r="34" opacity=".95"/><circle cx="140" cy="428" r="46" opacity=".95"/>
+<circle cx="200" cy="446" r="36" opacity=".95"/><rect x="52" y="446" width="184" height="38" rx="19" opacity=".95"/>
+<circle cx="382" cy="458" r="28" opacity=".8"/><circle cx="428" cy="444" r="36" opacity=".8"/>
+<rect x="354" y="456" width="140" height="32" rx="16" opacity=".8"/></g>
+</svg>
+    <p><b>Voo Divertido</b> — feito para famílias viajantes. Jogos e diário ficam no aparelho; a conta guarda só e-mail, aparelhos vinculados e progresso sincronizado. Boa viagem! ✈️</p>
+  </div>
+</footer>
 
 <script>
 "use strict";
 /* ============ configuração / desbloqueio ============ */
-const CONFIG = { apiUrl: "/api/voo-divertido", compraUrl: "" }; // TODO produção: preencher compraUrl com o link real da vitrine (R$ 19,90/ano)
+const CONFIG = { apiUrl: "/api/voo-divertido", compraUrl: "https://payfast.greenn.com.br/218960/offer/5bRuLv" }; // TODO produção: preencher compraUrl com o link real da vitrine (R$ 19,90/ano)
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("voo_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
@@ -499,7 +762,7 @@ $("btnSair").addEventListener("click",()=>{ if(!confirm("Sair da conta neste apa
   sairDaConta("Você saiu neste aparelho. Entre de novo com a mesma conta quando quiser."); });
 
 /* ============ baixar tudo / selo pronto pra voar ============ */
-const ARQUIVOS_APP=["./","./index.html","./manifest.webmanifest","./icon.svg"];
+const ARQUIVOS_APP=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.svg","./icon-512.svg"];
 function atualizarSelo(){
   const ok=store.get("prontoPraVoar",false);
   $("seloPronto").classList.toggle("ok",!!ok);
@@ -511,7 +774,7 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
   st.textContent="Baixando… não feche esta tela.";
   try{
     if("serviceWorker" in navigator) await navigator.serviceWorker.ready;
-    const cache=await caches.open("voo-divertido-v9"); // manter igual ao CACHE do sw.js
+    const cache=await caches.open("voo-divertido-v10"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{ const r=await fetch(arq,{cache:"reload"}); if(r.ok){ await cache.put(arq,r.clone()); ok++; } }catch(e){}
@@ -521,7 +784,9 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
     let conferidos=0;
     for(const arq of ARQUIVOS_APP){ if(await cache.match(arq,{ignoreSearch:true})) conferidos++; }
     const temHtml=!!(await cache.match("./index.html",{ignoreSearch:true}))&&!!(await cache.match("./",{ignoreSearch:true}));
-    if(temHtml&&conferidos>=ARQUIVOS_APP.length-1){
+    const essenciais=["./","./index.html","./manifest.webmanifest","./icon.svg"];
+    let essOk=0; for(const a of essenciais){ if(await cache.match(a,{ignoreSearch:true})) essOk++; }
+    if(temHtml&&essOk>=essenciais.length-1){
       store.set("prontoPraVoar",true);
       if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
       atualizarSelo(); badgeRede();
@@ -1919,7 +2184,8 @@ aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
   const menu=document.createElement("div"); menu.id="menuJogos";
   tela.prepend(menu); tela.prepend(titulo);
   const fechar=()=>{ try{clearInterval(quemTimer);clearTimeout(mitoTimer);clearTimeout(milhaoTimer);}catch(e){} tela.classList.remove("jogoAberto");
-    cartoes.forEach(c=>c.classList.remove("aberto")); window.scrollTo({top:0}); };
+    cartoes.forEach(c=>c.classList.remove("aberto")); };
+  window.fecharJogo=fechar;
   cartoes.forEach((cartao,i)=>{
     const h2=cartao.querySelector("h2"); if(!h2) return;
     const tag=h2.querySelector(".tag");
@@ -1933,7 +2199,7 @@ aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
     if(tag) tile.querySelector(".desc").textContent=tag.textContent;
     tile.addEventListener("click",()=>{
       cartoes.forEach(c=>c.classList.toggle("aberto",c===cartao));
-      tela.classList.add("jogoAberto"); window.scrollTo({top:0});
+      tela.classList.add("jogoAberto");
     });
     menu.appendChild(tile);
     const voltar=document.createElement("button"); voltar.type="button";
@@ -1944,6 +2210,86 @@ aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
   document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
     if(b.dataset.tela==="jogos") fechar();
   }));
+})();
+</script>
+
+<script>
+/* ===== premium: dashboard do usuário + CTAs do hero ===== */
+(function premium(){
+  function renderDashboard(){
+    var dash=document.getElementById("dashboard"); if(!dash) return;
+    var p=(typeof progresso!=="undefined"&&progresso&&typeof progresso==="object")?progresso:{};
+    var concluidos=(p.concluidos&&typeof p.concluidos==="object")?p.concluidos:{};
+    var feitos=Object.keys(concluidos).length;
+    var total=374;
+    try{ if(typeof NIVEIS_TOTAL!=="undefined") total=Object.values(NIVEIS_TOTAL).reduce(function(x,y){return x+y;},0)||total; }catch(e){}
+    var pct=total?Math.min(100,Math.round(feitos/total*100)):0;
+    var pronto=false, conta=null;
+    try{ pronto=!!store.get("prontoPraVoar",false); conta=store.get("conta",null); }catch(e){}
+    var pro=(typeof PRO!=="undefined")&&!!PRO;
+    document.getElementById("dashEstrelas").textContent=(p.estrelas||0);
+    document.getElementById("dashXp").textContent=(p.xp||0)+" XP";
+    document.getElementById("dashFases").textContent=feitos+" de "+total;
+    document.getElementById("dashPlano").textContent=pro?"Completo ⭐":"Grátis";
+    var aparelhos=0;
+    try{ aparelhos=(store.get("aparelhosCache",[])||[]).length; }catch(e){}
+    document.getElementById("dashPlanoSub").textContent=pro
+      ? (aparelhos?aparelhos+" de 2 aparelhos vinculados":"até 2 aparelhos por conta")
+      : "toque em Completo para liberar tudo";
+    var barra=document.getElementById("dashBarra");
+    barra.setAttribute("aria-valuenow",String(pct));
+    document.getElementById("dashBarraFill").style.width=pct+"%";
+    var st=document.getElementById("dashStatus");
+    st.textContent=pronto?(navigator.onLine?"✅ Pronto pra voar (baixado)":"✈️ Modo avião — tudo funcionando")
+      :(navigator.onLine?"⬇️ Baixe tudo antes do voo":"✈️ Sem internet (ainda não baixado)");
+    st.classList.toggle("pendente",!pronto);
+    document.getElementById("dashMensagem").textContent=
+      feitos===0?"Comece por qualquer jogo abaixo — o progresso fica salvo neste aparelho."
+      :pct>=100?"🏆 Todas as fases concluídas. Vocês zeraram o Voo Divertido!"
+      :"Você já concluiu "+pct+"% das fases. Continue a aventura! 🗺️";
+    var acao=document.getElementById("dashAcao");
+    acao.textContent=!pronto?"⬇️ Deixar pronto pra voar":(pro?"🎮 Continuar jogando":"⭐ Conhecer o Completo");
+    acao.onclick=function(){
+      if(!pronto){ trocarTela("pro"); var b=document.getElementById("btnBaixarTudo");
+        if(b) setTimeout(function(){b.scrollIntoView({behavior:"smooth",block:"center"});},60); }
+      else if(pro){ var m=document.getElementById("menuTitulo");
+        if(m) m.scrollIntoView({behavior:"smooth"}); }
+      else trocarTela("pro");
+    };
+  }
+  window.renderDashboard=renderDashboard;
+  /* dashboard acima do menu de jogos (o menu é montado por script) */
+  var tela=document.getElementById("tela-jogos"), dash=document.getElementById("dashboard");
+  if(tela&&dash) tela.insertBefore(dash,tela.firstChild);
+  /* atualiza junto com o mapa de progresso e com mudanças de plano/selo/rede */
+  ["renderMapa","aplicarPro","atualizarSelo","badgeRede"].forEach(function(nome){
+    try{ var orig=window[nome];
+      if(typeof orig==="function"&&!orig.__premium){ var wrapped=function(){ var r=orig.apply(this,arguments); renderDashboard(); return r; };
+        wrapped.__premium=true; window[nome]=wrapped; } }catch(e){}
+  });
+  window.addEventListener("online",renderDashboard);
+  window.addEventListener("offline",renderDashboard);
+  /* com o hero alto, trocar de aba/abrir jogo rola até o conteúdo (não até o topo) */
+  try{ var trocarOrig=window.trocarTela;
+    if(typeof trocarOrig==="function") window.trocarTela=function(nome){ trocarOrig(nome);
+      var nav=document.querySelector("nav"); if(nav) nav.scrollIntoView({block:"start"}); };
+  }catch(e){}
+  document.querySelectorAll(".tileJogo").forEach(function(tile){
+    tile.addEventListener("click",function(){ setTimeout(function(){
+      var aberto=document.querySelector("#tela-jogos .cartao.aberto");
+      if(aberto) aberto.scrollIntoView({block:"start"}); },30); });
+  });
+  document.querySelectorAll(".btnVoltar").forEach(function(btn){
+    btn.addEventListener("click",function(){ setTimeout(function(){
+      var alvo=document.getElementById("dashboard"); if(alvo) alvo.scrollIntoView({block:"start"}); },30); });
+  });
+  var hj=document.getElementById("heroJogar");
+  if(hj) hj.addEventListener("click",function(){ if(typeof window.fecharJogo==="function") window.fecharJogo(); trocarTela("jogos");
+    var alvo=document.getElementById("dashboard")||document.getElementById("menuTitulo");
+    if(alvo) setTimeout(function(){alvo.scrollIntoView({behavior:"smooth",block:"start"});},60); });
+  var hc=document.getElementById("heroCompleto");
+  if(hc) hc.addEventListener("click",function(){ trocarTela("pro"); });
+  renderDashboard();
 })();
 </script>
 </body>

@@ -1,9 +1,9 @@
-/* Voo Divertido — service worker v9: cache-first seguro do app shell.
+/* Voo Divertido — service worker v10: cache-first seguro do app shell.
    Painel admin e API nunca entram no cache (dado do painel é só da sessão).
    Ao publicar versão nova: subir o número do CACHE aqui E no btnBaixarTudo
    do index.html (mesmo nome), senão quem já baixou fica na versão antiga. */
-const CACHE = "voo-divertido-v9";
-const ARQUIVOS = ["./","./index.html","./manifest.webmanifest","./icon.svg"];
+const CACHE = "voo-divertido-v10";
+const ARQUIVOS = ["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.svg","./icon-512.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {
     // App shell é obrigatório: sem ./ e ./index.html a instalação FALHA e o
