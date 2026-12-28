@@ -1,0 +1,33 @@
+/* Voo Divertido — service worker v5: cache-first seguro do app shell. */
+const CACHE = "voo-divertido-v6";
+const ARQUIVOS = ["./","./index.html","./manifest.webmanifest","./icon.svg"];
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then(async (cache) => {
+    // um arquivo faltando não derruba a instalação inteira
+    await Promise.allSettled(ARQUIVOS.map((a) => cache.add(a)));
+  }).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys()
+    .then((nomes) => Promise.all(nomes.filter((n) => n !== CACHE).map((n) => caches.delete(n))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((emCache) => {
+      if (emCache) return emCache;
+      return fetch(event.request).then((resposta) => {
+        if (resposta.ok && resposta.type === "basic") {
+          const copia = resposta.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copia));
+        }
+        return resposta;
+      }).catch(() => event.request.mode === "navigate"
+        ? caches.match("./index.html")
+        : new Response("", { status: 503 }));
+    })
+  );
+});

@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5fa5">
+<meta name="description" content="Jogos para crianças e ferramentas de viagem que funcionam 100% offline, no modo avião.">
+<title>Voo Divertido — Jogos e Ferramentas Offline</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--azul:#0b5fa5;--ceu:#e8f4fc;--sol:#ffb703;--verde:#1f7a6f;--rosa:#ef476f;--texto:#17324a;--cartao:#fff;--borda:#cfe3f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#bfe6ff,#e8f4fc 220px);color:var(--texto)}
+header{padding:calc(18px + env(safe-area-inset-top)) 16px 8px;text-align:center}
+header .aviao{font-size:44px;line-height:1}
+h1{margin:4px 0 2px;font-size:28px;color:var(--azul)}
+.sub{margin:0;font-size:15px}
+.badge{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#fff;border:2px solid var(--borda);font-weight:700;font-size:13px}
+.badge.off{border-color:var(--verde);color:var(--verde)}
+nav{display:flex;gap:8px;justify-content:center;padding:12px;position:sticky;top:0;background:rgba(232,244,252,.95);z-index:5}
+nav button{flex:1;max-width:170px;padding:12px 6px;font-size:16px;font-weight:800;border:2px solid var(--azul);border-radius:14px;background:#fff;color:var(--azul);cursor:pointer}
+nav button.ativo{background:var(--azul);color:#fff}
+main{max-width:720px;margin:0 auto;padding:0 12px 40px}
+section.tela{display:none}
+section.tela.ativa{display:block}
+.cartao{background:var(--cartao);border:2px solid var(--borda);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(11,95,165,.08)}
+.cartao h2{margin:0 0 4px;font-size:21px}
+.cartao p{margin:4px 0 10px;font-size:15px}
+.btn{display:inline-block;padding:12px 18px;border:0;border-radius:12px;background:var(--azul);color:#fff;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none;margin:4px 4px 4px 0}
+.btn.sol{background:var(--sol);color:#5a3d00}
+.btn.verde{background:var(--verde)}
+.btn.claro{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+.btn:disabled{opacity:.45}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--ceu);color:var(--azul);vertical-align:middle}
+.tag.pro{background:#ffe9b8;color:#8a5a00}
+.status{font-weight:700;min-height:22px}
+select,input[type=text],input[type=number],textarea{width:100%;padding:12px;font-size:16px;border:2px solid var(--borda);border-radius:12px;margin:4px 0 10px;font-family:inherit}
+label{font-weight:700;font-size:14px}
+.linha{display:flex;gap:10px}.linha>*{flex:1}
+/* memória */
+#memGrade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.carta{aspect-ratio:3/4;font-size:34px;border:0;border-radius:12px;background:var(--azul);color:#fff;cursor:pointer}
+.carta.aberta{background:#fff;border:2px solid var(--borda)}
+.carta.par{background:#d9f3ec;border:2px solid var(--verde)}
+/* colorir */
+.paleta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.cor{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--borda);cursor:pointer}
+.cor.sel{box-shadow:0 0 0 3px var(--texto)}
+#desenho{width:100%;height:auto;background:#fff;border:2px solid var(--borda);border-radius:14px}
+#desenho .pintavel{cursor:pointer;stroke:#17324a;stroke-width:3}
+/* caça-palavras */
+#cpGrade{display:grid;gap:3px}
+#cpGrade button{aspect-ratio:1;border:0;border-radius:6px;background:var(--ceu);font-weight:800;font-size:15px;cursor:pointer;padding:0}
+#cpGrade button.sel{background:var(--sol)}
+#cpGrade button.achou{background:var(--verde);color:#fff}
+#cpLista{font-weight:700}#cpLista s{color:var(--verde)}
+/* quebra-cabeça */
+#qcGrade{display:grid;gap:6px;max-width:340px;margin:0 auto}
+.peca{aspect-ratio:1;font-size:30px;border:0;border-radius:12px;background:var(--ceu);cursor:pointer;font-weight:800}
+.peca.vazia{background:transparent;cursor:default}
+/* quiz */
+.opcao{display:block;width:100%;text-align:left;padding:14px;margin:6px 0;font-size:17px;border:2px solid var(--borda);border-radius:12px;background:#fff;cursor:pointer}
+.opcao.certa{background:#d9f3ec;border-color:var(--verde)}
+.opcao.errada{background:#ffe1e8;border-color:var(--rosa)}
+/* checklist / frases / diário */
+.item{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--borda);font-size:16px}
+.item input{width:24px;height:24px;flex:none}
+.item.feito span{text-decoration:line-through;color:#546e82}
+progress{width:100%;height:18px}
+.frase{border-bottom:1px solid var(--borda);padding:10px 2px}
+.frase b{font-size:16px}.frase div{font-size:15px;margin-top:2px}
+.frase button{float:right;border:0;background:var(--ceu);border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+.entrada{border:2px solid var(--borda);border-radius:12px;padding:10px;margin:8px 0;white-space:pre-wrap}
+.entrada small{color:#546e82;font-weight:700}
+.resultado{font-size:22px;font-weight:800;color:var(--azul)}
+.aviso{background:#fff7e0;border:2px solid var(--sol);border-radius:14px;padding:12px;font-size:15px}
+footer{text-align:center;font-size:13px;color:#546e82;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
+#memGrade,#cpGrade,#qcGrade,#desenho,.paleta{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#cpGrade button.achou.sel{background:var(--sol);color:var(--texto);outline:2px solid var(--texto)}
+.peca{font-size:clamp(16px,5vw,26px)}
+input[type=email],input[type=password]{width:100%;padding:12px;font-size:16px;border:2px solid var(--borda);border-radius:12px;margin:4px 0 10px;font-family:inherit}
+.passos{display:grid;gap:10px}.passo{display:flex;gap:12px;align-items:flex-start;background:var(--ceu);border-radius:14px;padding:12px}.passo .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;font-weight:900;display:grid;place-items:center;font-size:18px}.passo .icone{font-size:30px;line-height:1}
+.selo{display:none;text-align:center;font-size:20px;font-weight:900;color:#fff;background:var(--verde);border-radius:16px;padding:16px;margin:12px 0}.selo.ok{display:block}
+.preco{font-size:34px;font-weight:900;color:var(--azul)}
+.aparelho{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--borda);border-radius:14px;padding:12px;margin:8px 0}.aparelho small{display:block;color:#546e82;font-weight:700}.limite{background:#ffe1e8;border:2px solid var(--rosa);border-radius:14px;padding:12px;margin:10px 0}
+.nivelBar{display:flex;gap:8px;align-items:center;margin:8px 0}.nivelBar select{flex:1;margin:0}.nivelBar label{font-weight:800}
+#mapaProgresso{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.mapaItem{background:var(--ceu);border-radius:10px;padding:8px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+#labGrade{display:grid;gap:0;max-width:420px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;background:#f4fbff;border:3px solid var(--azul);border-radius:10px;overflow:hidden}
+.labCel{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(13px,4vw,22px);border:0 solid #9fc6e3}
+.labSetas{text-align:center;margin-top:10px}.labSetas .btn{min-width:64px}
+#histTexto p{font-size:17px;line-height:1.55}
+@media (max-width:420px){.carta{font-size:28px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="aviao" aria-hidden="true">✈️</div>
+  <h1>Voo Divertido</h1>
+  <p class="sub">Jogos para as crianças + ferramentas de viagem.<br><b>Mais de 100 horas de voo de entretenimento, 100% offline no modo avião.</b></p>
+  <span class="badge" id="badgeRede">verificando conexão…</span>
+  <span class="badge" id="badgePro">versão grátis</span>
+</header>
+
+<nav>
+  <button data-tela="jogos" class="ativo">🎮 Jogos</button>
+  <button data-tela="ferramentas">🧰 Ferramentas</button>
+  <button data-tela="pro">⭐ Completo</button>
+</nav>
+
+<main>
+<!-- ================= JOGOS ================= -->
+<section class="tela ativa" id="tela-jogos">
+  <div class="cartao">
+    <h2>🧠 Jogo da Memória <span class="tag" id="tagMem">grátis: 6 pares</span></h2>
+    <p>Ache os pares iguais. Toque em duas cartas.</p>
+    <div class="linha">
+      <select id="memNivel" aria-label="Nível da memória">
+        <option value="6">Fácil — 6 pares</option>
+        <option value="8">Médio — 8 pares ⭐</option>
+        <option value="12">Difícil — 12 pares ⭐</option>
+      </select>
+      <button class="btn" id="memNovo">Novo jogo</button>
+    </div>
+    <p class="status" id="memStatus" aria-live="polite"></p>
+    <div id="memGrade"></div>
+  </div>
+
+  <div class="cartao">
+    <h2>🎨 Colorir <span class="tag" id="tagCor">grátis: 1 desenho</span></h2>
+    <p>Escolha uma cor e toque nas partes do desenho para pintar.</p>
+    <div class="linha">
+      <select id="corDesenho" aria-label="Desenho para colorir">
+        <option value="aviao">✈️ Avião</option>
+        <option value="peixe">🐠 Peixe ⭐</option>
+        <option value="foguete">🚀 Foguete ⭐</option>
+      </select>
+      <button class="btn claro" id="corLimpar">Limpar</button>
+    </div>
+    <div class="paleta" id="paleta"></div>
+    <svg id="desenho" viewBox="0 0 400 300" role="img" aria-label="Desenho para colorir"></svg>
+  </div>
+
+  <div class="cartao">
+    <h2>🔤 Caça-Palavras <span class="tag" id="tagCp">grátis: 5 palavras</span></h2>
+    <p>Toque nas letras da palavra, na ordem, da esquerda para a direita ou de cima para baixo.</p>
+    <button class="btn" id="cpNovo">Novo jogo</button>
+    <p id="cpLista"></p>
+    <p class="status" id="cpStatus" aria-live="polite"></p>
+    <div id="cpGrade"></div>
+  </div>
+
+  <div class="cartao">
+    <h2>🧩 Quebra-Cabeça <span class="tag" id="tagQc">grátis: 3×3</span></h2>
+    <p>Toque numa peça vizinha do espaço vazio para deslizar. Monte de 1 até o fim!</p>
+    <div class="linha">
+      <select id="qcNivel" aria-label="Tamanho do quebra-cabeça">
+        <option value="3">3 × 3</option>
+        <option value="4">4 × 4 ⭐</option>
+      </select>
+      <button class="btn" id="qcNovo">Embaralhar</button>
+    </div>
+    <p class="status" id="qcStatus" aria-live="polite"></p>
+    <div id="qcGrade"></div>
+  </div>
+
+  <div class="cartao">
+    <h2>❓ Quiz da Viagem <span class="tag" id="tagQuiz">grátis: 5 perguntas</span></h2>
+    <p>Perguntas de geografia, animais e viagem para a família toda.</p>
+    <button class="btn" id="quizNovo">Começar o quiz</button>
+    <div id="quizArea"></div>
+  </div>
+</section>
+
+<!-- ================= FERRAMENTAS ================= -->
+<section class="tela" id="tela-ferramentas">
+  <div class="cartao">
+    <h2>✅ Checklist da Viagem</h2>
+    <p>Marque o que já está na mala. Fica salvo no aparelho, sem internet.</p>
+    <progress id="chkProg" max="100" value="0"></progress>
+    <p class="status" id="chkStatus" aria-live="polite"></p>
+    <div id="chkLista"></div>
+    <div class="linha">
+      <input type="text" id="chkNovo" placeholder="Adicionar item…" maxlength="60">
+      <button class="btn verde" id="chkAdd">Adicionar</button>
+    </div>
+    <button class="btn claro" id="chkReset">Desmarcar tudo</button>
+  </div>
+
+  <div class="cartao">
+    <h2>🗣️ Frases em Inglês e Espanhol <span class="tag" id="tagFrases">grátis: 8 frases</span></h2>
+    <p>Toque em 🔊 para ouvir (se o aparelho tiver a voz) ou toque na frase para copiar.</p>
+    <input type="text" id="fraseBusca" placeholder="Buscar frase… ex.: banheiro, conta, ajuda">
+    <div id="fraseLista"></div>
+  </div>
+
+  <div class="cartao">
+    <h2>💱 Conversor Manual</h2>
+    <p>Sem internet, você digita a cotação do dia (do banco ou da casa de câmbio) e converte na hora.</p>
+    <label for="convMoeda">Moeda</label>
+    <select id="convMoeda">
+      <option value="USD">Dólar (US$)</option>
+      <option value="EUR">Euro (€)</option>
+      <option value="GBP">Libra (£)</option>
+      <option value="ARS">Peso argentino</option>
+      <option value="CLP">Peso chileno</option>
+      <option value="UYU">Peso uruguaio</option>
+    </select>
+    <div class="linha">
+      <div><label>1 moeda = R$</label><input type="number" inputmode="decimal" id="convTaxa" step="0.0001" min="0" placeholder="ex.: 5,40"></div>
+      <div><label>Valor na moeda</label><input type="number" inputmode="decimal" id="convValor" step="0.01" min="0" placeholder="ex.: 100"></div>
+    </div>
+    <p class="resultado" id="convResultado">—</p>
+    <hr>
+    <label>Converter medidas</label>
+    <div class="linha">
+      <select id="medTipo">
+        <option value="c_f">°C → °F</option><option value="f_c">°F → °C</option>
+        <option value="km_mi">km → milhas</option><option value="mi_km">milhas → km</option>
+        <option value="kg_lb">kg → libras</option><option value="lb_kg">libras → kg</option>
+        <option value="l_gal">litros → galões</option><option value="gal_l">galões → litros</option>
+      </select>
+      <input type="number" inputmode="decimal" id="medValor" step="any" placeholder="Valor">
+    </div>
+    <p class="resultado" id="medResultado">—</p>
+  </div>
+
+  <div class="cartao">
+    <h2>🕐 Fuso Horário</h2>
+    <p>Que horas são no destino agora — calculado no aparelho, sem internet.</p>
+    <label for="fusoCidade">Cidade de destino</label>
+    <select id="fusoCidade"></select>
+    <p class="resultado" id="fusoResultado">—</p>
+    <p class="status" id="fusoDif"></p>
+  </div>
+
+  <div class="cartao">
+    <h2>📔 Diário de Viagem <span class="tag" id="tagDiario">grátis: 3 registros</span></h2>
+    <p>Anote o dia, o que a criança falou no voo, o hotel, os gastos. Fica só no aparelho.</p>
+    <textarea id="diarioTexto" rows="4" placeholder="Hoje no voo…"></textarea>
+    <button class="btn verde" id="diarioSalvar">Salvar registro</button>
+    <button class="btn claro" id="diarioExportar">Exportar (.txt) ⭐</button>
+    <p class="status" id="diarioStatus"></p>
+    <div id="diarioLista"></div>
+  </div>
+</section>
+
+<!-- ================= PRO ================= -->
+<section class="tela" id="tela-pro">
+  <div class="cartao">
+    <h2>⭐ Voo Divertido Completo</h2>
+    <p class="preco">R$ 19,90 <span class="tag">acesso por 1 ano · 2 aparelhos · sem mensalidade</span></p>
+    <p><b>Mais de 100 horas de voo de entretenimento</b> para as crianças, com <b>jogos sempre atualizados</b> durante 1 ano inteiro, sem mensalidade. Venceu? Renove por R$ 19,90 no próximo voo.</p>
+    <p>Uma conta para a família em <b>até 2 aparelhos</b>: mesmo e-mail e senha no celular da mãe e do pai. Cada um entra uma vez, baixa tudo e depois usa offline no voo, sem precisar entrar de novo. Quer trocar de celular? É só desvincular um aparelho para liberar o novo.</p>
+    <ul>
+      <li>Mais de 370 fases: memória, caça-palavras, quebra-cabeça, quiz, labirinto com 100 fases e Jogo do Milhão em Família por idade</li>
+      <li>12 desenhos, 12 histórias, 40 curiosidades, Quem Sou Eu, mímica, forca, jogo da velha, caça ao tesouro e mais — para todas as idades</li>
+      <li>Progresso salvo no aparelho e sincronizado entre mãe e pai quando houver internet</li>
+      <li>30 frases EN/ES, diário ilimitado com exportação</li>
+      <li>Acesso por 1 ano, jogos atualizados e até 2 aparelhos por conta; renovação de R$ 19,90 no próximo voo</li>
+    </ul>
+    <a class="btn sol" id="btnKofi" href="#" data-compra="TODO-LINK-VITRINE-R19-90" target="_blank" rel="noopener">Comprar por R$ 19,90</a>
+    <p class="aviso" id="avisoCompraOffline" hidden>Você está sem internet. Conecte-se para comprar ou entrar na conta — depois de baixar, funciona no modo avião.</p>
+    <h3>Já comprou? Entre com e-mail e senha</h3>
+    <label for="loginEmail">E-mail da compra</label>
+    <input type="email" id="loginEmail" placeholder="voce@email.com" autocomplete="email">
+    <label for="loginSenha">Senha</label>
+    <input type="password" id="loginSenha" placeholder="Sua senha" autocomplete="current-password">
+    <button class="btn verde" id="btnLogin">Entrar e liberar o completo</button>
+    <button class="btn claro" id="btnSair" hidden>Sair desta conta</button>
+    <p class="status" id="proStatus" aria-live="polite"></p>
+    <div id="painelAparelhos" hidden>
+      <h3>📱 Aparelhos vinculados <span class="tag" id="contadorAparelhos">0 de 2</span></h3>
+      <p>Sua conta funciona em <b>até 2 aparelhos</b> ao mesmo tempo — por exemplo, o celular da mãe e o do pai.</p>
+      <div id="listaAparelhos"></div>
+    </div>
+    <div class="limite" id="painelLimite" hidden role="alert">
+      <h3>⚠️ Limite de 2 aparelhos atingido</h3>
+      <p>Esta conta já está vinculada a 2 aparelhos. Para entrar neste, <b>desvincule um dos aparelhos abaixo</b> — ele perde o acesso completo até entrar de novo (se houver vaga).</p>
+      <div id="listaLimite"></div>
+    </div>
+  </div>
+
+  <div class="cartao">
+    <h2>📲 Passo a passo: colocar na tela inicial</h2>
+    <p>Faça isso <b>em casa, com internet</b>, no celular da mãe e no do pai. Leva 1 minuto em cada um.</p>
+    <h3>🍎 iPhone / iPad (Safari)</h3>
+    <div class="passos">
+      <div class="passo"><span class="n">1</span><span class="icone">🧭</span><span>Abra esta página no <b>Safari</b> (não no Instagram/WhatsApp).</span></div>
+      <div class="passo"><span class="n">2</span><span class="icone">⬆️</span><span>Toque no botão <b>Compartilhar</b> (quadrado com seta pra cima), embaixo na tela.</span></div>
+      <div class="passo"><span class="n">3</span><span class="icone">➕</span><span>Role e toque em <b>“Adicionar à Tela de Início”</b>.</span></div>
+      <div class="passo"><span class="n">4</span><span class="icone">✅</span><span>Toque em <b>Adicionar</b>. O ícone ✈️ aparece junto dos outros apps.</span></div>
+    </div>
+    <h3>🤖 Android (Chrome)</h3>
+    <div class="passos">
+      <div class="passo"><span class="n">1</span><span class="icone">🌐</span><span>Abra esta página no <b>Chrome</b>.</span></div>
+      <div class="passo"><span class="n">2</span><span class="icone">⋮</span><span>Toque nos <b>três pontinhos</b> no canto de cima.</span></div>
+      <div class="passo"><span class="n">3</span><span class="icone">📲</span><span>Toque em <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b> — ou use o botão abaixo, se aparecer.</span></div>
+      <div class="passo"><span class="n">4</span><span class="icone">✅</span><span>Confirme em <b>Instalar</b>. Pronto: ícone ✈️ na tela inicial.</span></div>
+    </div>
+    <button class="btn" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
+  </div>
+
+  <div class="cartao">
+    <h2>⬇️ Baixar tudo e deixar pronto pra voar</h2>
+    <p>Depois de instalar e entrar na conta, toque no botão: ele guarda <b>todos os jogos e ferramentas no aparelho</b> e confere um por um.</p>
+    <button class="btn verde" id="btnBaixarTudo">⬇️ Baixar tudo agora</button>
+    <p class="status" id="baixarStatus" aria-live="polite"></p>
+    <div class="selo" id="seloPronto">✅ PRONTO PRA VOAR!<br><small>Tudo baixado neste aparelho. Teste: ligue o modo avião, feche e reabra o app.</small></div>
+    <p class="aviso">Repita nos dois celulares (mãe e pai) com a mesma conta. No voo, é só abrir o ícone ✈️ — sem internet, sem login de novo.</p>
+  </div>
+</section>
+</main>
+
+<footer>Voo Divertido — feito para famílias viajantes. Jogos e diário ficam no aparelho; a conta guarda só e-mail, aparelhos vinculados e progresso sincronizado.</footer>
+
+<script>
+"use strict";
+/* ============ configuração / desbloqueio ============ */
+const CONFIG = { apiUrl: "/api/voo-divertido", compraUrl: "" }; // TODO produção: preencher compraUrl com o link real da vitrine (R$ 19,90/ano)
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("voo_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k, v){ try{ localStorage.setItem("voo_"+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+let PRO = store.get("pro", false);
+function aplicarPro(){
+  $("badgePro").textContent = PRO ? "⭐ versão completa" : "versão grátis";
+  $("proStatus").textContent = PRO ? "✅ Completo desbloqueado neste aparelho. Bom voo!" : "";
+  const tags = PRO ? ["⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo"]
+                   : ["grátis: 6 pares","grátis: 1 desenho","grátis: 5 palavras","grátis: 3×3","grátis: 5 perguntas","grátis: 8 frases","grátis: 3 registros"];
+  ["tagMem","tagCor","tagCp","tagQc","tagQuiz","tagFrases","tagDiario"].forEach((id,i)=>{ const el=$(id); if(el) el.textContent=tags[i]; });
+}
+function precisaPro(oQue){
+  if(PRO) return false;
+  alert("⭐ " + oQue + " faz parte da versão completa.\n\nR$ 19,90 por 1 ano de acesso, jogos atualizados e até 2 aparelhos por conta. Renove no próximo voo. Desbloqueie na aba ⭐ Completo.");
+  trocarTela("pro");
+  return true;
+}
+
+/* ============ conta da família + limite de 2 aparelhos (protótipo) ============
+   PRODUÇÃO (ver BACKEND-PRODUCAO.md): login e registro de aparelhos via
+   chamadas HTTPS ao backend (/api/voo-divertido). O servidor guarda, por conta, no máximo
+   2 aparelhos ativos (transação atômica): login em um 3º aparelho recebe
+   409 LIMITE_APARELHOS com a lista; desvincular revoga o token daquele
+   aparelho e libera a vaga. Mãe e pai usam a MESMA conta. Depois de baixar,
+   nunca pede login offline. Senha NUNCA é guardada no aparelho. */
+const LIMITE_APARELHOS = 2;
+function idEsteAparelho(){
+  let id = store.get("aparelhoId", null);
+  if(!id){ id = "ap-" + Math.random().toString(36).slice(2,10) + Date.now().toString(36); store.set("aparelhoId", id); }
+  return id;
+}
+function nomeEsteAparelho(){
+  const ua = navigator.userAgent || "";
+  if(/iPhone/i.test(ua)) return "iPhone (este aparelho)";
+  if(/iPad/i.test(ua)) return "iPad (este aparelho)";
+  if(/Android/i.test(ua)) return "Android (este aparelho)";
+  return "Este aparelho";
+}
+/* Registro vem do servidor (/api/voo-divertido): conta + até 2 aparelhos.
+   Lista cacheada local só para exibição offline. */
+let aparelhosCache = store.get("aparelhosCache", []);
+function aparelhosDaConta(email){ return aparelhosCache; }
+async function apiVoo(corpo){
+  const r = await fetch(CONFIG.apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+  const dados = await r.json().catch(()=>({}));
+  return {status:r.status, dados};
+}
+let loginPendente = null; // {email,senha} em memória aguardando liberar vaga
+function linhaAparelho(email, aparelho, aoDesvincular){
+  const div=document.createElement("div"); div.className="aparelho";
+  const info=document.createElement("div");
+  const nome=document.createElement("b"); nome.textContent="📱 "+aparelho.nome;
+  const desde=document.createElement("small");
+  desde.textContent="Vinculado em "+new Date(aparelho.desde).toLocaleDateString("pt-BR")+(aparelho.id===idEsteAparelho()?" · você está aqui":"");
+  info.append(nome,desde);
+  const btn=document.createElement("button"); btn.className="btn claro"; btn.type="button"; btn.textContent="Desvincular";
+  btn.addEventListener("click", async ()=>{
+    if(!confirm("Desvincular “"+aparelho.nome+"”? Esse aparelho perde o acesso completo até entrar de novo, se houver vaga.")) return;
+    const conta=store.get("conta",null);
+    const senha = aparelho.id===idEsteAparelho() ? "" : (prompt("Confirme a senha da conta para desvincular outro aparelho:")||"");
+    const {status,dados} = await apiVoo({acao:"desvincular",email,senha,token:(conta&&conta.token)||"",aparelhoId:aparelho.id,esteAparelhoId:idEsteAparelho()});
+    if(status!==200){ alert(dados.erro==="SENHA"?"Senha incorreta.":"Não consegui desvincular agora. Tente com internet."); return; }
+    aparelhosCache = dados.aparelhos||[]; store.set("aparelhosCache",aparelhosCache);
+    aoDesvincular(aparelho);
+  });
+  div.append(info,btn);
+  return div;
+}
+function renderAparelhos(){
+  const conta=store.get("conta",null);
+  const painel=$("painelAparelhos");
+  if(!conta){ painel.hidden=true; return; }
+  const lista=aparelhosDaConta(conta.email);
+  painel.hidden=false;
+  $("contadorAparelhos").textContent=lista.length+" de "+LIMITE_APARELHOS;
+  const box=$("listaAparelhos"); box.textContent="";
+  lista.forEach(a=>box.appendChild(linhaAparelho(conta.email,a,()=>{
+    if(a.id===idEsteAparelho()) sairDaConta("Este aparelho foi desvinculado. Entre de novo com a mesma conta quando quiser — se houver vaga.");
+    else { renderAparelhos(); $("proStatus").textContent="✅ Aparelho desvinculado. Vaga liberada."; }
+  })));
+}
+function mostrarLimite(email, aparelhos, senha){
+  loginPendente={email,senha};
+  const painel=$("painelLimite"); painel.hidden=false;
+  const box=$("listaLimite"); box.textContent="";
+  aparelhos.forEach(a=>box.appendChild(linhaAparelho(email,a,()=>{
+    painel.hidden=true;
+    $("proStatus").textContent="✅ Vaga liberada! Entrando neste aparelho…";
+    concluirLogin(email, loginPendente&&loginPendente.senha);
+  })));
+  painel.scrollIntoView({behavior:"smooth"});
+}
+async function concluirLogin(email, senha){
+  const {status,dados} = await apiVoo({acao:"login",email,senha,device_id:idEsteAparelho(),device_nome:nomeEsteAparelho(),plataforma:navigator.platform||""});
+  if(status===409 && dados.erro==="LIMITE_APARELHOS"){ mostrarLimite(email, dados.aparelhos||[], senha); return false; }
+  if(status===403){ $("proStatus").textContent="⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — seu progresso continua guardado."; return false; }
+  if(status!==200){ $("proStatus").textContent="❌ Confira o e-mail da compra e a senha."; return false; }
+  $("painelLimite").hidden=true; loginPendente=null;
+  aparelhosCache=dados.aparelhos||[]; store.set("aparelhosCache",aparelhosCache);
+  PRO=true; store.set("pro",true);
+  store.set("conta",{email,token:dados.token,em:new Date().toISOString(),acessoAte:dados.acessoAte});
+  $("loginSenha").value="";
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  aplicarPro(); aplicarConta(); renderFrases(); renderDiario();
+  $("proStatus").textContent="✅ Bem-vinda(o)! Acesso completo liberado neste aparelho ("+aparelhosCache.length+" de "+LIMITE_APARELHOS+") até "+new Date(dados.acessoAte).toLocaleDateString("pt-BR")+". Agora toque em ⬇️ Baixar tudo aqui embaixo.";
+  $("btnBaixarTudo").scrollIntoView({behavior:"smooth"});
+  tentarSync();
+  return true;
+}
+function aplicarConta(){
+  const conta=store.get("conta",null);
+  $("btnSair").hidden=!conta;
+  if(conta && PRO) $("proStatus").textContent="✅ Conta "+conta.email+" — acesso completo liberado neste aparelho, inclusive offline, até "+(conta.acessoAte?new Date(conta.acessoAte).toLocaleDateString("pt-BR"):"1 ano após a compra")+".";
+  renderAparelhos();
+}
+$("btnLogin").addEventListener("click", async ()=>{
+  const email=$("loginEmail").value.trim().toLowerCase(), senha=$("loginSenha").value;
+  if(!navigator.onLine){ $("proStatus").textContent="⚠️ Sem internet agora. Entre uma vez com internet, baixe tudo, e depois funciona no modo avião."; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||senha.length<6){ $("proStatus").textContent="❌ Confira o e-mail da compra e a senha (mínimo 6 caracteres)."; return; }
+  $("proStatus").textContent="Entrando…";
+  try{ await concluirLogin(email,senha); }catch(e){ $("proStatus").textContent="⚠️ Não consegui falar com o servidor agora. Tente de novo com internet."; }
+});
+function sairDaConta(mensagem){
+  PRO=false; store.set("pro",false); store.set("conta",null); store.set("prontoPraVoar",false);
+  aplicarPro(); aplicarConta(); renderFrases(); renderDiario(); atualizarSelo();
+  $("proStatus").textContent=mensagem;
+}
+$("btnSair").addEventListener("click",()=>{ if(!confirm("Sair da conta neste aparelho? O completo volta a ficar bloqueado aqui. (A vaga deste aparelho continua ocupada; para liberar, use Desvincular.)"))return;
+  sairDaConta("Você saiu neste aparelho. Entre de novo com a mesma conta quando quiser."); });
+
+/* ============ baixar tudo / selo pronto pra voar ============ */
+const ARQUIVOS_APP=["./","./index.html","./manifest.webmanifest","./icon.svg"];
+function atualizarSelo(){
+  const ok=store.get("prontoPraVoar",false);
+  $("seloPronto").classList.toggle("ok",!!ok);
+  if(ok) $("baixarStatus").textContent="Tudo baixado e conferido neste aparelho.";
+}
+$("btnBaixarTudo").addEventListener("click", async ()=>{
+  const st=$("baixarStatus");
+  if(!("caches" in window)){ st.textContent="⚠️ Este navegador não guarda o app offline. Abra no Safari (iPhone) ou Chrome (Android) pelo endereço oficial."; return; }
+  st.textContent="Baixando… não feche esta tela.";
+  try{
+    if("serviceWorker" in navigator) await navigator.serviceWorker.ready;
+    const cache=await caches.open("voo-divertido-v6");
+    let ok=0;
+    for(const arq of ARQUIVOS_APP){
+      try{ const r=await fetch(arq,{cache:"reload"}); if(r.ok){ await cache.put(arq,r.clone()); ok++; } }catch(e){}
+      st.textContent="Baixando… "+ok+" de "+ARQUIVOS_APP.length+" partes prontas.";
+    }
+    // confere de verdade no cache
+    let conferidos=0;
+    for(const arq of ARQUIVOS_APP){ if(await cache.match(arq,{ignoreSearch:true})) conferidos++; }
+    if(conferidos>=ARQUIVOS_APP.length-1){
+      store.set("prontoPraVoar",true);
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+      atualizarSelo(); badgeRede();
+    } else {
+      st.textContent="⚠️ Baixou "+conferidos+" de "+ARQUIVOS_APP.length+". Conecte-se a um Wi-Fi bom e toque de novo.";
+    }
+  }catch(e){ st.textContent="⚠️ Não consegui baixar agora. Verifique a internet e tente de novo."; }
+});
+
+/* ============ navegação / rede / instalação ============ */
+function trocarTela(nome){
+  document.querySelectorAll("section.tela").forEach(s=>s.classList.toggle("ativa", s.id==="tela-"+nome));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("ativo", b.dataset.tela===nome));
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click", ()=>trocarTela(b.dataset.tela)));
+function badgeRede(){
+  const on = navigator.onLine, pronto = store.get("prontoPraVoar",false);
+  $("badgeRede").textContent = pronto ? (on ? "✅ pronto pra voar (baixado)" : "✈️ modo avião — tudo funcionando")
+    : (on ? "🌐 com internet — baixe tudo antes do voo" : "✈️ sem internet (ainda não baixado)");
+  $("badgeRede").classList.toggle("off", !!pronto);
+  const aviso=$("avisoCompraOffline"); if(aviso) aviso.hidden=on;
+}
+window.addEventListener("online", badgeRede); window.addEventListener("offline", badgeRede); badgeRede();
+let promptInstalar = null;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); promptInstalar = e; $("btnInstalar").hidden = false; });
+$("btnInstalar").addEventListener("click", async ()=>{ if(promptInstalar){ promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar=null; $("btnInstalar").hidden=true; } });
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>badgeRede()).catch(()=>{});
+}
+const embaralhar = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ============ memória ============ */
+const MEM_EMOJIS = ["✈️","🚀","🐠","🦁","🍎","🚗","🎈","🐢","🌈","🍦","⚽","🎸"];
+let memAberta = [], memPares = 0, memJogadas = 0, memTotal = 6, memTrava = false, memTimer=null;
+function memNovo(){ clearTimeout(memTimer);
+  const n = parseInt($("memNivel").value,10);
+  if(n>6 && precisaPro("Os níveis médio e difícil da memória")){ $("memNivel").value=String(memTotal); return; }
+  memTotal = Math.min(n, PRO?12:6); memPares=0; memJogadas=0; memAberta=[]; memTrava=false;
+  const cartas = embaralhar(embaralhar(MEM_EMOJIS).slice(0,memTotal).flatMap(e=>[e,e]));
+  const g = $("memGrade"); g.innerHTML="";
+  g.style.gridTemplateColumns = "repeat("+((memTotal>8&&window.innerWidth>=520)?6:4)+",1fr)";
+  cartas.forEach(e=>{
+    const b=document.createElement("button"); b.className="carta"; b.textContent="❓"; b.dataset.emoji=e;
+    b.setAttribute("aria-label","Carta virada");
+    b.addEventListener("click", ()=>memVirar(b)); g.appendChild(b);
+  });
+  $("memStatus").textContent = "Pares: 0 de "+memTotal+" · Jogadas: 0";
+}
+function memVirar(b){
+  if(memTrava || b.classList.contains("aberta") || b.classList.contains("par")) return;
+  b.classList.add("aberta"); b.textContent=b.dataset.emoji; b.setAttribute("aria-label",b.dataset.emoji); memAberta.push(b);
+  if(memAberta.length<2) return;
+  memJogadas++; const [a,c]=memAberta; memAberta=[];
+  if(a.dataset.emoji===c.dataset.emoji){
+    a.classList.add("par"); c.classList.add("par"); memPares++;
+    $("memStatus").textContent = memPares===memTotal
+      ? "🎉 Você achou todos os pares em "+memJogadas+" jogadas!"
+      : "Pares: "+memPares+" de "+memTotal+" · Jogadas: "+memJogadas;
+  } else {
+    memTrava=true;
+    memTimer=setTimeout(()=>{ [a,c].forEach(x=>{x.classList.remove("aberta");x.textContent="❓";x.setAttribute("aria-label","Carta virada");}); memTrava=false; }, 750);
+    $("memStatus").textContent = "Pares: "+memPares+" de "+memTotal+" · Jogadas: "+memJogadas;
+  }
+}
+$("memNovo").addEventListener("click", memNovo);
+$("memNivel").addEventListener("change", memNovo);
+
+/* ============ colorir ============ */
+const CORES = ["#ef476f","#ffb703","#2a9d8f","#0b5fa5","#7b2cbf","#ff8fa3","#90e0a8","#8ecae6","#f4a261","#ffffff","#5a3d00","#222222"];
+let corAtual = CORES[3];
+const DESENHOS = {
+  aviao: '<ellipse class="pintavel" cx="200" cy="170" rx="150" ry="42" fill="#fff"/><polygon class="pintavel" points="190,150 250,60 300,60 260,150" fill="#fff"/><polygon class="pintavel" points="70,150 40,95 85,95 105,148" fill="#fff"/><polygon class="pintavel" points="180,195 240,260 285,260 245,192" fill="#fff"/><circle class="pintavel" cx="320" cy="162" r="16" fill="#fff"/><circle class="pintavel" cx="275" cy="162" r="13" fill="#fff"/><circle class="pintavel" cx="235" cy="162" r="13" fill="#fff"/><circle class="pintavel" cx="195" cy="162" r="13" fill="#fff"/><circle class="pintavel" cx="90" cy="60" r="26" fill="#fff"/><ellipse class="pintavel" cx="90" cy="262" rx="60" ry="18" fill="#fff"/><ellipse class="pintavel" cx="320" cy="262" rx="55" ry="16" fill="#fff"/>',
+  peixe: '<ellipse class="pintavel" cx="185" cy="155" rx="120" ry="75" fill="#fff"/><polygon class="pintavel" points="295,155 375,90 375,220" fill="#fff"/><circle class="pintavel" cx="125" cy="135" r="14" fill="#fff"/><path class="pintavel" d="M170 95 Q210 155 170 215 Q235 155 170 95" fill="#fff"/><polygon class="pintavel" points="185,82 230,35 265,82" fill="#fff"/><circle class="pintavel" cx="70" cy="60" r="16" fill="#fff"/><circle class="pintavel" cx="105" cy="35" r="11" fill="#fff"/><path class="pintavel" d="M40 285 Q70 240 45 200 Q85 245 70 285 Z" fill="#fff"/><path class="pintavel" d="M330 285 Q355 245 335 210 Q370 250 358 285 Z" fill="#fff"/>',
+  foguete: '<path class="pintavel" d="M200 25 Q265 95 258 205 L142 205 Q135 95 200 25" fill="#fff"/><circle class="pintavel" cx="200" cy="120" r="30" fill="#fff"/><polygon class="pintavel" points="145,170 95,250 148,240" fill="#fff"/><polygon class="pintavel" points="255,170 305,250 252,240" fill="#fff"/><rect class="pintavel" x="142" y="205" width="116" height="26" fill="#fff"/><path class="pintavel" d="M172 232 Q200 300 228 232 Q200 252 172 232" fill="#fff"/><circle class="pintavel" cx="70" cy="70" r="14" fill="#fff"/><circle class="pintavel" cx="335" cy="55" r="11" fill="#fff"/><circle class="pintavel" cx="350" cy="150" r="15" fill="#fff"/>'
+};
+function montarPaleta(){
+  const p=$("paleta"); p.innerHTML="";
+  CORES.forEach(c=>{
+    const b=document.createElement("button"); b.className="cor"+(c===corAtual?" sel":"");
+    b.style.background=c; b.setAttribute("aria-label","Cor "+c);
+    b.addEventListener("click", ()=>{ corAtual=c; montarPaleta(); });
+    p.appendChild(b);
+  });
+}
+function montarDesenho(){
+  const nome=$("corDesenho").value;
+  if(nome!=="aviao" && precisaPro("Os desenhos do peixe e do foguete")){ $("corDesenho").value="aviao"; return montarDesenho(); }
+  $("desenho").innerHTML = DESENHOS[nome];
+  $("desenho").querySelectorAll(".pintavel").forEach(el=>{
+    el.addEventListener("click", ()=>el.setAttribute("fill", corAtual));
+  });
+}
+$("corDesenho").addEventListener("change", montarDesenho);
+$("corLimpar").addEventListener("click", ()=>{ if(confirm("Apagar as cores do desenho?")) montarDesenho(); });
+montarPaleta(); montarDesenho();
+
+/* ============ caça-palavras ============ */
+const CP_PALAVRAS = ["AVIAO","MALA","PRAIA","HOTEL","MAPA","VIAJE","NUVEM","PILOTO","TREM","BARCO"];
+let cpSel=[], cpAchadas=new Set(), cpGrade=[];
+function cpNovo(){
+  const total = PRO?10:5, tam = PRO?10:8;
+  const palavras = embaralhar(CP_PALAVRAS).slice(0,total);
+  cpGrade = Array.from({length:tam},()=>Array(tam).fill(""));
+  const posicoes = {}; const colocadas=[];
+  palavras.forEach(pal=>{
+    for(let tent=0; tent<200; tent++){
+      const horiz = Math.random()<0.6;
+      const l = Math.floor(Math.random()*(horiz?tam:tam-pal.length+1));
+      const c = Math.floor(Math.random()*(horiz?tam-pal.length+1:tam));
+      let ok=true;
+      for(let i=0;i<pal.length;i++){ const cel=cpGrade[horiz?l:l+i][horiz?c+i:c]; if(cel && cel!==pal[i]){ ok=false; break; } }
+      if(!ok) continue;
+      posicoes[pal]=[];
+      for(let i=0;i<pal.length;i++){ const ll=horiz?l:l+i, cc=horiz?c+i:c; cpGrade[ll][cc]=pal[i]; posicoes[pal].push(ll+"-"+cc); }
+      colocadas.push(pal); break;
+    }
+  });
+  const letras="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const g=$("cpGrade"); g.innerHTML=""; g.style.gridTemplateColumns="repeat("+tam+",1fr)";
+  cpSel=[]; cpAchadas=new Set();
+  for(let l=0;l<tam;l++) for(let c=0;c<tam;c++){
+    if(!cpGrade[l][c]) cpGrade[l][c]=letras[Math.floor(Math.random()*26)];
+    const b=document.createElement("button"); b.textContent=cpGrade[l][c]; b.dataset.pos=l+"-"+c;
+    b.addEventListener("click", ()=>cpTocar(b, colocadas, posicoes));
+    g.appendChild(b);
+  }
+  cpRenderLista(colocadas);
+  $("cpStatus").textContent="Ache "+colocadas.length+" palavras!";
+  g.dataset.palavras = colocadas.join(",");
+}
+function cpRenderLista(palavras){
+  $("cpLista").innerHTML = palavras.map(p=>cpAchadas.has(p)?"<s>"+p+"</s>":p).join(" · ");
+}
+function cpTocar(b, palavras, posicoes){
+  if(b.classList.contains("sel")){
+    if(cpSel[cpSel.length-1]===b){ b.classList.remove("sel"); cpSel.pop(); }
+    else { cpSel.forEach(x=>x.classList.remove("sel")); cpSel=[]; }
+    return;
+  }
+  if(cpSel.length>0){
+    const [l,c]=b.dataset.pos.split("-").map(Number);
+    const [l0,c0]=cpSel[0].dataset.pos.split("-").map(Number);
+    const [lp,cp2]=cpSel[cpSel.length-1].dataset.pos.split("-").map(Number);
+    const segue = cpSel.length===1 ? (l===l0&&c===c0+1)||(c===c0&&l===l0+1)
+      : (l-lp===Math.sign(lp-l0)&&c-cp2===Math.sign(cp2-c0));
+    if(!segue){ cpSel.forEach(x=>x.classList.remove("sel")); cpSel=[]; }
+  }
+  b.classList.add("sel"); cpSel.push(b);
+  const seq = cpSel.map(x=>x.textContent).join("");
+  const posSeq = cpSel.map(x=>x.dataset.pos).join(",");
+  for(const pal of palavras){
+    if(cpAchadas.has(pal) || !posicoes[pal]) continue;
+    if(seq===pal && posSeq===posicoes[pal].join(",")){
+      cpAchadas.add(pal);
+      cpSel.forEach(x=>{ x.classList.remove("sel"); x.classList.add("achou"); });
+      cpSel=[]; cpRenderLista(palavras);
+      $("cpStatus").textContent = cpAchadas.size===palavras.length
+        ? "🎉 Você achou todas as palavras!" : "Achou "+pal+"! Faltam "+(palavras.length-cpAchadas.size)+".";
+      return;
+    }
+  }
+  if(cpSel.length>=10){ cpSel.forEach(x=>x.classList.remove("sel")); cpSel=[]; }
+}
+$("cpNovo").addEventListener("click", cpNovo);
+
+/* ============ quebra-cabeça deslizante ============ */
+const QC_EMOJIS=["✈️","🌈","🚀","🐠","🎈","🍦","⚽","🎸","🦁","🚗","🌴","🏖️","🎡","🍎","🐢"];
+let qc=[], qcTam=3, qcMov=0;
+function qcNovo(){
+  const n=parseInt($("qcNivel").value,10);
+  if(n>3 && precisaPro("O quebra-cabeça 4×4")){ $("qcNivel").value=String(qcTam); return; }
+  qcTam = Math.min(n, PRO?4:3); qcMov=0;
+  const total=qcTam*qcTam;
+  do{ qc=embaralhar([...Array(total).keys()]); }while(!qcSolucionavel(qc) || qcPronto());
+  qcRender();
+  $("qcStatus").textContent="Movimentos: 0";
+}
+function qcSolucionavel(a){
+  const semZero=a.filter(x=>x!==0); let inv=0;
+  for(let i=0;i<semZero.length;i++) for(let j=i+1;j<semZero.length;j++) if(semZero[i]>semZero[j]) inv++;
+  if(qcTam%2===1) return inv%2===0;
+  const linhaZero=Math.floor(a.indexOf(0)/qcTam);
+  return (inv + (qcTam-linhaZero))%2===1;
+}
+function qcPronto(){ return qc.every((v,i)=>v===(i+1)%qc.length); }
+function qcRender(){
+  const g=$("qcGrade"); g.innerHTML=""; g.style.gridTemplateColumns="repeat("+qcTam+",1fr)";
+  qc.forEach((v,i)=>{
+    const b=document.createElement("button");
+    b.className="peca"+(v===0?" vazia":""); if(v===0){b.disabled=true;b.setAttribute("aria-hidden","true");}
+    b.textContent=v===0?"":QC_EMOJIS[v-1]+" "+v;
+    b.addEventListener("click", ()=>{
+      const z=qc.indexOf(0), lz=Math.floor(z/qcTam), cz=z%qcTam, l=Math.floor(i/qcTam), c=i%qcTam;
+      if(qcMov>0&&qcPronto()) return;
+      if(Math.abs(lz-l)+Math.abs(cz-c)!==1) return;
+      [qc[z],qc[i]]=[qc[i],qc[z]]; qcMov++; qcRender();
+      $("qcStatus").textContent = qcPronto() ? "🎉 Montou em "+qcMov+" movimentos!" : "Movimentos: "+qcMov;
+    });
+    g.appendChild(b);
+  });
+}
+$("qcNovo").addEventListener("click", qcNovo);
+$("qcNivel").addEventListener("change", qcNovo);
+
+/* ============ quiz ============ */
+const QUIZ=[
+ ["Qual é a capital do Brasil?",["São Paulo","Brasília","Rio de Janeiro"],1],
+ ["Quantos lados tem um triângulo?",["2","3","4"],1],
+ ["Qual animal é o maior do mundo?",["Elefante","Baleia-azul","Girafa"],1],
+ ["Em qual continente fica o Egito?",["Ásia","Europa","África"],2],
+ ["Quanto é 7 + 8?",["13","15","17"],1],
+ ["Qual é o rio mais longo do Brasil?",["Amazonas","São Francisco","Paraná"],0],
+ ["Que cor sai misturando azul com amarelo?",["Roxo","Verde","Laranja"],1],
+ ["Quantos minutos tem uma hora?",["30","60","100"],1],
+ ["Qual planeta é conhecido como planeta vermelho?",["Vênus","Júpiter","Marte"],2],
+ ["O que a abelha produz?",["Leite","Mel","Seda"],1],
+ ["Qual é a capital da França?",["Londres","Paris","Roma"],1],
+ ["Quantos dias tem um ano bissexto?",["364","365","366"],2],
+ ["Qual instrumento mede a temperatura?",["Termômetro","Relógio","Bússola"],0],
+ ["De que país vem o sushi?",["China","Japão","Coreia"],1],
+ ["Qual é o maior oceano da Terra?",["Atlântico","Índico","Pacífico"],2]
+];
+let quizIdx=0, quizPontos=0, quizPerguntas=[], quizTimer=null;
+function quizNovo(){ clearTimeout(quizTimer);
+  quizPerguntas = embaralhar(QUIZ).slice(0, PRO?15:5);
+  quizIdx=0; quizPontos=0; quizRender();
+}
+function quizRender(){
+  const area=$("quizArea");
+  if(quizIdx>=quizPerguntas.length){
+    area.innerHTML='<p class="resultado">🏆 '+quizPontos+" de "+quizPerguntas.length+" certas!</p>"+
+      (PRO?"":"<p>Na versão completa são 15 perguntas.</p>");
+    return;
+  }
+  const [perg, ops, certa]=quizPerguntas[quizIdx];
+  area.innerHTML="<p><b>Pergunta "+(quizIdx+1)+" de "+quizPerguntas.length+"</b> · Pontos: "+quizPontos+"</p><p style='font-size:18px'>"+perg+"</p>";
+  ops.forEach((op,i)=>{
+    const b=document.createElement("button"); b.className="opcao"; b.textContent=op;
+    b.addEventListener("click", ()=>{
+      area.querySelectorAll(".opcao").forEach(x=>x.disabled=true);
+      b.classList.add(i===certa?"certa":"errada");
+      if(i===certa) quizPontos++; else area.querySelectorAll(".opcao")[certa].classList.add("certa");
+      quizTimer=setTimeout(()=>{ quizIdx++; quizRender(); }, 1100);
+    });
+    area.appendChild(b);
+  });
+}
+$("quizNovo").addEventListener("click", quizNovo);
+
+/* ============ checklist ============ */
+const CHK_PADRAO=["Documentos (RG/passaporte)","Autorização de viagem do menor","Cartões e dinheiro","Carregador do celular","Remédios de uso contínuo","Roupa de troca na mala de mão","Lanche e garrafa de água","Fones de ouvido","Brinquedo/livro da criança","Escova e pasta de dente","Protetor solar","Óculos de sol"];
+let chk = store.get("checklist", null);
+if(!Array.isArray(chk)) chk = CHK_PADRAO.map(t=>({t, feito:false}));
+function chkRender(){
+  const lista=$("chkLista"); lista.innerHTML="";
+  chk.forEach((item,i)=>{
+    const div=document.createElement("label"); div.className="item"+(item.feito?" feito":"");
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=item.feito;
+    cb.addEventListener("change", ()=>{ item.feito=cb.checked; store.set("checklist",chk); chkRender(); });
+    const span=document.createElement("span"); span.textContent=item.t;
+    div.append(cb,span); lista.appendChild(div);
+  });
+  const feitos=chk.filter(x=>x.feito).length;
+  $("chkProg").value = chk.length?Math.round(feitos/chk.length*100):0;
+  $("chkStatus").textContent = feitos+" de "+chk.length+" itens prontos"+(feitos===chk.length&&chk.length?" — mala fechada! 🎉":"");
+}
+$("chkAdd").addEventListener("click", ()=>{
+  const t=$("chkNovo").value.trim(); if(!t) return;
+  chk.push({t, feito:false}); $("chkNovo").value=""; store.set("checklist",chk); chkRender();
+});
+$("chkReset").addEventListener("click", ()=>{ if(!confirm("Desmarcar todos os itens da mala?"))return; chk.forEach(x=>x.feito=false); store.set("checklist",chk); chkRender(); });
+chkRender();
+
+/* ============ frases EN/ES ============ */
+const FRASES=[
+ ["Olá, tudo bem?","Hello, how are you?","Hola, ¿qué tal?"],
+ ["Obrigado(a)","Thank you","Gracias"],
+ ["Por favor","Please","Por favor"],
+ ["Onde fica o banheiro?","Where is the bathroom?","¿Dónde está el baño?"],
+ ["Preciso de ajuda","I need help","Necesito ayuda"],
+ ["Quanto custa?","How much does it cost?","¿Cuánto cuesta?"],
+ ["A conta, por favor","The check, please","La cuenta, por favor"],
+ ["Não falo inglês/espanhol","I don't speak English","No hablo español"],
+ ["Onde fica a saída?","Where is the exit?","¿Dónde está la salida?"],
+ ["Estou com uma criança","I'm traveling with a child","Viajo con un niño"],
+ ["Ele/Ela tem alergia","He/She has an allergy","Él/Ella tiene alergia"],
+ ["Preciso de um médico","I need a doctor","Necesito un médico"],
+ ["Onde pego um táxi?","Where can I get a taxi?","¿Dónde tomo un taxi?"],
+ ["Qual é a senha do Wi-Fi?","What's the Wi-Fi password?","¿Cuál es la clave del Wi-Fi?"],
+ ["Pode tirar uma foto nossa?","Can you take a photo of us?","¿Puede tomarnos una foto?"],
+ ["Sem pimenta, por favor","No spicy food, please","Sin picante, por favor"],
+ ["Água, por favor","Water, please","Agua, por favor"],
+ ["Estou perdido(a)","I'm lost","Estoy perdido(a)"],
+ ["Meu voo atrasou","My flight is delayed","Mi vuelo se retrasó"],
+ ["Onde fica o portão de embarque?","Where is the boarding gate?","¿Dónde está la puerta de embarque?"],
+ ["Aceita cartão?","Do you accept cards?","¿Acepta tarjeta?"],
+ ["Pode repetir devagar?","Can you repeat that slowly?","¿Puede repetir despacio?"],
+ ["Bom dia","Good morning","Buenos días"],
+ ["Boa noite","Good night","Buenas noches"],
+ ["Até logo","See you later","Hasta luego"],
+ ["Com licença","Excuse me","Permiso"],
+ ["Desculpe","Sorry","Perdón"],
+ ["Eu não entendi","I don't understand","No entiendo"],
+ ["Onde fica a farmácia?","Where is the pharmacy?","¿Dónde está la farmacia?"],
+ ["Chame uma ambulância","Call an ambulance","Llame una ambulancia"]
+];
+const semAcento=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function falar(texto, lang, btn){
+  if(!("speechSynthesis" in window)){ if(btn)btn.textContent="⚠️ sem voz"; return; }
+  const vozes=speechSynthesis.getVoices();
+  if(vozes.length && !vozes.some(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))){ if(btn)btn.textContent="⚠️ sem voz offline"; return; }
+  const u=new SpeechSynthesisUtterance(texto); u.lang=lang; u.rate=0.9;
+  u.onerror=()=>{ if(btn)btn.textContent="⚠️ offline"; };
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function renderFrases(){
+  const busca=$("fraseBusca").value.trim().toLowerCase();
+  const limite = PRO?FRASES.length:8;
+  const lista=$("fraseLista"); lista.innerHTML="";
+  FRASES.slice(0,limite)
+    .filter(f=>!busca || semAcento(f.join(" ")).includes(semAcento(busca)))
+    .forEach(f=>{
+      const div=document.createElement("div"); div.className="frase";
+      div.innerHTML="<b>"+f[0]+"</b><div>🇺🇸 "+f[1]+'</div><div>🇪🇸 '+f[2]+"</div>";
+      const bEn=document.createElement("button"); bEn.textContent="🔊 EN";
+      bEn.addEventListener("click", ev=>{ ev.stopPropagation(); falar(f[1],"en-US",bEn); });
+      const bEs=document.createElement("button"); bEs.textContent="🔊 ES";
+      bEs.addEventListener("click", ev=>{ ev.stopPropagation(); falar(f[2],"es-ES",bEs); });
+      div.prepend(bEs); div.prepend(bEn);
+      div.addEventListener("click", ()=>{ if(navigator.clipboard) navigator.clipboard.writeText(f[1]+" / "+f[2]).catch(()=>{}); });
+      lista.appendChild(div);
+    });
+  if(!PRO){
+    const p=document.createElement("p");
+    p.innerHTML="🔒 Mais "+(FRASES.length-8)+" frases na versão completa.";
+    lista.appendChild(p);
+  }
+}
+$("fraseBusca").addEventListener("input", renderFrases);
+renderFrases();
+
+/* ============ conversor ============ */
+function convRender(){
+  const taxa=parseFloat($("convTaxa").value.replace(",",".")), valor=parseFloat($("convValor").value.replace(",","."));
+  if(!(taxa>0) || !(valor>=0)){ $("convResultado").textContent="—"; return; }
+  const brl=valor*taxa;
+  $("convResultado").textContent = valor.toLocaleString("pt-BR")+" "+$("convMoeda").value+" ≈ R$ "+
+    brl.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  store.set("taxa_"+$("convMoeda").value, $("convTaxa").value);
+}
+["convTaxa","convValor"].forEach(id=>$(id).addEventListener("input", convRender));
+$("convMoeda").addEventListener("change", ()=>{ $("convTaxa").value=store.get("taxa_"+$("convMoeda").value,""); convRender(); });
+$("convTaxa").value=store.get("taxa_USD","");
+const MED={c_f:v=>[v*9/5+32,"°F"],f_c:v=>[(v-32)*5/9,"°C"],km_mi:v=>[v*0.621371,"milhas"],mi_km:v=>[v*1.60934,"km"],
+  kg_lb:v=>[v*2.20462,"libras"],lb_kg:v=>[v*0.453592,"kg"],l_gal:v=>[v*0.264172,"galões"],gal_l:v=>[v*3.78541,"litros"]};
+function medRender(){
+  const v=parseFloat($("medValor").value.replace(",","."));
+  if(!Number.isFinite(v)){ $("medResultado").textContent="—"; return; }
+  const [num,un]=MED[$("medTipo").value](v);
+  $("medResultado").textContent=num.toLocaleString("pt-BR",{maximumFractionDigits:2})+" "+un;
+}
+$("medValor").addEventListener("input", medRender);
+$("medTipo").addEventListener("change", medRender);
+
+/* ============ fuso horário ============ */
+const CIDADES=[["Nova York","America/New_York"],["Orlando / Miami","America/New_York"],["Los Angeles","America/Los_Angeles"],
+ ["Lisboa","Europe/Lisbon"],["Madri","Europe/Madrid"],["Paris","Europe/Paris"],["Londres","Europe/London"],
+ ["Buenos Aires","America/Argentina/Buenos_Aires"],["Santiago","America/Santiago"],["Montevidéu","America/Montevideo"],
+ ["Cidade do México","America/Mexico_City"],["Cancún","America/Cancun"],["Tóquio","Asia/Tokyo"],["Sydney","Australia/Sydney"]];
+CIDADES.forEach(([nome,tz])=>{
+  const o=document.createElement("option"); o.value=tz; o.textContent=nome; $("fusoCidade").appendChild(o);
+});
+function fusoRender(){
+  const tz=$("fusoCidade").value, agora=new Date();
+  try{
+    $("fusoResultado").textContent=new Intl.DateTimeFormat("pt-BR",{timeZone:tz,hour:"2-digit",minute:"2-digit",weekday:"short",day:"2-digit",month:"2-digit"}).format(agora);
+    const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(agora).map(x=>[x.type,x.value]));
+    const destMs=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+    const localMs=Date.UTC(agora.getFullYear(),agora.getMonth(),agora.getDate(),agora.getHours(),agora.getMinutes());
+    const difH=Math.round((destMs-localMs)/60000)/60;
+    const difDia=(Date.UTC(+p.year,+p.month-1,+p.day)-Date.UTC(agora.getFullYear(),agora.getMonth(),agora.getDate()))/86400000;
+    const diaTxt=difDia===1?" (lá já é amanhã)":difDia===-1?" (lá ainda é ontem)":"";
+    $("fusoDif").textContent=difH===0?"Mesmo horário que o seu aparelho.":
+      "Diferença: "+(difH>0?"+":"")+difH.toLocaleString("pt-BR",{maximumFractionDigits:1})+" h"+diaTxt;
+  }catch(e){ $("fusoResultado").textContent="—"; }
+}
+$("fusoCidade").addEventListener("change", fusoRender);
+fusoRender(); setInterval(fusoRender, 30000);
+
+/* ============ diário ============ */
+let diario = store.get("diario", []); if(!Array.isArray(diario)) diario=[];
+function renderDiario(){
+  const lista=$("diarioLista"); lista.innerHTML="";
+  diario.slice().reverse().forEach(e=>{
+    const div=document.createElement("div"); div.className="entrada";
+    const sm=document.createElement("small"); sm.textContent=e.data; div.appendChild(sm);
+    const tx=document.createElement("div"); tx.textContent=e.texto; div.appendChild(tx);
+    const del=document.createElement("button"); del.className="btn claro"; del.textContent="Apagar registro";
+    del.addEventListener("click",()=>{ if(!confirm("Apagar este registro?"))return; diario=diario.filter(x=>x!==e); store.set("diario",diario); renderDiario(); });
+    div.appendChild(del);
+    lista.appendChild(div);
+  });
+  $("diarioStatus").textContent = diario.length+" registro(s) salvo(s) neste aparelho.";
+}
+$("diarioSalvar").addEventListener("click", ()=>{
+  const texto=$("diarioTexto").value.trim(); if(!texto) return;
+  if(!PRO && diario.length>=3){ precisaPro("O diário ilimitado"); return; }
+  diario.push({data:new Date().toLocaleString("pt-BR"), texto});
+  store.set("diario", diario); $("diarioTexto").value=""; renderDiario();
+});
+$("diarioExportar").addEventListener("click", ()=>{
+  if(precisaPro("Exportar o diário")) return;
+  const txt=diario.map(e=>e.data+"\n"+e.texto).join("\n\n---\n\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+  a.download="diario-de-viagem.txt"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+});
+renderDiario();
+
+
+/* ============ expansão: níveis, progresso, sincronização e conteúdo 100h+ ============
+   Conteúdo gerado no aparelho (sementes por nível) + bancos de temas/perguntas/
+   histórias: centenas de fases rejogáveis sem baixar vídeo nem arquivo pesado.
+   Progresso fica em localStorage na hora (offline) e entra numa fila de
+   sincronização: quando a internet volta e há conta, envia para
+   CONFIG.syncUrl (backend de produção, ver BACKEND-PRODUCAO.md) e mescla a
+   resposta (união de fases concluídas + maior nível/XP — nunca regride). */
+CONFIG.sync = {provedor:"proprio", syncUrl: CONFIG.apiUrl};
+/* produção: provedor "supabase" (supabaseUrl+supabaseAnonKey, RPC em
+   SUPABASE-FIREBASE.md), "firebase" (firebaseUrl do Realtime Database) ou
+   "proprio" (syncUrl). Chave anon/pública apenas — nunca service_role. */
+const NIVEIS_TOTAL = {memoria:60, cacapalavras:60, quebracabeca:40, quiz:30, labirinto:100, colorir:12, historias:12};
+const NOMES_JOGO = {memoria:"🧠 Memória", cacapalavras:"🔤 Caça-Palavras", quebracabeca:"🧩 Quebra-Cabeça", quiz:"❓ Quiz", labirinto:"🛩️ Labirinto das Nuvens", colorir:"🎨 Colorir", historias:"📖 Histórias"};
+let progresso = store.get("progresso", null);
+if(!progresso || typeof progresso!=="object") progresso = {v:2,xp:0,estrelas:0,concluidos:{},nivelAtual:{},pendente:true,atualizadoEm:null,ultimaSync:null};
+progresso.concluidos = progresso.concluidos||{}; progresso.nivelAtual = progresso.nivelAtual||{};
+function nivelDesbloqueado(jogo){
+  let maior=0; Object.keys(progresso.concluidos).forEach(k=>{ const [j,n]=k.split(":"); if(j===jogo) maior=Math.max(maior,+n||0); });
+  return Math.min(NIVEIS_TOTAL[jogo], maior+1);
+}
+function totalConcluidos(){ return Object.keys(progresso.concluidos).length; }
+function totalNiveis(){ return Object.values(NIVEIS_TOTAL).reduce((a,b)=>a+b,0); }
+function mesclarProgresso(a,b){
+  const out={v:2,xp:Math.max(a.xp||0,b.xp||0),estrelas:0,concluidos:{},nivelAtual:{},
+    pendente:!!(a.pendente||b.pendente),atualizadoEm:[a.atualizadoEm,b.atualizadoEm].filter(Boolean).sort().pop()||null,
+    ultimaSync:[a.ultimaSync,b.ultimaSync].filter(Boolean).sort().pop()||null};
+  [a,b].forEach(p=>{ Object.entries(p.concluidos||{}).forEach(([k,v])=>{ out.concluidos[k]=Math.max(out.concluidos[k]||0,v||1); });
+    Object.entries(p.nivelAtual||{}).forEach(([k,v])=>{ out.nivelAtual[k]=Math.max(out.nivelAtual[k]||0,v||0); }); });
+  out.estrelas=Object.values(out.concluidos).reduce((s,v)=>s+v,0);
+  const hist={}; [a,b].forEach(p=>(p.historico||[]).forEach(h=>{ if(h&&h.id)hist[h.id]=h; }));
+  out.historico=Object.values(hist).sort((x,y)=>String(x.em).localeCompare(String(y.em))).slice(-500);
+  return out;
+}
+function salvarProgresso(sincronizar=true){
+  progresso.atualizadoEm=new Date().toISOString(); progresso.pendente=true;
+  store.set("progresso",progresso); renderMapa();
+  if(sincronizar) tentarSync();
+}
+function registrarConclusao(jogo,nivel,estrelas=2){
+  nivel=Math.max(1,Math.min(NIVEIS_TOTAL[jogo],nivel|0)); estrelas=Math.max(1,Math.min(3,estrelas|0));
+  const chave=jogo+":"+nivel, antes=progresso.concluidos[chave]||0;
+  if(estrelas>antes){ progresso.concluidos[chave]=estrelas; progresso.xp+=(antes?5:20)+estrelas*5; }
+  progresso.nivelAtual[jogo]=Math.max(progresso.nivelAtual[jogo]||0,Math.min(NIVEIS_TOTAL[jogo],nivel+1));
+  if(typeof registrarHistorico==="function"&&!antes)registrarHistorico("fase",NOMES_JOGO[jogo]+" nível "+nivel+" "+"⭐".repeat(estrelas));
+  salvarProgresso();
+  const el=$("mapaStatus"); if(el) el.textContent="🎉 "+NOMES_JOGO[jogo]+" nível "+nivel+" concluído! "+"⭐".repeat(estrelas)+" Progresso salvo neste aparelho"+(navigator.onLine?" e sincronizando…":" — sincroniza quando a internet voltar.");
+  atualizarSeletoresNivel(); if(typeof renderHistorico==="function")renderHistorico();
+}
+let syncEmAndamento=false;
+async function enviarSync(conta){
+  const cfg=CONFIG.sync||{}, corpo={acao:"sync",token:conta.token||"",email:conta.email,aparelhoId:idEsteAparelho(),progresso};
+  if(cfg.provedor==="supabase"&&cfg.supabaseUrl&&cfg.supabaseAnonKey){
+    const r=await fetch(cfg.supabaseUrl.replace(/\/$/,"")+"/rest/v1/rpc/mesclar_voo_progresso",
+      {method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.supabaseAnonKey,
+       Authorization:"Bearer "+cfg.supabaseAnonKey},
+       body:JSON.stringify({p_email:conta.email,p_aparelho:idEsteAparelho(),p_progresso:progresso})});
+    if(!r.ok)throw new Error("supabase "+r.status);
+    const dados=await r.json().catch(()=>null);
+    return dados&&(dados.progresso||dados);
+  }
+  if(cfg.provedor==="firebase"&&cfg.firebaseUrl){
+    const chave=conta.email.replace(/[.#$[\]]/g,"_");
+    const url=cfg.firebaseUrl.replace(/\/$/,"")+"/vooProgresso/"+encodeURIComponent(chave)+".json";
+    const rGet=await fetch(url); if(!rGet.ok)throw new Error("firebase "+rGet.status);
+    const remoto=await rGet.json().catch(()=>null);
+    const mesclado=remoto&&remoto.progresso?mesclarProgresso(progresso,remoto.progresso):progresso;
+    const rPut=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({progresso:mesclado,atualizadoEm:new Date().toISOString()})});
+    if(!rPut.ok)throw new Error("firebase "+rPut.status);
+    return mesclado;
+  }
+  if(cfg.syncUrl){
+    const r=await fetch(cfg.syncUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+    if(!r.ok)throw new Error("sync "+r.status);
+    const dados=await r.json().catch(()=>({}));
+    return dados.progresso||null;
+  }
+  return undefined; // nenhum provedor configurado
+}
+async function tentarSync(manual=false){
+  const st=$("syncStatus"); const conta=store.get("conta",null);
+  const dizer=t=>{ if(st) st.textContent=t; };
+  if(!progresso.pendente){ dizer("☁️ Histórico sincronizado"+(progresso.ultimaSync?" em "+new Date(progresso.ultimaSync).toLocaleString("pt-BR"):"")+"."); return true; }
+  if(!navigator.onLine){ dizer("✈️ Offline: histórico e fases salvos neste aparelho. Sincroniza sozinho quando a internet voltar — abra o app com internet depois do voo."); return false; }
+  if(!conta){ dizer("💾 Histórico salvo neste aparelho. Entre na conta (aba ⭐) com internet para sincronizar entre mãe e pai."); return false; }
+  if(syncEmAndamento) return false; syncEmAndamento=true; dizer("☁️ Sincronizando histórico…");
+  try{
+    const remoto=await enviarSync(conta);
+    if(remoto===undefined){ dizer("💾 Histórico salvo neste aparelho e na fila (Supabase/Firebase entra na produção — ver SUPABASE-FIREBASE.md)."); return false; }
+    if(remoto) progresso=mesclarProgresso(progresso,remoto);
+    progresso.pendente=false; progresso.ultimaSync=new Date().toISOString();
+    store.set("progresso",progresso); renderMapa(); atualizarSeletoresNivel();
+    if(typeof renderHistorico==="function")renderHistorico();
+    dizer("☁️ Histórico sincronizado em "+new Date(progresso.ultimaSync).toLocaleString("pt-BR")+".");
+    return true;
+  }catch(e){ dizer("⚠️ Não sincronizou agora — continua salvo e tenta de novo quando houver internet."); return false; }
+  finally{ syncEmAndamento=false; }
+}
+window.addEventListener("online",()=>tentarSync());
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tentarSync(); });
+
+/* RNG com semente: cada nível é sempre o mesmo desafio, em qualquer aparelho */
+function rngSemente(semente){ let a=semente>>>0||1; return function(){ a|=0;a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function embaralharSeed(lista,semente){ const rnd=rngSemente(semente),a=[...lista]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function nivelAtual(jogo){ return Math.min(nivelDesbloqueado(jogo), Math.max(1,progresso.nivelAtual[jogo]||1)); }
+function podeNivel(jogo,nivel){ if(nivel<=5||PRO) return true; precisaPro("Os níveis acima de 5 de "+NOMES_JOGO[jogo]); return false; }
+
+/* ---------- mapa da aventura ---------- */
+function renderMapa(){
+  const box=$("mapaProgresso"); if(!box) return;
+  const feitos=totalConcluidos(), total=totalNiveis();
+  $("mapaBarra").value=total?Math.round(feitos/total*100):0;
+  box.innerHTML=Object.keys(NIVEIS_TOTAL).map(j=>{
+    const f=Object.keys(progresso.concluidos).filter(k=>k.startsWith(j+":")).length;
+    return "<div class='mapaItem'><b>"+NOMES_JOGO[j]+"</b><span>"+f+"/"+NIVEIS_TOTAL[j]+" fases</span></div>";
+  }).join("");
+  const xp=$("mapaXp"); if(xp) xp.textContent="⭐ "+(progresso.estrelas||0)+" estrelas · "+(progresso.xp||0)+" XP · "+feitos+" de "+total+" fases";
+}
+const seletoresNivel={};
+function barraNivel(jogo,card,aoJogar){
+  const div=document.createElement("div"); div.className="nivelBar";
+  const lab=document.createElement("label"); lab.textContent="Nível:";
+  const sel=document.createElement("select"); sel.setAttribute("aria-label","Nível de "+NOMES_JOGO[jogo]);
+  seletoresNivel[jogo]=sel;
+  const btn=document.createElement("button"); btn.className="btn verde"; btn.type="button"; btn.textContent="▶ Jogar nível";
+  btn.addEventListener("click",()=>{ const n=+sel.value; if(!podeNivel(jogo,n))return; progresso.nivelAtual[jogo]=n; store.set("progresso",progresso); aoJogar(n); });
+  div.append(lab,sel,btn); card.insertBefore(div,card.children[2]||null);
+  return sel;
+}
+function atualizarSeletoresNivel(){
+  Object.entries(seletoresNivel).forEach(([jogo,sel])=>{
+    const desbloq=nivelDesbloqueado(jogo), atual=nivelAtual(jogo), valor=sel.value;
+    sel.innerHTML="";
+    for(let n=1;n<=NIVEIS_TOTAL[jogo];n++){
+      const o=document.createElement("option"); o.value=n;
+      const feito=progresso.concluidos[jogo+":"+n];
+      o.textContent="Nível "+n+(feito?" "+"⭐".repeat(feito):n>desbloq?" 🔒":"")+(n>5&&!PRO?" ⭐":"");
+      o.disabled=n>desbloq; sel.appendChild(o);
+    }
+    sel.value=valor&&+valor<=desbloq?valor:String(atual);
+  });
+}
+function trocarBotao(id,fn){ const antigo=$(id); if(!antigo)return null; const novo=antigo.cloneNode(true); antigo.replaceWith(novo); novo.addEventListener("click",fn); return novo; }
+function trocarSelect(id,fn){ const antigo=$(id); if(!antigo)return null; const novo=antigo.cloneNode(true); antigo.replaceWith(novo); novo.addEventListener("change",fn); return novo; }
+function observarVitoria(id,jogo,obterNivel,obterEstrelas){
+  const el=$(id); if(!el)return; let ultimo="";
+  new MutationObserver(()=>{ const t=el.textContent;
+    if(t.includes("🎉")&&t!==ultimo){ ultimo=t; registrarConclusao(jogo,obterNivel(),obterEstrelas?obterEstrelas():2); }
+    if(!t.includes("🎉")) ultimo="";
+  }).observe(el,{childList:true,characterData:true,subtree:true});
+}
+
+/* ---------- memória: 60 níveis, 8 temas ---------- */
+const MEM_TEMAS=[["✈️","🚀","🐠","🦁","🍎","🚗","🎈","🐢","🌈","🍦","⚽","🎸"],
+ ["🐶","🐱","🐰","🦊","🐼","🦉","🐸","🦋","🐙","🦒","🐨","🦄"],
+ ["🍓","🍌","🍇","🍉","🍍","🥕","🌽","🍕","🧀","🍩","🥑","🍋"],
+ ["🌴","🏖️","🌊","🐚","🦀","⛵","🏄","🌅","🐬","🦩","🥥","🩴"],
+ ["🚂","🚲","🛵","🚁","⛴️","🚜","🛸","🚑","🚒","🚌","🏎️","🛶"],
+ ["⭐","🌙","☀️","☁️","❄️","🔥","💧","🌍","🪐","☄️","⚡","🌋"],
+ ["🎨","🎭","🎪","🎢","🎡","🎠","🧸","🪁","🎲","🧩","🎯","🪀"],
+ ["🏰","🐉","🧙","👸","🤴","⚔️","🛡️","💎","🗝️","👑","🦸","🧚"]];
+let memNivelJogando=1;
+function memNivel(nivel){ memNivelJogando=nivel;
+  clearTimeout(memTimer); memPares=0; memJogadas=0; memAberta=[]; memTrava=false;
+  memTotal=Math.min(12,6+Math.floor((nivel-1)/8)); if(!PRO)memTotal=Math.min(6,memTotal);
+  const tema=MEM_TEMAS[(nivel-1)%MEM_TEMAS.length];
+  const escolhidos=embaralharSeed(tema,nivel*7919).slice(0,memTotal);
+  const cartas=embaralharSeed(escolhidos.flatMap(e=>[e,e]),nivel*104729);
+  const g=$("memGrade"); g.innerHTML="";
+  g.style.gridTemplateColumns="repeat("+((memTotal>8&&window.innerWidth>=520)?6:4)+",1fr)";
+  cartas.forEach(e=>{ const b=document.createElement("button"); b.className="carta"; b.textContent="❓"; b.dataset.emoji=e;
+    b.setAttribute("aria-label","Carta virada"); b.addEventListener("click",()=>memVirar(b)); g.appendChild(b); });
+  $("memStatus").textContent="Nível "+nivel+" · Pares: 0 de "+memTotal+" · Jogadas: 0";
+}
+trocarBotao("memNovo",()=>memNivel(nivelAtual("memoria")));
+trocarSelect("memNivel",e=>{ const pares=+e.target.value; memNivel(pares<=6?1:pares<=8?17:49); });
+
+/* ---------- caça-palavras: 60 níveis, 8 temas ---------- */
+const CP_TEMAS=[
+ ["AVIAO","MALA","PRAIA","HOTEL","MAPA","NUVEM","PILOTO","TREM","BARCO","VIAGEM"],
+ ["LEAO","TIGRE","ZEBRA","GIRAFA","MACACO","ELEFANTE","COELHO","TARTARUGA","BORBOLETA","PINGUIM"],
+ ["MACA","BANANA","UVA","MELANCIA","ABACAXI","CENOURA","MILHO","QUEIJO","PIZZA","MORANGO"],
+ ["ESCOLA","LIVRO","LAPIS","CADERNO","MOCHILA","PROFESSOR","ALUNO","QUADRO","BORRACHA","TESOURA"],
+ ["CASA","PORTA","JANELA","COZINHA","QUARTO","BANHEIRO","SOFA","MESA","CADEIRA","JARDIM"],
+ ["SOL","LUA","ESTRELA","NUVEM","CHUVA","VENTO","ARCOIRIS","NEVE","TROVAO","OCEANO"],
+ ["FUTEBOL","NATACAO","CORRIDA","BICICLETA","VOLEI","BASQUETE","JUDO","SURFE","ESQUI","TENIS"],
+ ["BRASIL","PORTUGAL","FRANCA","ITALIA","JAPAO","CANADA","MEXICO","ESPANHA","ARGENTINA","CHILE"]];
+let cpNivelJogando=1;
+function cpNivel(nivel){ cpNivelJogando=nivel;
+  const tema=CP_TEMAS[(nivel-1)%CP_TEMAS.length];
+  const total=PRO?Math.min(10,5+Math.floor((nivel-1)/10)):5, tam=PRO?Math.min(12,8+Math.floor((nivel-1)/15)):8;
+  const palavras=embaralharSeed(tema,nivel*6151).slice(0,total);
+  cpGrade=Array.from({length:tam},()=>Array(tam).fill(""));
+  const posicoes={},colocadas=[],rnd=rngSemente(nivel*31337);
+  palavras.forEach(pal=>{ for(let tent=0;tent<300;tent++){
+    const horiz=rnd()<0.6, l=Math.floor(rnd()*(horiz?tam:tam-pal.length+1)), c=Math.floor(rnd()*(horiz?tam-pal.length+1:tam));
+    let ok=true; for(let i=0;i<pal.length;i++){ const cel=cpGrade[horiz?l:l+i][horiz?c+i:c]; if(cel&&cel!==pal[i]){ok=false;break;} }
+    if(!ok)continue; posicoes[pal]=[];
+    for(let i=0;i<pal.length;i++){ const ll=horiz?l:l+i,cc=horiz?c+i:c; cpGrade[ll][cc]=pal[i]; posicoes[pal].push(ll+"-"+cc); }
+    colocadas.push(pal); break; } });
+  const letras="ABCDEFGHIJKLMNOPQRSTUVWXYZ",g=$("cpGrade"); g.innerHTML=""; g.style.gridTemplateColumns="repeat("+tam+",1fr)";
+  cpSel=[]; cpAchadas=new Set();
+  for(let l=0;l<tam;l++)for(let c=0;c<tam;c++){
+    if(!cpGrade[l][c])cpGrade[l][c]=letras[Math.floor(rnd()*26)];
+    const b=document.createElement("button"); b.textContent=cpGrade[l][c]; b.dataset.pos=l+"-"+c;
+    b.addEventListener("click",()=>cpTocar(b,colocadas,posicoes)); g.appendChild(b); }
+  cpRenderLista(colocadas); $("cpStatus").textContent="Nível "+nivel+" · Ache "+colocadas.length+" palavras!";
+}
+trocarBotao("cpNovo",()=>cpNivel(nivelAtual("cacapalavras")));
+
+/* ---------- quebra-cabeça: 40 níveis, temas e tamanhos ---------- */
+let qcNivelJogando=1;
+function qcNivel(nivel){ qcNivelJogando=nivel;
+  qcTam=!PRO?3:nivel<=10?3:nivel<=25?4:5; qcMov=0;
+  const total=qcTam*qcTam, rnd=rngSemente(nivel*27183);
+  do{ qc=embaralharSeed([...Array(total).keys()],nivel*27183+qcMov); qcMov++; }while(!qcSolucionavel(qc)||qcPronto());
+  qcMov=0; qcRender(); $("qcStatus").textContent="Nível "+nivel+" · "+qcTam+"×"+qcTam+" · Movimentos: 0";
+}
+trocarBotao("qcNovo",()=>qcNivel(nivelAtual("quebracabeca")));
+trocarSelect("qcNivel",e=>qcNivel(+e.target.value<=3?1:15));
+
+/* ---------- quiz: banco maior + matemática gerada, 30 rodadas ---------- */
+const CAPITAIS=[["Brasil","Brasília"],["França","Paris"],["Itália","Roma"],["Japão","Tóquio"],["Canadá","Ottawa"],["Argentina","Buenos Aires"],["Chile","Santiago"],["Portugal","Lisboa"],["Espanha","Madri"],["Alemanha","Berlim"],["Egito","Cairo"],["Austrália","Camberra"],["México","Cidade do México"],["Peru","Lima"],["Colômbia","Bogotá"],["Inglaterra","Londres"],["China","Pequim"],["Índia","Nova Délhi"],["Rússia","Moscou"],["Grécia","Atenas"]];
+CAPITAIS.forEach(([pais,cap],i)=>{
+  const outras=embaralharSeed(CAPITAIS.filter(x=>x[1]!==cap).map(x=>x[1]),i*97+3).slice(0,2);
+  const ops=embaralharSeed([cap,...outras],i*57+1);
+  QUIZ.push(["Qual é a capital de "+pais+"?",ops,ops.indexOf(cap)]);
+});
+[["Quantos minutos tem uma hora e meia?",["80","90","100"],1],
+ ["Qual animal põe ovos e voa?",["Morcego","Pinguim","Galinha"],2],
+ ["Quantos centímetros tem um metro?",["10","100","1000"],1],
+ ["Qual é o maior planeta do sistema solar?",["Saturno","Júpiter","Netuno"],1],
+ ["De que cor é a mistura de vermelho com branco?",["Rosa","Laranja","Roxo"],0],
+ ["Quantos jogadores de um time de futebol entram em campo?",["9","10","11"],2],
+ ["Qual fruta é conhecida como rei das frutas no Brasil?",["Abacaxi","Manga","Caju"],0],
+ ["O que usamos para ver as estrelas de perto?",["Microscópio","Telescópio","Periscópio"],1],
+ ["Quantos dias tem uma semana?",["5","6","7"],2],
+ ["Qual é o animal mais rápido em terra?",["Leão","Guepardo","Cavalo"],1],
+ ["Em que estação as folhas caem das árvores?",["Primavera","Outono","Verão"],1],
+ ["Qual instrumento tem 6 cordas?",["Violão","Piano","Flauta"],0],
+ ["Quantos lados tem um hexágono?",["5","6","8"],1],
+ ["Qual gás as plantas absorvem do ar?",["Oxigênio","Nitrogênio","Gás carbônico"],2],
+ ["Quem escreveu a história da Turma da Mônica?",["Ziraldo","Mauricio de Sousa","Monteiro Lobato"],1]
+].forEach(q=>QUIZ.push(q));
+let quizNivelJogando=1;
+function quizMatematica(nivel,qtd){
+  const rnd=rngSemente(nivel*424243),out=[];
+  for(let i=0;i<qtd;i++){
+    const a=2+Math.floor(rnd()*(8+nivel*2)),b=2+Math.floor(rnd()*(8+nivel)),op=rnd()<0.5?"+":rnd()<0.5?"−":"×";
+    const resp=op==="+"?a+b:op==="−"?Math.abs(a-b):a*b;
+    const ops=embaralharSeed([resp,resp+1+Math.floor(rnd()*4),Math.max(0,resp-1-Math.floor(rnd()*4))],nivel*100+i);
+    out.push(["Quanto é "+(op==="−"?Math.max(a,b)+" − "+Math.min(a,b):a+" "+op+" "+b)+"?",ops.map(String),ops.indexOf(resp)]);
+  } return out;
+}
+function quizNivel(nivel){ quizNivelJogando=nivel; clearTimeout(quizTimer);
+  const qtd=PRO?10:5;
+  quizPerguntas=[...embaralharSeed(QUIZ,nivel*8675309).slice(0,qtd-2),...quizMatematica(nivel,2)];
+  quizIdx=0; quizPontos=0; quizRender();
+}
+trocarBotao("quizNovo",()=>quizNivel(nivelAtual("quiz")));
+new MutationObserver(()=>{ const t=$("quizArea").textContent;
+  if(t.includes("🏆")&&quizPerguntas.length){ const pts=quizPontos,total=quizPerguntas.length; quizPerguntas=[];
+    registrarConclusao("quiz",quizNivelJogando,pts===total?3:pts>=total*0.7?2:1); }
+}).observe($("quizArea"),{childList:true,subtree:true,characterData:true});
+
+/* ---------- colorir: 12 desenhos ---------- */
+const cena=(corpo)=>corpo+'<circle class="pintavel" cx="60" cy="55" r="24" fill="#fff"/><ellipse class="pintavel" cx="330" cy="55" rx="48" ry="17" fill="#fff"/><ellipse class="pintavel" cx="200" cy="278" rx="170" ry="16" fill="#fff"/>';
+Object.assign(DESENHOS,{
+ casa:cena('<rect class="pintavel" x="120" y="150" width="160" height="115" fill="#fff"/><polygon class="pintavel" points="105,155 200,75 295,155" fill="#fff"/><rect class="pintavel" x="180" y="200" width="42" height="65" fill="#fff"/><rect class="pintavel" x="138" y="175" width="34" height="34" fill="#fff"/><rect class="pintavel" x="232" y="175" width="34" height="34" fill="#fff"/>'),
+ carro:cena('<path class="pintavel" d="M70 220 L95 160 Q100 145 125 145 L275 145 Q300 145 320 185 L340 220 Z" fill="#fff"/><path class="pintavel" d="M125 145 L155 100 L245 100 L275 145 Z" fill="#fff"/><circle class="pintavel" cx="125" cy="225" r="27" fill="#fff"/><circle class="pintavel" cx="280" cy="225" r="27" fill="#fff"/><rect class="pintavel" x="300" y="185" width="30" height="18" fill="#fff"/>'),
+ gato:cena('<circle class="pintavel" cx="200" cy="165" r="78" fill="#fff"/><polygon class="pintavel" points="140,110 130,45 185,85" fill="#fff"/><polygon class="pintavel" points="260,110 270,45 215,85" fill="#fff"/><circle class="pintavel" cx="172" cy="155" r="11" fill="#fff"/><circle class="pintavel" cx="228" cy="155" r="11" fill="#fff"/><polygon class="pintavel" points="190,185 210,185 200,198" fill="#fff"/><ellipse class="pintavel" cx="200" cy="262" rx="62" ry="24" fill="#fff"/>'),
+ cachorro:cena('<ellipse class="pintavel" cx="200" cy="175" rx="82" ry="70" fill="#fff"/><ellipse class="pintavel" cx="122" cy="150" rx="28" ry="58" fill="#fff"/><ellipse class="pintavel" cx="278" cy="150" rx="28" ry="58" fill="#fff"/><circle class="pintavel" cx="172" cy="160" r="11" fill="#fff"/><circle class="pintavel" cx="228" cy="160" r="11" fill="#fff"/><ellipse class="pintavel" cx="200" cy="198" rx="24" ry="16" fill="#fff"/>'),
+ flor:cena('<circle class="pintavel" cx="200" cy="105" r="28" fill="#fff"/><ellipse class="pintavel" cx="200" cy="48" rx="24" ry="34" fill="#fff"/><ellipse class="pintavel" cx="200" cy="162" rx="24" ry="34" fill="#fff"/><ellipse class="pintavel" cx="143" cy="105" rx="34" ry="24" fill="#fff"/><ellipse class="pintavel" cx="257" cy="105" rx="34" ry="24" fill="#fff"/><rect class="pintavel" x="192" y="185" width="16" height="82" fill="#fff"/><path class="pintavel" d="M200 235 Q150 215 140 180 Q185 185 200 235" fill="#fff"/>'),
+ barco:cena('<polygon class="pintavel" points="90,215 310,215 275,262 125,262" fill="#fff"/><rect class="pintavel" x="195" y="70" width="10" height="145" fill="#fff"/><polygon class="pintavel" points="210,80 210,205 295,205" fill="#fff"/><polygon class="pintavel" points="190,95 190,205 115,205" fill="#fff"/><path class="pintavel" d="M35 282 Q75 262 115 282 T195 282 T275 282 T355 282 L355 300 L35 300 Z" fill="#fff"/>'),
+ trem:cena('<rect class="pintavel" x="80" y="120" width="190" height="105" rx="18" fill="#fff"/><rect class="pintavel" x="270" y="160" width="62" height="65" rx="12" fill="#fff"/><rect class="pintavel" x="105" y="70" width="42" height="55" fill="#fff"/><rect class="pintavel" x="105" y="145" width="42" height="42" fill="#fff"/><rect class="pintavel" x="165" y="145" width="42" height="42" fill="#fff"/><circle class="pintavel" cx="130" cy="240" r="24" fill="#fff"/><circle class="pintavel" cx="225" cy="240" r="24" fill="#fff"/><circle class="pintavel" cx="305" cy="240" r="20" fill="#fff"/>'),
+ castelo:cena('<rect class="pintavel" x="130" y="130" width="140" height="135" fill="#fff"/><rect class="pintavel" x="82" y="105" width="52" height="160" fill="#fff"/><rect class="pintavel" x="266" y="105" width="52" height="160" fill="#fff"/><polygon class="pintavel" points="75,108 108,58 141,108" fill="#fff"/><polygon class="pintavel" points="259,108 292,58 325,108" fill="#fff"/><path class="pintavel" d="M178 265 L178 205 Q200 185 222 205 L222 265 Z" fill="#fff"/><polygon class="pintavel" points="200,130 200,82 238,96 200,110" fill="#fff"/>'),
+ borboleta:cena('<ellipse class="pintavel" cx="128" cy="120" rx="72" ry="48" fill="#fff"/><ellipse class="pintavel" cx="272" cy="120" rx="72" ry="48" fill="#fff"/><ellipse class="pintavel" cx="140" cy="205" rx="58" ry="42" fill="#fff"/><ellipse class="pintavel" cx="260" cy="205" rx="58" ry="42" fill="#fff"/><ellipse class="pintavel" cx="200" cy="165" rx="20" ry="82" fill="#fff"/><circle class="pintavel" cx="200" cy="72" r="24" fill="#fff"/>')
+});
+const ORDEM_DESENHOS=["aviao","casa","peixe","carro","foguete","gato","cachorro","flor","barco","trem","castelo","borboleta"];
+const ROTULOS_DESENHO={aviao:"✈️ Avião",casa:"🏠 Casa",peixe:"🐠 Peixe",carro:"🚗 Carro",foguete:"🚀 Foguete",gato:"🐱 Gato",cachorro:"🐶 Cachorro",flor:"🌸 Flor",barco:"⛵ Barco",trem:"🚂 Trem",castelo:"🏰 Castelo",borboleta:"🦋 Borboleta"};
+function montarDesenhoNivel(nivel){
+  const nome=ORDEM_DESENHOS[(nivel-1)%ORDEM_DESENHOS.length];
+  const sel=$("corDesenho"); if(sel)sel.value=nome;
+  $("desenho").innerHTML=DESENHOS[nome];
+  const salvo=store.get("colorir_"+nome,null);
+  if(Array.isArray(salvo))$("desenho").querySelectorAll(".pintavel").forEach((el,i)=>{ if(salvo[i])el.setAttribute("fill",salvo[i]); });
+  $("desenho").querySelectorAll(".pintavel").forEach(el=>el.addEventListener("click",()=>{
+    el.setAttribute("fill",corAtual);
+    store.set("colorir_"+nome,[...$("desenho").querySelectorAll(".pintavel")].map(x=>x.getAttribute("fill")));
+  }));
+}
+(function(){
+  const selAntigo=$("corDesenho");
+  selAntigo.innerHTML=ORDEM_DESENHOS.map((n,i)=>'<option value="'+n+'">'+ROTULOS_DESENHO[n]+(i>=3?" ⭐":"")+"</option>").join("");
+  trocarSelect("corDesenho",e=>{ const nivel=ORDEM_DESENHOS.indexOf(e.target.value)+1;
+    if(!podeNivel("colorir",nivel)){ e.target.value=ORDEM_DESENHOS[nivelAtual("colorir")-1]; return; }
+    progresso.nivelAtual.colorir=nivel; montarDesenhoNivel(nivel); });
+  const btn=document.createElement("button"); btn.className="btn verde"; btn.type="button"; btn.textContent="✅ Terminei o desenho";
+  btn.addEventListener("click",()=>registrarConclusao("colorir",ORDEM_DESENHOS.indexOf($("corDesenho").value)+1,3));
+  $("desenho").after(btn);
+})();
+
+/* ---------- novo jogo: Labirinto das Nuvens (100 fases) ---------- */
+let lab={nivel:1,tam:7,paredes:[],pos:[0,0],estrelas:new Set(),coletadas:0,mov:0};
+function gerarLabirinto(nivel){
+  const tam=Math.min(15,7+Math.floor((nivel-1)/8)), rnd=rngSemente(nivel*999331);
+  const celulas=Array.from({length:tam*tam},()=>({v:false,p:[true,true,true,true]})); // cima,dir,baixo,esq
+  const pilha=[0]; celulas[0].v=true;
+  while(pilha.length){
+    const atual=pilha[pilha.length-1],l=Math.floor(atual/tam),c=atual%tam,viz=[];
+    [[-1,0,0,2],[0,1,1,3],[1,0,2,0],[0,-1,3,1]].forEach(([dl,dc,p,op])=>{
+      const nl=l+dl,nc=c+dc; if(nl<0||nc<0||nl>=tam||nc>=tam)return;
+      const idx=nl*tam+nc; if(!celulas[idx].v)viz.push([idx,p,op]); });
+    if(!viz.length){ pilha.pop(); continue; }
+    const [prox,p,op]=viz[Math.floor(rnd()*viz.length)];
+    celulas[atual].p[p]=false; celulas[prox].p[op]=false; celulas[prox].v=true; pilha.push(prox);
+  }
+  const estrelas=new Set();
+  while(estrelas.size<3){ const i=1+Math.floor(rnd()*(tam*tam-2)); estrelas.add(i); }
+  return {nivel,tam,paredes:celulas,pos:[0,0],estrelas,coletadas:0,mov:0};
+}
+function labRender(){
+  const g=$("labGrade"); if(!g)return; g.innerHTML=""; g.style.gridTemplateColumns="repeat("+lab.tam+",1fr)";
+  for(let l=0;l<lab.tam;l++)for(let c=0;c<lab.tam;c++){
+    const idx=l*lab.tam+c,cel=lab.paredes[idx],d=document.createElement("div"); d.className="labCel";
+    d.style.borderTopWidth=cel.p[0]?"3px":"1px"; d.style.borderRightWidth=cel.p[1]?"3px":"1px";
+    d.style.borderBottomWidth=cel.p[2]?"3px":"1px"; d.style.borderLeftWidth=cel.p[3]?"3px":"1px";
+    d.textContent=(lab.pos[0]===l&&lab.pos[1]===c)?"✈️":idx===lab.tam*lab.tam-1?"🏁":lab.estrelas.has(idx)?"⭐":"";
+    g.appendChild(d);
+  }
+  $("labStatus").textContent="Nível "+lab.nivel+" · ⭐ "+lab.coletadas+"/3 · Movimentos: "+lab.mov+" · Leve o avião até a bandeira 🏁";
+}
+function labMover(dl,dc){
+  const [l,c]=lab.pos,idx=l*lab.tam+c;
+  const parede=dl===-1?0:dc===1?1:dl===1?2:3;
+  if(lab.paredes[idx].p[parede])return;
+  lab.pos=[l+dl,c+dc]; lab.mov++;
+  const novo=lab.pos[0]*lab.tam+lab.pos[1];
+  if(lab.estrelas.has(novo)){ lab.estrelas.delete(novo); lab.coletadas++; }
+  labRender();
+  if(novo===lab.tam*lab.tam-1){
+    $("labStatus").textContent="🎉 Chegou! Nível "+lab.nivel+" com "+lab.coletadas+" estrela(s) em "+lab.mov+" movimentos.";
+    registrarConclusao("labirinto",lab.nivel,Math.max(1,lab.coletadas));
+  }
+}
+function labNivel(nivel){ lab=gerarLabirinto(nivel); labRender(); }
+
+/* ---------- histórias e entretenimento leve ---------- */
+const HISTORIAS=[
+ ["O aviãozinho que tinha medo de nuvem","Lipe era um aviãozinho azul que adorava decolar, mas tremia quando via uma nuvem grande. — E se eu me perder lá dentro? — perguntava.","Um dia, a nuvem Dona Branca chamou: — Entra devagarinho, Lipe. Nuvem é só água bem fininha, igual ao vapor do banho.","Lipe respirou fundo, entrou… e saiu do outro lado rindo, com gotinhas brilhando nas asas. Desde então, ele atravessa nuvens cantando."],
+ ["A mala que queria viajar sozinha","A mala vermelha da família acordou antes de todo mundo e tentou ir sozinha para o aeroporto, rolando pela calçada.","No caminho, percebeu que tinha esquecido o mais importante: as roupas, os brinquedos e o abraço de quem viaja com ela.","Ela voltou correndo, entrou no carro e prometeu: mala boa é mala que viaja junto de quem a gente ama."],
+ ["O peixinho e o mapa do tesouro","Teco, o peixinho, achou um mapa desenhado numa concha. O X ficava depois da pedra grande, perto das algas dançantes.","Ele nadou, pediu ajuda à tartaruga e dividiu o caminho com os amigos. No X, não havia ouro: havia uma festa de bolhas.","— O tesouro era chegar junto — disse a tartaruga. E Teco guardou o mapa para a próxima aventura."],
+ ["A estrela que desceu para brincar","Uma estrelinha chamada Luz cansou de só olhar a Terra e desceu numa noite de verão para brincar de esconde-esconde.","As crianças procuraram atrás das árvores, dentro das barracas e até na caixa de brinquedos. Luz estava piscando no céu outra vez.","— Eu brinco daqui de cima — ela riu. — Toda noite, quem olhar para o céu me encontra."],
+ ["O trem das frutas","Na estação da fazenda, o trem apitou: — Hoje só embarca fruta com bilhete! A banana entrou primeiro, a maçã fez fila e a uva veio em cacho.","O abacaxi, com sua coroa, quis sentar na frente. O maquinista, um sapo de chapéu, organizou todo mundo por tamanho.","Na feira, as frutas desceram dançando. E o trem voltou vazio, mas com cheiro de salada de frutas."],
+ ["A formiga piloto","Fifi, a formiga, construiu um avião de folha seca e palito. O motor era o vento; o combustível, coragem.","Ela voou por cima do jardim, desviou de uma abelha apressada e pousou numa flor amarela, que virou seu aeroporto.","As outras formigas bateram palmas. Fifi sorriu: — Quem é pequeno também pode voar longe."],
+ ["O guarda-chuva esquecido","Num dia de chuva, o guarda-chuva azul ficou esquecido no banco da praça. Ele tinha medo de trovão e de ficar sozinho.","Um menino voltou correndo, abriu o guarda-chuva e os dois atravessaram a praça pulando poças.","Desde então, o guarda-chuva adora chuva: é o dia em que ele sai para passear."],
+ ["A tartaruga que ganhou a corrida do rio","Todos diziam que a tartaruga era devagar. Mas no rio, ela conhecia cada curva, cada pedra e cada atalho.","Enquanto os peixes rápidos se perdiam nas corredeiras, ela nadou calma, sem parar, até a linha de chegada.","— Devagar e sempre — disse ela, recebendo uma medalha de concha."],
+ ["O foguete de papelão","Clara fez um foguete de caixa de papelão, com janela redonda e botões desenhados. O cachorro Bento era o copiloto.","Ela contou: três, dois, um… e a imaginação decolou. Passaram pela Lua, acenaram para um astronauta e voltaram para o lanche.","Na caixa, Clara escreveu: próxima viagem, amanhã depois da escola."],
+ ["A nuvem que queria ser desenho","Uma nuvem pequena olhava os desenhos das crianças e queria virar desenho também. Tentou ser coelho, depois barco, depois coração.","O vento ajudou, empurrando um pouquinho daqui e dali. No pôr do sol, ela ficou rosa e dourada.","As crianças apontaram: — Olha, um coração no céu! A nuvem sorriu: tinha virado arte."],
+ ["O caracol carteiro","Seu Caracol entregava cartas na vila dos bichos. Demorava, mas nunca perdia uma: conhecia cada casa pelo cheiro das flores.","Um dia, uma carta urgente precisava chegar antes da chuva. Todos ajudaram: a borboleta avisou, o sapo abriu caminho.","A carta chegou a tempo. E a vila aprendeu que trabalho em equipe acelera até caracol."],
+ ["A mochila dos sonhos","Antes de dormir, Pedro guardou na mochila um desenho, um carrinho e uma lanterna. — É para a viagem dos sonhos — explicou.","No sonho, ele visitou uma cidade de nuvens, comeu bolo de estrela e fez um amigo dragão que soltava bolhas em vez de fogo.","Ao acordar, a mochila estava no mesmo lugar. Mas o sorriso de Pedro tinha viajado longe."]];
+const CURIOSIDADES=["✈️ Um avião comercial voa a cerca de 900 km/h — quase a velocidade do som, mas sem passar dela.",
+ "🌍 A Terra gira a mais de 1.600 km/h no Equador, e a gente nem percebe.",
+ "🦒 A girafa tem o mesmo número de ossos no pescoço que você: sete!",
+ "🍯 O mel guardado em potes bem fechados pode durar milhares de anos.",
+ "🐙 O polvo tem três corações e sangue azul.",
+ "🌙 Na Lua, seu peso seria umas 6 vezes menor: daria para pular bem alto!",
+ "🦋 Algumas borboletas sentem o gosto com os pés.",
+ "🚀 A Estação Espacial dá uma volta na Terra a cada 90 minutos.",
+ "🐢 Algumas tartarugas marinhas vivem mais de 100 anos.",
+ "❄️ Não existem dois flocos de neve exatamente iguais.",
+ "🦉 A coruja consegue girar a cabeça quase dando uma volta completa.",
+ "🍌 A banana é uma fruta… e a bananeira é uma erva gigante, não uma árvore!",
+ "🐘 O elefante é o maior animal terrestre do mundo.",
+ "🌈 O arco-íris é um círculo completo — do avião, às vezes dá para ver ele inteiro!",
+ "🦩 O flamingo nasce cinza e fica rosa por causa do que come.",
+ "⚡ Um raio é cerca de 5 vezes mais quente que a superfície do Sol.",
+ "🐬 Golfinhos dormem com metade do cérebro acordada.",
+ "🏔️ O Monte Everest cresce alguns milímetros todo ano.",
+ "🦎 Alguns lagartos conseguem andar sobre a água por alguns passos.",
+ "🍫 O cacau já foi usado como moeda há muito tempo.",
+ "🐧 Pinguins escolhem um parceiro e ficam juntos por muito tempo.",
+ "🌵 Alguns cactos guardam centenas de litros de água por dentro.",
+ "🦇 O morcego é o único mamífero que voa de verdade.",
+ "🎈 Um balão de ar quente sobe porque o ar quente é mais leve que o ar frio."];
+const DESAFIOS=["🎯 Desafio: conte quantas janelas você vê da sua poltrona.",
+ "🎯 Desafio: ache 5 coisas vermelhas sem sair do lugar.",
+ "🎯 Desafio: invente um nome engraçado para a nuvem mais perto.",
+ "🎯 Desafio: fale o alfabeto de trás para frente com ajuda da família.",
+ "🎯 Desafio: desenhe o avião visto de cima, com as pessoas dentro.",
+ "🎯 Desafio: conte de 2 em 2 até 50 sem errar.",
+ "🎯 Desafio: imite o som de 4 animais e a família adivinha.",
+ "🎯 Desafio: ache uma palavra que rime com 'avião', 'mala' e 'praia'.",
+ "🎯 Desafio: fique 30 segundos sem rir enquanto a família faz careta.",
+ "🎯 Desafio: desenhe um mapa do tesouro da sua casa.",
+ "🎯 Desafio: diga 10 frutas em 20 segundos.",
+ "🎯 Desafio: invente uma história com um peixe, uma chave e uma nuvem."];
+let historiaAtual=1,curioIdx=0;
+function historiaRender(nivel){
+  historiaAtual=nivel; const [titulo,...paragrafos]=HISTORIAS[(nivel-1)%HISTORIAS.length];
+  $("histTitulo").textContent="📖 "+titulo;
+  $("histTexto").innerHTML=paragrafos.map(p=>"<p>"+p+"</p>").join("");
+  $("histStatus").textContent="História "+nivel+" de "+HISTORIAS.length+(progresso.concluidos["historias:"+nivel]?" · já lida ⭐":"");
+}
+
+/* ---------- montar mapa + novos cartões ---------- */
+(function montarExpansao(){
+  const tela=$("tela-jogos");
+  const mapa=document.createElement("div"); mapa.className="cartao"; mapa.id="cartaoMapa";
+  mapa.innerHTML='<h2>🗺️ Mapa da Aventura</h2><p>Mais de <b>370 fases</b> com níveis que vão ficando mais difíceis. O progresso salva neste aparelho na hora — mesmo no modo avião — e sincroniza quando a internet voltar.</p>'+
+    '<p class="status" id="mapaXp"></p><progress id="mapaBarra" max="100" value="0"></progress><div id="mapaProgresso"></div>'+
+    '<p class="status" id="mapaStatus" aria-live="polite"></p><p class="status" id="syncStatus" aria-live="polite"></p>'+
+    '<button class="btn claro" id="btnSync" type="button">☁️ Sincronizar agora</button>';
+  tela.prepend(mapa);
+  $("btnSync").addEventListener("click",()=>tentarSync(true));
+
+  const labCard=document.createElement("div"); labCard.className="cartao";
+  labCard.innerHTML='<h2>🛩️ Labirinto das Nuvens <span class="tag">100 fases</span></h2><p>Guie o aviãozinho até a bandeira 🏁 e pegue as estrelas ⭐ no caminho. Use as setas ou deslize o dedo no labirinto.</p>'+
+    '<p class="status" id="labStatus" aria-live="polite"></p><div id="labGrade"></div>'+
+    '<div class="labSetas"><button class="btn claro" data-dir="-1,0" aria-label="Para cima">⬆️</button><br>'+
+    '<button class="btn claro" data-dir="0,-1" aria-label="Para esquerda">⬅️</button>'+
+    '<button class="btn claro" data-dir="1,0" aria-label="Para baixo">⬇️</button>'+
+    '<button class="btn claro" data-dir="0,1" aria-label="Para direita">➡️</button></div>';
+  tela.appendChild(labCard);
+  labCard.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>{ const [dl,dc]=b.dataset.dir.split(",").map(Number); labMover(dl,dc); }));
+  let toqueX=0,toqueY=0; const grade=labCard.querySelector("#labGrade");
+  grade.addEventListener("touchstart",e=>{ toqueX=e.touches[0].clientX; toqueY=e.touches[0].clientY; },{passive:true});
+  grade.addEventListener("touchend",e=>{ const dx=e.changedTouches[0].clientX-toqueX,dy=e.changedTouches[0].clientY-toqueY;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    if(Math.abs(dx)>Math.abs(dy))labMover(0,dx>0?1:-1); else labMover(dy>0?1:-1,0); },{passive:true});
+  document.addEventListener("keydown",e=>{ if(!$("tela-jogos").classList.contains("ativa"))return;
+    const mapaTeclas={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+    if(mapaTeclas[e.key]){ e.preventDefault(); labMover(...mapaTeclas[e.key]); } });
+
+  const histCard=document.createElement("div"); histCard.className="cartao";
+  histCard.innerHTML='<h2>📖 Histórias para o Voo <span class="tag">12 histórias</span></h2><p>Histórias curtinhas para ler ou ouvir offline, mais curiosidades e desafios em família.</p>'+
+    '<h3 id="histTitulo"></h3><div id="histTexto"></div><p class="status" id="histStatus" aria-live="polite"></p>'+
+    '<button class="btn" id="histOuvir" type="button">🔊 Ouvir a história</button>'+
+    '<button class="btn verde" id="histLida" type="button">✅ Já li / ouvi</button>'+
+    '<hr><p id="curioTexto" style="font-size:17px"></p>'+
+    '<button class="btn claro" id="curioNovo" type="button">🎲 Outra curiosidade / desafio</button>';
+  tela.appendChild(histCard);
+  const mostrarCurio=()=>{ const todos=[...CURIOSIDADES,...DESAFIOS];
+    curioIdx=(curioIdx+1+Math.floor(Math.random()*7))%todos.length; $("curioTexto").textContent=todos[curioIdx]; };
+  $("curioNovo").addEventListener("click",mostrarCurio); mostrarCurio();
+  $("histOuvir").addEventListener("click",()=>falar($("histTitulo").textContent+". "+$("histTexto").textContent,"pt-BR",$("histOuvir")));
+  $("histLida").addEventListener("click",()=>{ registrarConclusao("historias",historiaAtual,3); historiaRender(historiaAtual); });
+
+  const cards=[...tela.querySelectorAll(".cartao")];
+  const achar=trecho=>cards.find(c=>c.querySelector("h2")&&c.querySelector("h2").textContent.includes(trecho));
+  barraNivel("memoria",achar("Memória"),memNivel);
+  barraNivel("colorir",achar("Colorir"),n=>montarDesenhoNivel(n));
+  barraNivel("cacapalavras",achar("Caça-Palavras"),cpNivel);
+  barraNivel("quebracabeca",achar("Quebra-Cabeça"),qcNivel);
+  barraNivel("quiz",achar("Quiz"),quizNivel);
+  barraNivel("labirinto",labCard,labNivel);
+  barraNivel("historias",histCard,n=>{ if(!podeNivel("historias",n))return; historiaRender(n); });
+  observarVitoria("memStatus","memoria",()=>memNivelJogando,()=>memJogadas<=memTotal*1.6?3:memJogadas<=memTotal*2.4?2:1);
+  observarVitoria("cpStatus","cacapalavras",()=>cpNivelJogando,()=>3);
+  observarVitoria("qcStatus","quebracabeca",()=>qcNivelJogando,()=>qcMov<=qcTam*qcTam*4?3:qcMov<=qcTam*qcTam*8?2:1);
+  atualizarSeletoresNivel(); renderMapa();
+  memNivel(nivelAtual("memoria")); cpNivel(nivelAtual("cacapalavras")); qcNivel(nivelAtual("quebracabeca"));
+  montarDesenhoNivel(nivelAtual("colorir")); labNivel(nivelAtual("labirinto")); historiaRender(nivelAtual("historias"));
+  tentarSync();
+})();
+
+
+/* ============ histórico + acompanhador de voo offline ============
+   Histórico de fases/voos fica no aparelho e sincroniza ao voltar a internet
+   (Supabase RPC, Firebase Realtime Database ou endpoint próprio — ver
+   SUPABASE-FIREBASE.md). Acompanhador: posição ESTIMADA pelo relógio entre
+   partida e chegada (círculo máximo origem→destino), sem GPS/radar/internet. */
+const AEROPORTOS=[
+ ["GRU","São Paulo (Guarulhos)",-23.44,-46.47],["CGH","São Paulo (Congonhas)",-23.63,-46.66],
+ ["VCP","Campinas (Viracopos)",-23.01,-47.13],["GIG","Rio de Janeiro (Galeão)",-22.81,-43.25],
+ ["SDU","Rio de Janeiro (Santos Dumont)",-22.91,-43.16],["BSB","Brasília",-15.87,-47.92],
+ ["CNF","Belo Horizonte (Confins)",-19.62,-43.97],["SSA","Salvador",-12.91,-38.33],
+ ["REC","Recife",-8.13,-34.92],["FOR","Fortaleza",-3.78,-38.53],["POA","Porto Alegre",-29.99,-51.17],
+ ["CWB","Curitiba",-25.53,-49.17],["FLN","Florianópolis",-27.67,-48.55],["NVT","Navegantes",-26.88,-48.65],
+ ["VIX","Vitória",-20.26,-40.29],["GYN","Goiânia",-16.63,-49.22],["MAO","Manaus",-3.04,-60.05],
+ ["BEL","Belém",-1.38,-48.48],["SLZ","São Luís",-2.59,-44.23],["NAT","Natal",-5.77,-35.37],
+ ["MCZ","Maceió",-9.51,-35.79],["JPA","João Pessoa",-7.15,-34.95],["AJU","Aracaju",-10.98,-37.07],
+ ["CGB","Cuiabá",-15.65,-56.10],["CGR","Campo Grande",-20.47,-54.67],["IGU","Foz do Iguaçu",-25.60,-54.49],
+ ["MIA","Miami",25.79,-80.29],["MCO","Orlando",28.55,-81.31],["JFK","Nova York (JFK)",40.64,-73.78],
+ ["LAX","Los Angeles",33.94,-118.41],["LIS","Lisboa",38.77,-9.13],["MAD","Madri",40.50,-3.57],
+ ["CDG","Paris",49.01,2.55],["LHR","Londres",51.47,-0.45],["EZE","Buenos Aires",-34.82,-58.54],
+ ["SCL","Santiago",-33.39,-70.79],["MVD","Montevidéu",-34.84,-56.03],["MEX","Cidade do México",19.44,-99.07],
+ ["CUN","Cancún",21.04,-86.87],["PTY","Cidade do Panamá",9.07,-79.38],["BOG","Bogotá",4.70,-74.14],
+ ["LIM","Lima",-12.02,-77.11],["YYZ","Toronto",43.68,-79.63],["FRA","Frankfurt",50.03,8.56],
+ ["FCO","Roma",41.80,12.25],["DXB","Dubai",25.25,55.36],["HND","Tóquio (Haneda)",35.55,139.78]];
+const aeroporto=cod=>AEROPORTOS.find(a=>a[0]===cod);
+function distanciaKm(a,b){ const R=6371,rad=x=>x*Math.PI/180;
+  const dLat=rad(b[2]-a[2]),dLon=rad(b[3]-a[3]);
+  const h=Math.sin(dLat/2)**2+Math.cos(rad(a[2]))*Math.cos(rad(b[2]))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h)); }
+function posicaoEstimada(a,b,fracao){ // interpolação em círculo máximo (slerp)
+  const rad=x=>x*Math.PI/180,grau=x=>x*180/Math.PI;
+  const v=([,,lat,lon])=>[Math.cos(rad(lat))*Math.cos(rad(lon)),Math.cos(rad(lat))*Math.sin(rad(lon)),Math.sin(rad(lat))];
+  const va=v(a),vb=v(b),dot=Math.max(-1,Math.min(1,va[0]*vb[0]+va[1]*vb[1]+va[2]*vb[2])),ang=Math.acos(dot);
+  if(ang<1e-6)return{lat:a[2],lon:a[3]};
+  const s1=Math.sin((1-fracao)*ang)/Math.sin(ang),s2=Math.sin(fracao*ang)/Math.sin(ang);
+  const x=s1*va[0]+s2*vb[0],y=s1*va[1]+s2*vb[1],z=s1*va[2]+s2*vb[2];
+  return{lat:grau(Math.asin(z)),lon:grau(Math.atan2(y,x))}; }
+function formatarDuracao(ms){ const min=Math.max(0,Math.round(ms/60000)),h=Math.floor(min/60),m=min%60;
+  return h?h+"h "+String(m).padStart(2,"0")+"min":m+"min"; }
+function registrarHistorico(tipo,detalhe){
+  progresso.historico=progresso.historico||[];
+  progresso.historico.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    tipo,detalhe,em:new Date().toISOString(),aparelhoId:idEsteAparelho()});
+  if(progresso.historico.length>500)progresso.historico=progresso.historico.slice(-500);
+}
+function renderHistorico(){
+  const box=$("historicoLista"); if(!box)return;
+  const itens=(progresso.historico||[]).slice(-8).reverse();
+  box.innerHTML=itens.length?itens.map(h=>"<div class='mapaItem'><span>"+(h.tipo==="voo"?"✈️":"🎮")+" "+
+    String(h.detalhe).replace(/</g,"&lt;")+"</span><span>"+new Date(h.em).toLocaleDateString("pt-BR")+"</span></div>").join("")
+    :"<p>Ainda sem histórico. Conclua uma fase ou salve um voo.</p>";
+}
+let vooAtual=store.get("vooAtual",null);
+function projetar(lat,lon){ return [ (lon+180)/360*400, (75-lat)/135*220 ]; }
+function vooRender(){
+  const box=$("vooMapa"); if(!box)return;
+  if(!vooAtual){ $("vooStatus").textContent="Escolha origem, destino e horários — funciona offline, sem GPS.";
+    box.innerHTML=""; $("vooDetalhes").textContent=""; return; }
+  const a=aeroporto(vooAtual.origem),b=aeroporto(vooAtual.destino);
+  const partida=new Date(vooAtual.partida).getTime(),chegada=new Date(vooAtual.chegada).getTime(),agora=Date.now();
+  const fracao=Math.max(0,Math.min(1,(agora-partida)/Math.max(1,chegada-partida)));
+  const pos=posicaoEstimada(a,b,fracao),dist=distanciaKm(a,b);
+  let rota=""; for(let i=0;i<=40;i++){ const p=posicaoEstimada(a,b,i/40),[x,y]=projetar(p.lat,p.lon);
+    rota+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" "; }
+  const [ax,ay]=projetar(a[2],a[3]),[bx,by]=projetar(b[2],b[3]),[px,py]=projetar(pos.lat,pos.lon);
+  const grade=[-120,-60,0,60,120].map(lon=>{const[x]=projetar(0,lon);return "<line x1='"+x+"' y1='0' x2='"+x+"' y2='220' stroke='#cfe3f2'/>";}).join("")+
+    [-30,0,30,60].map(lat=>{const[,y]=projetar(lat,0);return "<line x1='0' y1='"+y+"' x2='400' y2='"+y+"' stroke='#cfe3f2'/>";}).join("");
+  box.innerHTML="<svg viewBox='0 0 400 220' role='img' aria-label='Mapa da rota estimada' style='width:100%;height:auto;background:#e8f4fc;border:2px solid var(--borda);border-radius:14px'>"+grade+
+    "<path d='"+rota+"' fill='none' stroke='#0b5fa5' stroke-width='3' stroke-dasharray='7 5'/>"+
+    "<circle cx='"+ax+"' cy='"+ay+"' r='6' fill='#1f7a6f'/><circle cx='"+bx+"' cy='"+by+"' r='6' fill='#ef476f'/>"+
+    "<text x='"+ax+"' y='"+(ay-10)+"' font-size='13' font-weight='bold' text-anchor='middle'>"+a[0]+"</text>"+
+    "<text x='"+bx+"' y='"+(by-10)+"' font-size='13' font-weight='bold' text-anchor='middle'>"+b[0]+"</text>"+
+    "<text x='"+px+"' y='"+py+"' font-size='24' text-anchor='middle' dominant-baseline='middle'>✈️</text></svg>";
+  const pct=Math.round(fracao*100);
+  $("vooStatus").textContent=agora<partida?"🕐 Decola em "+formatarDuracao(partida-agora)+" ("+new Date(partida).toLocaleString("pt-BR")+")"
+    :agora>=chegada?"🏁 Voo concluído — chegada prevista "+new Date(chegada).toLocaleString("pt-BR")
+    :"✈️ Em voo: "+pct+"% do caminho · faltam "+formatarDuracao(chegada-agora);
+  $("vooDetalhes").textContent=a[1]+" → "+b[1]+" · "+Math.round(dist).toLocaleString("pt-BR")+" km · "+
+    "posição estimada "+pos.lat.toFixed(1)+"°, "+pos.lon.toFixed(1)+"° · já voou "+formatarDuracao(Math.max(0,agora-partida))+
+    " de "+formatarDuracao(chegada-partida)+". Estimativa pelo horário do bilhete — não é GPS nem radar; atrasos mudam a posição real.";
+  $("vooBarra").value=pct;
+  if(agora>=chegada&&!vooAtual.registrado){ vooAtual.registrado=true; store.set("vooAtual",vooAtual);
+    registrarHistorico("voo","Voo "+a[0]+" → "+b[0]+" concluído"); salvarProgresso(); renderHistorico(); }
+}
+(function montarVoo(){
+  const tela=$("tela-ferramentas"); if(!tela)return;
+  const card=document.createElement("div"); card.className="cartao"; card.id="cartaoVoo";
+  const opcoes=AEROPORTOS.map(a=>'<option value="'+a[0]+'">'+a[0]+" — "+a[1]+"</option>").join("");
+  card.innerHTML='<h2>✈️ Acompanhador de Voo (offline)</h2>'+
+   '<p class="aviso">⚠️ <b>Antes do voo, abra o app com internet</b> para entrar na conta, baixar tudo e <b>salvar/sincronizar o histórico</b>. Depois, no modo avião, o acompanhador e os jogos funcionam sem internet.</p>'+
+   '<div class="linha"><div><label>Origem</label><select id="vooOrigem">'+opcoes+'</select></div>'+
+   '<div><label>Destino</label><select id="vooDestino">'+opcoes+'</select></div></div>'+
+   '<button class="btn claro" id="vooTrocar" type="button">⇄ Trocar origem/destino</button>'+
+   '<div class="linha"><div><label>Partida (horário do bilhete)</label><input type="datetime-local" id="vooPartida"></div>'+
+   '<div><label>Chegada prevista</label><input type="datetime-local" id="vooChegada"></div></div>'+
+   '<p>Sem o horário de chegada? Deixe vazio que eu estimo pela distância.</p>'+
+   '<button class="btn verde" id="vooSalvar" type="button">💾 Salvar voo neste aparelho</button>'+
+   '<button class="btn claro" id="vooLimpar" type="button">Apagar voo</button>'+
+   '<p class="status" id="vooStatus" aria-live="polite"></p><progress id="vooBarra" max="100" value="0"></progress>'+
+   '<div id="vooMapa"></div><p id="vooDetalhes"></p>';
+  tela.prepend(card);
+  $("vooOrigem").value=vooAtual?vooAtual.origem:"GRU"; $("vooDestino").value=vooAtual?vooAtual.destino:"MCO";
+  const paraInput=iso=>{ if(!iso)return""; const d=new Date(iso),p=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes()); };
+  if(vooAtual){ $("vooPartida").value=paraInput(vooAtual.partida); $("vooChegada").value=paraInput(vooAtual.chegada); }
+  $("vooTrocar").addEventListener("click",()=>{ const o=$("vooOrigem").value;
+    $("vooOrigem").value=$("vooDestino").value; $("vooDestino").value=o; });
+  $("vooSalvar").addEventListener("click",()=>{
+    const origem=$("vooOrigem").value,destino=$("vooDestino").value;
+    if(origem===destino){ $("vooStatus").textContent="⚠️ Origem e destino são o mesmo aeroporto."; return; }
+    const partida=$("vooPartida").value?new Date($("vooPartida").value):new Date();
+    let chegada=$("vooChegada").value?new Date($("vooChegada").value):null;
+    if(!chegada){ const dist=distanciaKm(aeroporto(origem),aeroporto(destino));
+      chegada=new Date(partida.getTime()+(dist/800+0.5)*3600000); }
+    if(chegada<=partida){ $("vooStatus").textContent="⚠️ A chegada precisa ser depois da partida. Confira os horários (e o fuso do bilhete)."; return; }
+    vooAtual={origem,destino,partida:partida.toISOString(),chegada:chegada.toISOString(),registrado:false};
+    store.set("vooAtual",vooAtual);
+    registrarHistorico("voo","Voo "+origem+" → "+destino+" salvo ("+partida.toLocaleDateString("pt-BR")+")");
+    salvarProgresso(); renderHistorico(); vooRender();
+  });
+  $("vooLimpar").addEventListener("click",()=>{ vooAtual=null; store.set("vooAtual",null); vooRender(); });
+  vooRender(); setInterval(vooRender,30000);
+  const mapa=$("cartaoMapa");
+  if(mapa){ const aviso=document.createElement("p"); aviso.className="aviso";
+    aviso.innerHTML="⚠️ <b>Antes do voo, abra com internet</b> para sincronizar o histórico e baixar tudo. No modo avião, fases e histórico salvam no aparelho e sincronizam sozinhos quando a internet voltar.";
+    mapa.appendChild(aviso);
+    const hist=document.createElement("div"); hist.innerHTML="<h3>🕘 Histórico recente</h3><div id='historicoLista'></div>";
+    mapa.appendChild(hist); renderHistorico(); }
+})();
+
+
+/* ============ família: Jogo do Milhão, curiosidades e jogos p/ todas as idades ============
+   Tudo offline, progresso/placar em localStorage e sincronização pela mesma
+   fila do Mapa da Aventura (registrarHistorico + salvarProgresso). */
+NIVEIS_TOTAL.milhao=20; NIVEIS_TOTAL.familia=40;
+NOMES_JOGO.milhao="💰 Jogo do Milhão"; NOMES_JOGO.familia="👨‍👩‍👧‍👦 Jogos em Família";
+(function familiaCss(){ const s=document.createElement("style"); s.textContent=
+ ".premioEscada{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.premio{padding:3px 8px;border-radius:999px;background:var(--ceu);font-size:12px;font-weight:800}.premio.atual{background:var(--sol)}.premio.garantido{background:#d9f3ec;color:var(--verde)}"+
+ ".familiaMenu{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.familiaMenu .btn{padding:9px 12px;font-size:14px}"+
+ ".placar{display:grid;grid-template-columns:1fr 1fr;gap:6px}.velha{display:grid;grid-template-columns:repeat(3,88px);gap:6px;justify-content:center}.velha button{height:88px;font-size:42px;border:2px solid var(--borda);border-radius:14px;background:#fff;cursor:pointer}"+
+ ".forcaPalavra{font-size:32px;letter-spacing:6px;font-weight:900;text-align:center}.letras{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.letras button{width:40px;height:44px;font-size:17px;font-weight:800;border:2px solid var(--borda);border-radius:10px;background:#fff;cursor:pointer}.letras button:disabled{opacity:.3}"+
+ ".cartaGrande{text-align:center;font-size:54px;padding:18px;background:var(--ceu);border-radius:16px}.timerGrande{font-size:40px;font-weight:900;text-align:center;color:var(--azul)}";
+ document.head.appendChild(s); })();
+const escHtml=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function contarFeitos(jogo){ return Object.keys(progresso.concluidos).filter(k=>k.startsWith(jogo+":")).length; }
+function concluirFamilia(jogo,estrelas,detalhe){
+  const nivel=Math.min(NIVEIS_TOTAL[jogo],contarFeitos(jogo)+1);
+  registrarConclusao(jogo,nivel,estrelas);
+  if(detalhe){ registrarHistorico("fase",detalhe); salvarProgresso(); }
+}
+let placarFamilia=store.get("placarFamilia",{});
+function pontuar(nome,pontos){ nome=(nome||"Família").trim()||"Família"; placarFamilia[nome]=(placarFamilia[nome]||0)+pontos; store.set("placarFamilia",placarFamilia); }
+function placarHtml(){ const itens=Object.entries(placarFamilia).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  return itens.length?"<h3>🏆 Placar da família</h3><div class='placar'>"+itens.map(([n,p])=>"<div class='mapaItem'><b>"+escHtml(n)+"</b><span>"+p+" pts</span></div>").join("")+"</div>":""; }
+
+/* ---------- banco do Milhão por idade (original, sem marca de TV) ---------- */
+const MILHAO_BANCO={
+ pequenos:[["Que cor resulta de azul + amarelo?",["Verde","Roxo","Laranja"],0],["Qual animal faz 'miau'?",["Cachorro","Gato","Pato"],1],
+ ["Quantos dedos você tem nas duas mãos?",["8","9","10"],2],["Qual forma tem 3 lados?",["Quadrado","Triângulo","Círculo"],1],
+ ["O que a abelha produz?",["Leite","Mel","Ovos"],1],["Qual é o som do cachorro?",["Au au","Miau","Piu piu"],0],
+ ["Qual fruta é amarela e comprida?",["Maçã","Banana","Uva"],1],["Onde o peixe vive?",["Na árvore","Na água","No deserto"],1],
+ ["O que usamos para escovar os dentes?",["Escova","Colher","Pente"],0],["Qual número vem depois do 7?",["6","8","9"],1],
+ ["Quem pilota o avião?",["Motorista","Piloto","Capitão do trem"],1],["Qual bicho tem tromba?",["Elefante","Leão","Zebra"],0],
+ ["O Sol aparece de dia ou de noite?",["De dia","De noite","Nunca"],0],["Qual é o contrário de grande?",["Alto","Pequeno","Rápido"],1],
+ ["Quantos lados tem um quadrado?",["3","4","5"],1],["O que cai do céu quando chove?",["Areia","Água","Folhas"],1],
+ ["Qual animal tem pescoço bem comprido?",["Girafa","Hipopótamo","Tartaruga"],0],["Para ver, usamos os…",["Ouvidos","Olhos","Pés"],1],
+ ["Qual bebida sai da vaca?",["Suco","Leite","Chá"],1],["O avião voa no…",["Mar","Céu","Túnel"],1]],
+ criancas:[["Qual é a capital do Brasil?",["São Paulo","Brasília","Rio de Janeiro"],1],["Quantos dias tem um ano comum?",["360","365","366"],1],
+ ["Qual planeta é conhecido como planeta vermelho?",["Marte","Vênus","Júpiter"],0],["Quem escreveu 'Sítio do Picapau Amarelo'?",["Monteiro Lobato","Machado de Assis","Ziraldo"],0],
+ ["Qual é o maior oceano da Terra?",["Atlântico","Índico","Pacífico"],2],["Quantos minutos tem 2 horas?",["60","90","120"],2],
+ ["Qual animal é o símbolo da Austrália junto do canguru?",["Coala","Panda","Alce"],0],["A água ferve a quantos graus ao nível do mar?",["80°C","100°C","120°C"],1],
+ ["Qual é o plural de 'avião'?",["Aviões","Aviãos","Aviães"],0],["Em que continente fica o Egito?",["Ásia","África","Europa"],1],
+ ["Qual instrumento mede a temperatura?",["Barômetro","Termômetro","Velocímetro"],1],["Quantos jogadores de vôlei ficam em quadra por time?",["5","6","7"],1],
+ ["Qual é o rio mais longo do Brasil?",["São Francisco","Paraná","Amazonas"],2],["O que as plantas usam para fazer fotossíntese?",["Luz do Sol","Vento","Areia"],0],
+ ["Qual moeda é usada no Japão?",["Won","Iene","Yuan"],1],["Quantos centímetros tem 1,5 metro?",["105","150","1500"],1],
+ ["Qual é o maior mamífero do mundo?",["Elefante","Baleia-azul","Girafa"],1],["Quem pintou a Mona Lisa?",["Van Gogh","Picasso","Leonardo da Vinci"],2],
+ ["Qual estado brasileiro tem a cidade de Salvador?",["Bahia","Pernambuco","Ceará"],0],["Se um trem sai às 14h e viaja 3h30, chega às…",["17h","17h30","18h30"],1]],
+ pre:[["Qual é a capital da Austrália?",["Sydney","Camberra","Melbourne"],1],["Qual elemento químico tem símbolo Fe?",["Chumbo","Ferro","Flúor"],1],
+ ["Em que ano o homem pisou na Lua pela primeira vez?",["1959","1969","1979"],1],["Qual é a raiz quadrada de 144?",["12","14","16"],0],
+ ["Qual país tem a maior população do mundo hoje?",["China","Índia","Estados Unidos"],1],["Quem escreveu 'Dom Casmurro'?",["José de Alencar","Machado de Assis","Lima Barreto"],1],
+ ["Qual é a velocidade da luz no vácuo, aproximadamente?",["300 mil km/s","150 mil km/s","30 mil km/s"],0],["Qual órgão bombeia o sangue?",["Pulmão","Fígado","Coração"],2],
+ ["Qual é o menor número primo?",["0","1","2"],2],["A Grande Muralha fica em qual país?",["Japão","China","Coreia do Sul"],1],
+ ["Quantos graus tem a soma dos ângulos de um triângulo?",["90°","180°","360°"],1],["Qual gás respiramos para viver?",["Oxigênio","Hidrogênio","Hélio"],0],
+ ["Qual é a capital do Canadá?",["Toronto","Ottawa","Vancouver"],1],["15% de 200 é igual a…",["20","25","30"],2],
+ ["Qual oceano banha o litoral do Brasil?",["Pacífico","Atlântico","Índico"],1],["Quem foi o primeiro presidente do Brasil?",["Getúlio Vargas","Deodoro da Fonseca","Prudente de Morais"],1],
+ ["Qual planeta tem os anéis mais famosos?",["Urano","Saturno","Netuno"],1],["Uma dúzia e meia são quantas unidades?",["15","16","18"],2],
+ ["Qual é o idioma mais falado do mundo como língua materna?",["Inglês","Mandarim","Espanhol"],1],["O DNA fica principalmente em qual parte da célula?",["Núcleo","Membrana","Citoplasma"],0]],
+ adultos:[["Qual tratado criou a União Europeia com esse nome?",["Maastricht","Versalhes","Tordesilhas"],0],["Qual é a capital da Nova Zelândia?",["Auckland","Wellington","Christchurch"],1],
+ ["Quem compôs a Nona Sinfonia?",["Mozart","Bach","Beethoven"],2],["Qual país sediou a primeira Copa do Mundo, em 1930?",["Brasil","Uruguai","Itália"],1],
+ ["Qual é o elemento mais abundante no universo?",["Oxigênio","Hidrogênio","Carbono"],1],["Em economia, o que mede o IPCA?",["Desemprego","Inflação","Crescimento do PIB"],1],
+ ["Qual rio atravessa o Grand Canyon?",["Colorado","Mississippi","Columbia"],0],["Quem escreveu 'Grande Sertão: Veredas'?",["Guimarães Rosa","Graciliano Ramos","Jorge Amado"],0],
+ ["Qual é a maior ilha do mundo?",["Bornéu","Groenlândia","Madagascar"],1],["Quantos fusos horários tem o Brasil atualmente?",["3","4","5"],1],
+ ["Qual pintor brasileiro criou 'Abaporu'?",["Portinari","Tarsila do Amaral","Di Cavalcanti"],1],["Qual é a capital da Islândia?",["Oslo","Reykjavík","Helsinque"],1],
+ ["Em que ano caiu o Muro de Berlim?",["1987","1989","1991"],1],["Qual vitamina o corpo produz com ajuda do Sol?",["Vitamina C","Vitamina D","Vitamina B12"],1],
+ ["Qual é o deserto quente mais extenso do mundo?",["Saara","Gobi","Atacama"],0],["Quem formulou as leis do movimento e da gravitação?",["Einstein","Newton","Galileu"],1],
+ ["Qual cidade é cortada pelo rio Tâmisa?",["Dublin","Paris","Londres"],2],["Qual é o símbolo químico do ouro?",["Ag","Au","Fe"],1],
+ ["Quantos minutos tem um dia inteiro?",["1.200","1.440","1.600"],1],["Qual país tem o maior número de ilhas do mundo?",["Indonésia","Filipinas","Suécia"],2]]};
+const MILHAO_FAIXAS={pequenos:"🧸 4 a 6 anos",criancas:"🎒 7 a 9 anos",pre:"🚀 10 a 12 anos",adultos:"🎓 13 anos + adultos",familia:"👨‍👩‍👧‍👦 Família toda (mistura as idades)"};
+const PREMIOS=[1000,2000,3000,4000,5000,10000,20000,30000,40000,50000,100000,200000,300000,500000,1000000];
+let milhao=null;
+function perguntasMilhao(faixa,qtd){
+  let pool=[];
+  if(faixa==="familia"){ pool=[...MILHAO_BANCO.criancas.map(q=>[...q,"🎒"]),...MILHAO_BANCO.pre.map(q=>[...q,"🚀"]),...MILHAO_BANCO.adultos.map(q=>[...q,"🎓"]),...MILHAO_BANCO.pequenos.map(q=>[...q,"🧸"])]; }
+  else pool=MILHAO_BANCO[faixa].map(q=>[...q,MILHAO_FAIXAS[faixa].split(" ")[0]]);
+  return embaralhar(pool).slice(0,qtd);
+}
+function milhaoComecar(){
+  const faixa=$("milhaoFaixa").value, modo=$("milhaoModo").value;
+  const nomes=$("milhaoNomes").value.split(",").map(s=>s.trim()).filter(Boolean);
+  const total=PRO?15:5;
+  milhao={faixa,modo,nomes:nomes.length?nomes:["Família"],turno:0,idx:0,total,perguntas:perguntasMilhao(faixa,total),
+    pulos:2,cinquenta:1,ajuda:1,garantido:0,encerrado:false};
+  milhaoRender();
+}
+function milhaoQuem(){ return milhao.modo==="familia"?milhao.nomes[milhao.turno%milhao.nomes.length]:"Você"; }
+function milhaoFim(texto,premio){
+  milhao.encerrado=true;
+  const estrelas=premio>=100000?3:premio>=10000?2:1;
+  pontuar(milhaoQuem(),Math.round(premio/1000));
+  concluirFamilia("milhao",estrelas,"💰 Jogo do Milhão ("+MILHAO_FAIXAS[milhao.faixa]+"): "+texto);
+  $("milhaoArea").innerHTML="<p class='resultado'>"+texto+"</p>"+placarHtml()+
+   "<button class='btn verde' onclick='milhaoComecar()'>▶ Jogar de novo</button>";
+}
+function milhaoRender(){
+  const area=$("milhaoArea"); if(!milhao)return;
+  if(milhao.idx>=milhao.total){ milhaoFim("🏆 "+milhaoQuem()+" chegou a R$ "+PREMIOS[milhao.total-1].toLocaleString("pt-BR")+(milhao.total===15?" — UM MILHÃO! 🎉":" (partida grátis; o completo vai até o milhão ⭐)"),PREMIOS[milhao.total-1]); return; }
+  const [perg,ops,certa,icone]=milhao.perguntas[milhao.idx];
+  const escada=PREMIOS.slice(0,milhao.total).map((p,i)=>"<span class='premio"+(i===milhao.idx?" atual":i<milhao.idx?" garantido":"")+"'>"+(i+1)+". R$ "+p.toLocaleString("pt-BR")+"</span>").join("");
+  area.innerHTML="<p><b>Vez de: "+escHtml(milhaoQuem())+"</b> · Pergunta "+(milhao.idx+1)+" de "+milhao.total+" · valendo <b>R$ "+PREMIOS[milhao.idx].toLocaleString("pt-BR")+"</b></p>"+
+   "<div class='premioEscada'>"+escada+"</div><p style='font-size:20px'>"+icone+" "+escHtml(perg)+"</p>"+
+   ops.map((o,i)=>"<button class='opcao' data-op='"+i+"'><b>"+"ABC"[i]+"</b> · "+escHtml(o)+"</button>").join("")+
+   "<p><button class='btn claro' id='milhaoPular' "+(milhao.pulos?"":"disabled")+">⏭️ Pular ("+milhao.pulos+")</button>"+
+   "<button class='btn claro' id='milhao5050' "+(milhao.cinquenta?"":"disabled")+">✂️ Tirar uma errada ("+milhao.cinquenta+")</button>"+
+   "<button class='btn claro' id='milhaoAjuda' "+(milhao.ajuda?"":"disabled")+">🙋 Ajuda da família ("+milhao.ajuda+")</button>"+
+   (milhao.idx>0?"<button class='btn sol' id='milhaoParar'>💰 Parar e guardar R$ "+PREMIOS[milhao.idx-1].toLocaleString("pt-BR")+"</button>":"")+"</p>"+
+   "<p class='status' id='milhaoStatus' aria-live='polite'></p>";
+  area.querySelectorAll("[data-op]").forEach(b=>b.addEventListener("click",()=>{
+    const i=+b.dataset.op;
+    if(i===certa){ b.classList.add("certa"); $("milhaoStatus").textContent="✅ Certa! "+milhaoQuem()+" garantiu R$ "+PREMIOS[milhao.idx].toLocaleString("pt-BR");
+      setTimeout(()=>{ milhao.idx++; milhao.turno++; milhaoRender(); },1000); }
+    else{ b.classList.add("errada"); area.querySelectorAll("[data-op]")[certa].classList.add("certa");
+      const premio=milhao.idx>=10?PREMIOS[9]:milhao.idx>=5?PREMIOS[4]:0;
+      setTimeout(()=>milhaoFim("💥 Errou! A certa era “"+ops[certa]+"”. "+milhaoQuem()+" sai com o prêmio garantido de R$ "+premio.toLocaleString("pt-BR")+".",premio),1400); }
+  }));
+  const pular=$("milhaoPular"); if(pular)pular.addEventListener("click",()=>{ milhao.pulos--; milhao.perguntas[milhao.idx]=perguntasMilhao(milhao.faixa,1)[0]; milhaoRender(); });
+  const c=$("milhao5050"); if(c)c.addEventListener("click",()=>{ milhao.cinquenta--;
+    const erradas=[0,1,2].filter(i=>i!==certa); const tira=erradas[Math.floor(Math.random()*erradas.length)];
+    area.querySelectorAll("[data-op]")[tira].disabled=true; area.querySelectorAll("[data-op]")[tira].style.opacity=".35"; c.disabled=true; });
+  const aj=$("milhaoAjuda"); if(aj)aj.addEventListener("click",()=>{ milhao.ajuda--;
+    $("milhaoStatus").textContent="🙋 Família, conversem por 30 segundos! Dica: a resposta certa começa com a letra “"+ops[certa].trim()[0].toUpperCase()+"”."; aj.disabled=true; });
+  const parar=$("milhaoParar"); if(parar)parar.addEventListener("click",()=>milhaoFim("💰 "+milhaoQuem()+" parou e guardou R$ "+PREMIOS[milhao.idx-1].toLocaleString("pt-BR")+". Jogada de mestre!",PREMIOS[milhao.idx-1]));
+}
+
+/* ---------- curiosidades ampliadas + verdadeiro ou mito ---------- */
+CURIOSIDADES.push("✈️ As asas do avião entortam um pouquinho de propósito — é flexibilidade, não defeito.",
+ "🧑‍✈️ Piloto e copiloto comem refeições diferentes para não passarem mal ao mesmo tempo.",
+ "🌍 Existem mais de 40 mil aeroportos no mundo contando pistas pequenas.",
+ "🦅 O falcão-peregrino mergulha a mais de 300 km/h, mais rápido que muito avião pousando.",
+ "🧭 O norte da bússola não é exatamente o Polo Norte geográfico.",
+ "🐋 A baleia-azul tem o coração do tamanho de um carro pequeno.",
+ "🌋 Existe um vulcão no Havaí em erupção quase contínua há décadas.",
+ "🎵 A música mais antiga conhecida tem mais de 3 mil anos.",
+ "🧠 Seu cérebro gera eletricidade suficiente para acender uma lâmpada fraquinha.",
+ "🌊 A Fossa das Marianas é mais funda que o Everest é alto.",
+ "🦒 A língua da girafa pode passar de 40 cm e é azulada.",
+ "🍍 O abacaxi leva cerca de 2 anos para crescer até a colheita.",
+ "🐜 Algumas formigas cultivam fungos como fazendeiros, há milhões de anos.",
+ "🌙 A Lua se afasta da Terra uns 4 cm por ano.",
+ "🧊 A Antártida guarda cerca de 70% da água doce do planeta, congelada.",
+ "🦉 Os olhos da coruja não se mexem; por isso ela gira o pescoço.");
+const MITOS=[["Aviões despejam o banheiro no ar durante o voo.",false,"O esgoto fica num tanque selado e é retirado em terra."],
+ ["Relâmpago já caiu em avião e ele continuou voando.",true,"Aviões são projetados para isso; a carga escorre pela fuselagem."],
+ ["A gente engole 8 aranhas por ano dormindo.",false,"É lenda urbana, sem base científica."],
+ ["O morcego é cego.",false,"Ele enxerga; usa o eco como ajuda extra."],
+ ["A Grande Muralha da China é visível da Lua a olho nu.",false,"Nem de órbita baixa ela é fácil de ver sem ajuda."],
+ ["Peixe dourado tem memória de 3 segundos.",false,"Ele lembra de coisas por meses."],
+ ["Cenoura melhora a visão de quem enxerga mal.",false,"Ajuda na saúde dos olhos, mas não corrige grau."],
+ ["O Saara é o maior deserto do mundo.",false,"O maior é a Antártida, um deserto de gelo."],
+ ["Tubarões não têm ossos.",true,"O esqueleto deles é de cartilagem."],
+ ["A água da piscina fica azul por causa do cloro.",false,"É a própria água absorvendo parte da luz."],
+ ["Humanos têm exatamente 5 sentidos.",false,"Temos mais, como equilíbrio e percepção do corpo."],
+ ["O Everest é a montanha mais alta da Terra acima do nível do mar.",true,"8.849 metros acima do nível do mar."]];
+let mitoIdx=0,mitoPontos=0;
+function mitoRender(area){
+  if(mitoIdx>=MITOS.length){ area.innerHTML="<p class='resultado'>🏆 Você acertou "+mitoPontos+" de "+MITOS.length+"!</p>"+placarHtml();
+    pontuar("Família",mitoPontos*2); concluirFamilia("familia",mitoPontos>=9?3:mitoPontos>=6?2:1,"🤔 Verdadeiro ou Mito: "+mitoPontos+"/"+MITOS.length); return; }
+  const [afirmacao]=MITOS[mitoIdx];
+  area.innerHTML="<p><b>"+(mitoIdx+1)+" de "+MITOS.length+"</b> · Pontos: "+mitoPontos+"</p><p style='font-size:19px'>🤔 "+escHtml(afirmacao)+"</p>"+
+   "<button class='btn verde' id='mitoV'>✅ Verdade</button><button class='btn' id='mitoF'>❌ Mito</button><p class='status' id='mitoStatus'></p>";
+  const responder=v=>{ const [,verdade,explica]=MITOS[mitoIdx]; const ok=v===verdade; if(ok)mitoPontos++;
+    $("mitoStatus").textContent=(ok?"✅ Acertou! ":"❌ Era "+(verdade?"verdade":"mito")+". ")+explica;
+    setTimeout(()=>{ mitoIdx++; mitoRender(area); },1800); };
+  $("mitoV").addEventListener("click",()=>responder(true));
+  $("mitoF").addEventListener("click",()=>responder(false));
+}
+
+/* ---------- jogos rápidos família/individual ---------- */
+const QUEM_SOU_EU=["🦁 Leão","✈️ Avião","🍕 Pizza","🎸 Violão","🐢 Tartaruga","🚀 Foguete","🍦 Sorvete","⚽ Bola de futebol","🦋 Borboleta","🎂 Bolo de aniversário","🐙 Polvo","🚂 Trem","🌈 Arco-íris","🎈 Balão","🦉 Coruja","🍌 Banana","🏰 Castelo","🐬 Golfinho","🎪 Circo","🧸 Ursinho"];
+const MIMICAS=["Escovar os dentes","Pilotar um avião","Comer espaguete","Dançar forró","Nadar","Jogar futebol","Tocar bateria","Andar de bicicleta","Fazer um bolo","Ser um robô","Pescar um peixe gigante","Andar na Lua"];
+const FORCA_PALAVRAS=["AVIAO","MALA","PRAIA","NUVEM","PILOTO","JANELA","TURBULENCIA","PASSAPORTE","AEROPORTO","DESTINO","VIAGEM","FAMILIA","HOTEL","MAPA","BILHETE","POLTRONA"];
+const TESOURO=["Algo azul","Uma janela","Alguém de óculos","Algo redondo","Uma letra A","Alguém dormindo","Algo amarelo","Uma garrafa","Um relógio","Algo com listras","Uma nuvem com formato engraçado","Alguém lendo"];
+let velha=null,forca=null,quemTimer=null;
+function jogoAreaHtml(area,titulo,corpo){ area.innerHTML="<h3>"+titulo+"</h3>"+corpo; }
+const JOGOS_FAMILIA={
+ quem(area){ let idx=Math.floor(Math.random()*QUEM_SOU_EU.length),seg=60,certos=0;
+   const desenhar=()=>jogoAreaHtml(area,"🙈 Quem Sou Eu? (passe o celular)",
+    "<p>Quem está com o celular <b>não pode olhar</b>: segure na testa virado para a família, que dá dicas sem falar a palavra. Toque em ✅ quando acertar.</p>"+
+    "<div class='cartaGrande'>"+QUEM_SOU_EU[idx]+"</div><p class='timerGrande' id='quemTempo'>"+seg+"s</p>"+
+    "<button class='btn verde' id='quemOk'>✅ Acertei</button><button class='btn claro' id='quemPula'>⏭️ Pular</button><p class='status'>Acertos: "+certos+"</p>");
+   desenhar(); clearInterval(quemTimer);
+   quemTimer=setInterval(()=>{ seg--; const el=$("quemTempo"); if(!el){clearInterval(quemTimer);return;} el.textContent=seg+"s";
+     if(seg<=0){ clearInterval(quemTimer); pontuar("Família",certos*3); concluirFamilia("familia",certos>=6?3:certos>=3?2:1,"🙈 Quem Sou Eu: "+certos+" acertos");
+       area.innerHTML="<p class='resultado'>⏰ Tempo! "+certos+" acertos.</p>"+placarHtml(); } },1000);
+   area.onclick=e=>{ if(e.target.id==="quemOk"){certos++;idx=(idx+1+Math.floor(Math.random()*5))%QUEM_SOU_EU.length;desenhar();}
+     if(e.target.id==="quemPula"){idx=(idx+1)%QUEM_SOU_EU.length;desenhar();} }; },
+ mimica(area){ const m=MIMICAS[Math.floor(Math.random()*MIMICAS.length)];
+   jogoAreaHtml(area,"🎭 Mímica em Família","<p>Só quem vai imitar pode olhar. Sem falar nem apontar letras!</p><div class='cartaGrande' style='font-size:30px'>"+escHtml(m)+"</div>"+
+   "<button class='btn verde' id='mimicaOk'>✅ Família acertou</button><button class='btn claro' id='mimicaNova'>🎲 Outra mímica</button>");
+   $("mimicaOk").onclick=()=>{ pontuar("Família",5); concluirFamilia("familia",2,"🎭 Mímica acertada: "+m); JOGOS_FAMILIA.mimica(area); };
+   $("mimicaNova").onclick=()=>JOGOS_FAMILIA.mimica(area); },
+ forca(area){ const palavra=FORCA_PALAVRAS[Math.floor(Math.random()*FORCA_PALAVRAS.length)];
+   forca={palavra,usadas:new Set(),erros:0};
+   const desenhar=()=>{ const fim=forca.erros>=6, venceu=[...palavra].every(l=>forca.usadas.has(l));
+     jogoAreaHtml(area,"🔤 Forca da Viagem","<p>Erros: "+"✈️".repeat(forca.erros)+" ("+forca.erros+"/6) · tema: viagem</p>"+
+     "<p class='forcaPalavra'>"+[...palavra].map(l=>forca.usadas.has(l)||fim?l:"_").join(" ")+"</p>"+
+     (venceu?"<p class='resultado'>🎉 Você descobriu: "+palavra+"</p>":fim?"<p class='resultado'>💥 Era "+palavra+".</p>":
+      "<div class='letras'>"+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>"<button data-letra='"+l+"' "+(forca.usadas.has(l)?"disabled":"")+">"+l+"</button>").join("")+"</div>")+
+     "<button class='btn verde' id='forcaNova'>▶ Nova palavra</button>");
+     area.querySelectorAll("[data-letra]").forEach(b=>b.onclick=()=>{ const l=b.dataset.letra; forca.usadas.add(l);
+       if(!palavra.includes(l))forca.erros++; desenhar();
+       if([...palavra].every(x=>forca.usadas.has(x))){ pontuar("Família",10-forca.erros); concluirFamilia("familia",forca.erros<=2?3:2,"🔤 Forca: "+palavra); } });
+     $("forcaNova").onclick=()=>JOGOS_FAMILIA.forca(area); };
+   desenhar(); },
+ velha(area){ velha={grade:Array(9).fill(""),vez:"X",modo:"cpu",fim:false};
+   const linhas=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+   const vencedor=g=>{ for(const l of linhas){ if(g[l[0]]&&g[l[0]]===g[l[1]]&&g[l[1]]===g[l[2]])return g[l[0]]; } return g.every(Boolean)?"empate":null; };
+   const cpu=()=>{ const livres=velha.grade.map((v,i)=>v?"":i).filter(v=>v!=="");
+     for(const marca of ["O","X"]){ for(const i of livres){ const copia=[...velha.grade]; copia[i]=marca; if(vencedor(copia)===marca)return i; } }
+     return livres.includes(4)?4:livres[Math.floor(Math.random()*livres.length)]; };
+   const desenhar=msg=>{ jogoAreaHtml(area,"⭕ Jogo da Velha","<div class='linha'><select id='velhaModo'><option value='cpu'>Contra o aviãozinho 🤖</option><option value='2p'>2 jogadores no mesmo aparelho</option></select></div>"+
+     "<p class='status'>"+(msg||("Vez do "+velha.vez))+"</p><div class='velha'>"+
+     velha.grade.map((v,i)=>"<button data-casa='"+i+"'>"+(v==="X"?"❌":v==="O"?"⭕":"")+"</button>").join("")+"</div>"+
+     "<button class='btn verde' id='velhaNova'>▶ Nova partida</button>");
+     $("velhaModo").value=velha.modo; $("velhaModo").onchange=e=>{ velha.modo=e.target.value; };
+     area.querySelectorAll("[data-casa]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.casa;
+       if(velha.fim||velha.grade[i])return; velha.grade[i]=velha.vez;
+       let v=vencedor(velha.grade);
+       if(!v&&velha.modo==="cpu"){ velha.grade[cpu()]="O"; v=vencedor(velha.grade); }
+       else if(!v)velha.vez=velha.vez==="X"?"O":"X";
+       if(v){ velha.fim=true; desenhar(v==="empate"?"🤝 Empate!":"🏆 "+v+" venceu!");
+         if(v!=="empate"){ pontuar(v==="X"?"Jogador X":"Jogador O",5); concluirFamilia("familia",2,"⭕ Jogo da Velha: "+v+" venceu"); } }
+       else desenhar(); });
+     $("velhaNova").onclick=()=>JOGOS_FAMILIA.velha(area); };
+   desenhar(); },
+ tabuada(area){ let pontos=0,rodada=0; const faixa=()=>$("familiaFaixa")?$("familiaFaixa").value:"criancas";
+   const nova=()=>{ rodada++; const max=faixa()==="pequenos"?5:faixa()==="criancas"?9:12;
+     const a=2+Math.floor(Math.random()*(max-1)),b=2+Math.floor(Math.random()*(max-1)),resp=a*b;
+     const ops=embaralhar([resp,resp+a,Math.max(1,resp-b)]);
+     jogoAreaHtml(area,"⚡ Tabuada Relâmpago","<p>Rodada "+rodada+" de 10 · Pontos: "+pontos+"</p><p class='cartaGrande' style='font-size:44px'>"+a+" × "+b+" = ?</p>"+
+      ops.map(o=>"<button class='opcao' data-resp='"+o+"'>"+o+"</button>").join(""));
+     area.querySelectorAll("[data-resp]").forEach(btn=>btn.onclick=()=>{ if(+btn.dataset.resp===resp)pontos++;
+       if(rodada>=10){ pontuar("Família",pontos*2); concluirFamilia("familia",pontos>=9?3:pontos>=6?2:1,"⚡ Tabuada: "+pontos+"/10");
+         area.innerHTML="<p class='resultado'>🏆 "+pontos+" de 10 certas!</p>"+placarHtml(); } else nova(); }); };
+   nova(); },
+ tesouro(area){ const itens=embaralhar(TESOURO).slice(0,8); const achados=store.get("tesouroAchados",[]);
+   jogoAreaHtml(area,"🔎 Caça ao Tesouro no Avião","<p>Olhando só do seu assento, sem incomodar ninguém: marque o que encontrar.</p>"+
+    itens.map((t,i)=>"<label class='item'><input type='checkbox' data-tesouro='"+escHtml(t)+"' "+(achados.includes(t)?"checked":"")+"><span>"+escHtml(t)+"</span></label>").join("")+
+    "<p class='status' id='tesouroStatus'></p>");
+   const atualizar=()=>{ const marcados=[...area.querySelectorAll("[data-tesouro]:checked")].map(x=>x.dataset.tesouro);
+     store.set("tesouroAchados",marcados); $("tesouroStatus").textContent="Encontrados: "+marcados.length+" de "+itens.length+(marcados.length===itens.length?" 🎉 Caça completa!":"");
+     if(marcados.length===itens.length){ pontuar("Família",15); concluirFamilia("familia",3,"🔎 Caça ao Tesouro completa"); } };
+   area.querySelectorAll("[data-tesouro]").forEach(c=>c.onchange=atualizar); atualizar(); },
+ historia(area){ jogoAreaHtml(area,"📝 História Maluca em Família",
+   "<p>Cada um fala uma palavra sem saber a história. Preencham e leiam em voz alta!</p>"+
+   ["Um animal","Uma comida","Um lugar","Uma cor","Um objeto","Um nome de pessoa"].map((r,i)=>"<label>"+r+"</label><input type='text' id='maluca"+i+"' maxlength='30'>").join("")+
+   "<button class='btn verde' id='malucaCriar'>✨ Criar história</button><div id='malucaTexto'></div>");
+   $("malucaCriar").onclick=()=>{ const v=i=>escHtml($("maluca"+i).value.trim()||["dragão","pizza","praia","azul","guarda-chuva","Luna"][i]);
+     $("malucaTexto").innerHTML="<p style='font-size:18px;line-height:1.6'>Era uma vez um(a) <b>"+v(0)+"</b> "+v(3)+" chamado(a) <b>"+v(5)+"</b>, que morava em <b>"+v(2)+"</b> e só comia <b>"+v(1)+"</b>. Um dia, encontrou um(a) <b>"+v(4)+"</b> mágico(a) e voou para conhecer o mundo. No fim, voltou para casa e contou tudo para a família rindo! 😂</p>";
+     pontuar("Família",5); concluirFamilia("familia",2,"📝 História Maluca criada"); }; },
+ mito(area){ mitoIdx=0; mitoPontos=0; mitoRender(area); }
+};
+
+/* ---------- montar cartões novos ---------- */
+(function montarFamilia(){
+  const tela=$("tela-jogos"); if(!tela)return;
+  const milhaoCard=document.createElement("div"); milhaoCard.className="cartao"; milhaoCard.id="cartaoMilhao";
+  milhaoCard.innerHTML="<h2>💰 Jogo do Milhão em Família <span class='tag'>todas as idades</span></h2>"+
+   "<p>15 perguntas até <b>R$ 1 milhão</b> (de mentirinha!), com prêmios garantidos, pular, tirar uma errada e ajuda da família. Escolha a idade de quem vai responder — ou misture todo mundo revezando.</p>"+
+   "<div class='linha'><div><label>Idade de quem joga</label><select id='milhaoFaixa'>"+
+   Object.entries(MILHAO_FAIXAS).map(([v,r])=>"<option value='"+v+"'>"+r+"</option>").join("")+"</select></div>"+
+   "<div><label>Modo</label><select id='milhaoModo'><option value='familia'>👨‍👩‍👧‍👦 Família revezando</option><option value='solo'>🙋 Individual</option></select></div></div>"+
+   "<label>Nomes de quem joga (separados por vírgula)</label><input type='text' id='milhaoNomes' placeholder='Ex.: Mãe, Pai, Sofia, Pedro' maxlength='80'>"+
+   "<button class='btn sol' id='milhaoComecar'>💰 Começar a partida</button>"+
+   (PRO?"":"<p class='tag pro'>Grátis: partida curta de 5 perguntas · Completo: 15 até o milhão ⭐</p>")+
+   "<div id='milhaoArea'></div>";
+  const mapa=$("cartaoMapa"); if(mapa&&mapa.nextSibling)tela.insertBefore(milhaoCard,mapa.nextSibling); else tela.prepend(milhaoCard);
+  $("milhaoComecar").addEventListener("click",milhaoComecar);
+
+  const famCard=document.createElement("div"); famCard.className="cartao"; famCard.id="cartaoFamilia";
+  famCard.innerHTML="<h2>👨‍👩‍👧‍👦 Jogos para a Família Toda <span class='tag'>individual ou em grupo</span></h2>"+
+   "<p>Para crianças, adolescentes, pais e avós — sem internet, sem sair da poltrona e sem incomodar quem está do lado.</p>"+
+   "<label>Idade para ajustar a dificuldade</label><select id='familiaFaixa'>"+
+   "<option value='pequenos'>🧸 4 a 6 anos</option><option value='criancas' selected>🎒 7 a 9 anos</option>"+
+   "<option value='pre'>🚀 10 a 12 anos</option><option value='adultos'>🎓 13 anos + adultos</option></select>"+
+   "<div class='familiaMenu'>"+
+   "<button class='btn' data-jogo='quem'>🙈 Quem Sou Eu?</button><button class='btn' data-jogo='mimica'>🎭 Mímica</button>"+
+   "<button class='btn' data-jogo='forca'>🔤 Forca</button><button class='btn' data-jogo='velha'>⭕ Jogo da Velha</button>"+
+   "<button class='btn' data-jogo='tabuada'>⚡ Tabuada Relâmpago</button><button class='btn' data-jogo='tesouro'>🔎 Caça ao Tesouro</button>"+
+   "<button class='btn' data-jogo='historia'>📝 História Maluca</button><button class='btn' data-jogo='mito'>🤔 Verdadeiro ou Mito</button></div>"+
+   "<div id='familiaArea'><p>Escolha um jogo acima para começar. 👆</p>"+placarHtml()+"</div>";
+  tela.appendChild(famCard);
+  famCard.querySelectorAll("[data-jogo]").forEach(b=>b.addEventListener("click",()=>{
+    clearInterval(quemTimer); JOGOS_FAMILIA[b.dataset.jogo]($("familiaArea")); }));
+
+  /* curiosidades: contador de aprendidas no cartão de histórias */
+  const curioBtn=$("curioNovo");
+  if(curioBtn){ const aprendidas=new Set(store.get("curiosidadesAprendidas",[]));
+    const rotulo=()=>{ curioBtn.textContent="🎲 Outra curiosidade / desafio ("+aprendidas.size+" aprendidas)"; };
+    curioBtn.addEventListener("click",()=>{ const t=$("curioTexto").textContent;
+      if(t&&!aprendidas.has(t)){ aprendidas.add(t); store.set("curiosidadesAprendidas",[...aprendidas]);
+        if(aprendidas.size%10===0)concluirFamilia("familia",2,"💡 "+aprendidas.size+" curiosidades aprendidas"); }
+      rotulo(); }); rotulo(); }
+
+  /* validade do acesso: 1 ano, renovação no próximo voo (depois do início) */
+  setTimeout(()=>{ const conta=store.get("conta",null);
+  if(conta&&conta.acessoAte){
+    const vence=new Date(conta.acessoAte), dias=Math.ceil((vence-Date.now())/86400000);
+    if(dias<0&&PRO){ PRO=false; store.set("pro",false); aplicarPro();
+      $("proStatus").textContent="⏰ Seu ano de acesso terminou em "+vence.toLocaleDateString("pt-BR")+". Renove por R$ 19,90 para o próximo voo — seu progresso e histórico continuam salvos."; }
+    else if(dias<=30) $("proStatus").textContent="✅ Acesso completo até "+vence.toLocaleDateString("pt-BR")+" ("+dias+" dias). Renove por R$ 19,90 quando for voar de novo.";
+  }
+  },0);
+  renderMapa(); atualizarSeletoresNivel();
+})();
+
+/* ============ início ============ */
+aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
+(function(){ const b=$("btnKofi"); if(b){ if(CONFIG.compraUrl){b.href=CONFIG.compraUrl;} else {b.addEventListener("click",e=>{e.preventDefault();alert("A venda abre em breve por aqui: R$ 19,90 por 1 ano, até 2 aparelhos.");});} }
+  const c=store.get("conta",null); if(c&&c.acessoAte&&new Date(c.acessoAte)<new Date()&&navigator.onLine){ PRO=false; store.set("pro",false); aplicarPro(); $("proStatus").textContent="⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — progresso e histórico continuam guardados."; } })();
+</script>
+</body>
+</html>
