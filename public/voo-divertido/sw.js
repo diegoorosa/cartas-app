@@ -1,11 +1,16 @@
-/* Voo Divertido — service worker: cache-first seguro do app shell.
-   Painel admin e API nunca entram no cache (dado do painel é só da sessão). */
-const CACHE = "voo-divertido-v7";
+/* Voo Divertido — service worker v8: cache-first seguro do app shell.
+   Painel admin e API nunca entram no cache (dado do painel é só da sessão).
+   Ao publicar versão nova: subir o número do CACHE aqui E no btnBaixarTudo
+   do index.html (mesmo nome), senão quem já baixou fica na versão antiga. */
+const CACHE = "voo-divertido-v8";
 const ARQUIVOS = ["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {
-    // um arquivo faltando não derruba a instalação inteira
-    await Promise.allSettled(ARQUIVOS.map((a) => cache.add(a)));
+    // App shell é obrigatório: sem ./ e ./index.html a instalação FALHA e o
+    // cache anterior (que funciona offline) continua valendo.
+    await Promise.all(["./", "./index.html"].map((a) => cache.add(a)));
+    // Ícone/manifest podem falhar sem derrubar a instalação.
+    await Promise.allSettled(ARQUIVOS.slice(2).map((a) => cache.add(a)));
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (event) => {

@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b5fa5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Voo Divertido">
 <meta name="description" content="Jogos para crianças e ferramentas de viagem que funcionam 100% offline, no modo avião.">
 <title>Voo Divertido — Jogos e Ferramentas Offline</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -113,7 +117,7 @@ input[type=email],input[type=password]{width:100%;padding:12px;font-size:16px;bo
 <!-- ================= JOGOS ================= -->
 <section class="tela ativa" id="tela-jogos">
   <div class="cartao">
-    <h2>🧠 Jogo da Memória <span class="tag" id="tagMem">grátis: 6 pares</span></h2>
+    <h2>🧠 Jogo da Memória <span class="tag" id="tagMem">grátis: níveis 1–5</span></h2>
     <p>Ache os pares iguais. Toque em duas cartas.</p>
     <div class="linha">
       <select id="memNivel" aria-label="Nível da memória">
@@ -128,7 +132,7 @@ input[type=email],input[type=password]{width:100%;padding:12px;font-size:16px;bo
   </div>
 
   <div class="cartao">
-    <h2>🎨 Colorir <span class="tag" id="tagCor">grátis: 1 desenho</span></h2>
+    <h2>🎨 Colorir <span class="tag" id="tagCor">grátis: 5 desenhos</span></h2>
     <p>Escolha uma cor e toque nas partes do desenho para pintar.</p>
     <div class="linha">
       <select id="corDesenho" aria-label="Desenho para colorir">
@@ -143,7 +147,7 @@ input[type=email],input[type=password]{width:100%;padding:12px;font-size:16px;bo
   </div>
 
   <div class="cartao">
-    <h2>🔤 Caça-Palavras <span class="tag" id="tagCp">grátis: 5 palavras</span></h2>
+    <h2>🔤 Caça-Palavras <span class="tag" id="tagCp">grátis: níveis 1–5</span></h2>
     <p>Toque nas letras da palavra, na ordem, da esquerda para a direita ou de cima para baixo.</p>
     <button class="btn" id="cpNovo">Novo jogo</button>
     <p id="cpLista"></p>
@@ -152,7 +156,7 @@ input[type=email],input[type=password]{width:100%;padding:12px;font-size:16px;bo
   </div>
 
   <div class="cartao">
-    <h2>🧩 Quebra-Cabeça <span class="tag" id="tagQc">grátis: 3×3</span></h2>
+    <h2>🧩 Quebra-Cabeça <span class="tag" id="tagQc">grátis: níveis 1–5</span></h2>
     <p>Toque numa peça vizinha do espaço vazio para deslizar. Monte de 1 até o fim!</p>
     <div class="linha">
       <select id="qcNivel" aria-label="Tamanho do quebra-cabeça">
@@ -329,8 +333,10 @@ function aplicarPro(){
   $("badgePro").textContent = PRO ? "⭐ versão completa" : "versão grátis";
   $("proStatus").textContent = PRO ? "✅ Completo desbloqueado neste aparelho. Bom voo!" : "";
   const tags = PRO ? ["⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo"]
-                   : ["grátis: 6 pares","grátis: 1 desenho","grátis: 5 palavras","grátis: 3×3","grátis: 5 perguntas","grátis: 8 frases","grátis: 3 registros"];
+                   : ["grátis: níveis 1–5","grátis: 5 desenhos","grátis: níveis 1–5","grátis: níveis 1–5","grátis: 5 perguntas","grátis: 8 frases","grátis: 3 registros"];
   ["tagMem","tagCor","tagCp","tagQc","tagQuiz","tagFrases","tagDiario"].forEach((id,i)=>{ const el=$(id); if(el) el.textContent=tags[i]; });
+  try{ if(typeof atualizarSeletoresNivel==="function") atualizarSeletoresNivel(); }catch(e){}
+  const tagMilhao=document.querySelector("#cartaoMilhao .tag.pro"); if(tagMilhao) tagMilhao.hidden=!!PRO;
 }
 function precisaPro(oQue){
   if(PRO) return false;
@@ -464,7 +470,7 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
   st.textContent="Baixando… não feche esta tela.";
   try{
     if("serviceWorker" in navigator) await navigator.serviceWorker.ready;
-    const cache=await caches.open("voo-divertido-v6");
+    const cache=await caches.open("voo-divertido-v8"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{ const r=await fetch(arq,{cache:"reload"}); if(r.ok){ await cache.put(arq,r.clone()); ok++; } }catch(e){}
@@ -473,7 +479,8 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
     // confere de verdade no cache
     let conferidos=0;
     for(const arq of ARQUIVOS_APP){ if(await cache.match(arq,{ignoreSearch:true})) conferidos++; }
-    if(conferidos>=ARQUIVOS_APP.length-1){
+    const temHtml=!!(await cache.match("./index.html",{ignoreSearch:true}))&&!!(await cache.match("./",{ignoreSearch:true}));
+    if(temHtml&&conferidos>=ARQUIVOS_APP.length-1){
       store.set("prontoPraVoar",true);
       if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
       atualizarSelo(); badgeRede();
@@ -485,8 +492,10 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
 
 /* ============ navegação / rede / instalação ============ */
 function trocarTela(nome){
+  try{ if(typeof quemTimer!=="undefined"&&quemTimer) clearInterval(quemTimer); }catch(e){}
   document.querySelectorAll("section.tela").forEach(s=>s.classList.toggle("ativa", s.id==="tela-"+nome));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("ativo", b.dataset.tela===nome));
+  document.querySelectorAll("nav button").forEach(b=>{ const at=b.dataset.tela===nome; b.classList.toggle("ativo", at);
+    if(at) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   window.scrollTo({top:0});
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click", ()=>trocarTela(b.dataset.tela)));
@@ -544,6 +553,7 @@ $("memNivel").addEventListener("change", memNovo);
 
 /* ============ colorir ============ */
 const CORES = ["#ef476f","#ffb703","#2a9d8f","#0b5fa5","#7b2cbf","#ff8fa3","#90e0a8","#8ecae6","#f4a261","#ffffff","#5a3d00","#222222"];
+const NOMES_CORES = {"#ef476f":"Rosa forte","#ffb703":"Amarelo","#2a9d8f":"Verde-azulado","#0b5fa5":"Azul","#7b2cbf":"Roxo","#ff8fa3":"Rosa claro","#90e0a8":"Verde claro","#8ecae6":"Azul claro","#f4a261":"Laranja","#ffffff":"Branco (apagar)","#5a3d00":"Marrom","#222222":"Preto"};
 let corAtual = CORES[3];
 const DESENHOS = {
   aviao: '<ellipse class="pintavel" cx="200" cy="170" rx="150" ry="42" fill="#fff"/><polygon class="pintavel" points="190,150 250,60 300,60 260,150" fill="#fff"/><polygon class="pintavel" points="70,150 40,95 85,95 105,148" fill="#fff"/><polygon class="pintavel" points="180,195 240,260 285,260 245,192" fill="#fff"/><circle class="pintavel" cx="320" cy="162" r="16" fill="#fff"/><circle class="pintavel" cx="275" cy="162" r="13" fill="#fff"/><circle class="pintavel" cx="235" cy="162" r="13" fill="#fff"/><circle class="pintavel" cx="195" cy="162" r="13" fill="#fff"/><circle class="pintavel" cx="90" cy="60" r="26" fill="#fff"/><ellipse class="pintavel" cx="90" cy="262" rx="60" ry="18" fill="#fff"/><ellipse class="pintavel" cx="320" cy="262" rx="55" ry="16" fill="#fff"/>',
@@ -554,7 +564,7 @@ function montarPaleta(){
   const p=$("paleta"); p.innerHTML="";
   CORES.forEach(c=>{
     const b=document.createElement("button"); b.className="cor"+(c===corAtual?" sel":"");
-    b.style.background=c; b.setAttribute("aria-label","Cor "+c);
+    b.style.background=c; b.setAttribute("aria-label","Cor "+(NOMES_CORES[c]||c)); b.setAttribute("aria-pressed",String(c===corAtual));
     b.addEventListener("click", ()=>{ corAtual=c; montarPaleta(); });
     p.appendChild(b);
   });
@@ -641,7 +651,7 @@ function cpTocar(b, palavras, posicoes){
 $("cpNovo").addEventListener("click", cpNovo);
 
 /* ============ quebra-cabeça deslizante ============ */
-const QC_EMOJIS=["✈️","🌈","🚀","🐠","🎈","🍦","⚽","🎸","🦁","🚗","🌴","🏖️","🎡","🍎","🐢"];
+const QC_EMOJIS=["✈️","🌈","🚀","🐠","🎈","🍦","⚽","🎸","🦁","🚗","🌴","🏖️","🎡","🍎","🐢","🚂","🦋","🐙","🍕","👑","🌟","🦄","🐬","🏰"];
 let qc=[], qcTam=3, qcMov=0;
 function qcNovo(){
   const n=parseInt($("qcNivel").value,10);
@@ -665,7 +675,7 @@ function qcRender(){
   qc.forEach((v,i)=>{
     const b=document.createElement("button");
     b.className="peca"+(v===0?" vazia":""); if(v===0){b.disabled=true;b.setAttribute("aria-hidden","true");}
-    b.textContent=v===0?"":QC_EMOJIS[v-1]+" "+v;
+    b.textContent=v===0?"":(QC_EMOJIS[v-1]||"⭐")+" "+v;
     b.addEventListener("click", ()=>{
       const z=qc.indexOf(0), lz=Math.floor(z/qcTam), cz=z%qcTam, l=Math.floor(i/qcTam), c=i%qcTam;
       if(qcMov>0&&qcPronto()) return;
@@ -706,7 +716,7 @@ function quizRender(){
   const area=$("quizArea");
   if(quizIdx>=quizPerguntas.length){
     area.innerHTML='<p class="resultado">🏆 '+quizPontos+" de "+quizPerguntas.length+" certas!</p>"+
-      (PRO?"":"<p>Na versão completa são 15 perguntas.</p>");
+      (PRO?"":"<p>Na versão completa são 10 perguntas por rodada, em 30 rodadas.</p>");
     return;
   }
   const [perg, ops, certa]=quizPerguntas[quizIdx];
@@ -734,8 +744,13 @@ function chkRender(){
     const div=document.createElement("label"); div.className="item"+(item.feito?" feito":"");
     const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=item.feito;
     cb.addEventListener("change", ()=>{ item.feito=cb.checked; store.set("checklist",chk); chkRender(); });
-    const span=document.createElement("span"); span.textContent=item.t;
-    div.append(cb,span); lista.appendChild(div);
+    const span=document.createElement("span"); span.textContent=item.t; span.style.flex="1";
+    const del=document.createElement("button"); del.type="button"; del.textContent="🗑️";
+    del.setAttribute("aria-label","Apagar item "+item.t);
+    del.style.cssText="border:0;background:transparent;font-size:18px;cursor:pointer;padding:6px";
+    del.addEventListener("click",ev=>{ ev.preventDefault(); if(!confirm("Apagar “"+item.t+"” da lista?"))return;
+      chk.splice(i,1); store.set("checklist",chk); chkRender(); });
+    div.append(cb,span,del); lista.appendChild(div);
   });
   const feitos=chk.filter(x=>x.feito).length;
   $("chkProg").value = chk.length?Math.round(feitos/chk.length*100):0;
@@ -782,13 +797,20 @@ const FRASES=[
  ["Chame uma ambulância","Call an ambulance","Llame una ambulancia"]
 ];
 const semAcento=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+if("speechSynthesis" in window){ speechSynthesis.getVoices();
+  speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>speechSynthesis.getVoices()); }
 function falar(texto, lang, btn){
   if(!("speechSynthesis" in window)){ if(btn)btn.textContent="⚠️ sem voz"; return; }
   const vozes=speechSynthesis.getVoices();
   if(vozes.length && !vozes.some(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))){ if(btn)btn.textContent="⚠️ sem voz offline"; return; }
-  const u=new SpeechSynthesisUtterance(texto); u.lang=lang; u.rate=0.9;
-  u.onerror=()=>{ if(btn)btn.textContent="⚠️ offline"; };
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  speechSynthesis.cancel();
+  // iOS corta fala longa: quebra em frases e enfileira
+  const frases=String(texto).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu,"").match(/[^.!?…]+[.!?…]*/g)||[texto];
+  frases.map(f=>f.trim()).filter(Boolean).forEach(f=>{
+    const u=new SpeechSynthesisUtterance(f); u.lang=lang; u.rate=0.9;
+    u.onerror=()=>{ if(btn)btn.textContent="⚠️ offline"; };
+    speechSynthesis.speak(u);
+  });
 }
 function renderFrases(){
   const busca=$("fraseBusca").value.trim().toLowerCase();
@@ -862,7 +884,7 @@ function fusoRender(){
   }catch(e){ $("fusoResultado").textContent="—"; }
 }
 $("fusoCidade").addEventListener("change", fusoRender);
-fusoRender(); setInterval(fusoRender, 30000);
+fusoRender(); setInterval(()=>{ if(!document.hidden) fusoRender(); }, 30000);
 
 /* ============ diário ============ */
 let diario = store.get("diario", []); if(!Array.isArray(diario)) diario=[];
@@ -885,9 +907,10 @@ $("diarioSalvar").addEventListener("click", ()=>{
   diario.push({data:new Date().toLocaleString("pt-BR"), texto});
   store.set("diario", diario); $("diarioTexto").value=""; renderDiario();
 });
-$("diarioExportar").addEventListener("click", ()=>{
+$("diarioExportar").addEventListener("click", async ()=>{
   if(precisaPro("Exportar o diário")) return;
   const txt=diario.map(e=>e.data+"\n"+e.texto).join("\n\n---\n\n");
+  if(navigator.share){ try{ await navigator.share({title:"Diário de Viagem",text:txt}); return; }catch(e){ if(e&&e.name==="AbortError")return; } }
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
   a.download="diario-de-viagem.txt"; document.body.appendChild(a); a.click(); a.remove();
@@ -925,6 +948,8 @@ function mesclarProgresso(a,b){
   [a,b].forEach(p=>{ Object.entries(p.concluidos||{}).forEach(([k,v])=>{ out.concluidos[k]=Math.max(out.concluidos[k]||0,v||1); });
     Object.entries(p.nivelAtual||{}).forEach(([k,v])=>{ out.nivelAtual[k]=Math.max(out.nivelAtual[k]||0,v||0); }); });
   out.estrelas=Object.values(out.concluidos).reduce((s,v)=>s+v,0);
+  const xpDasFases=Object.values(out.concluidos).reduce((s,est)=>s+20+est*5,0);
+  out.xp=Math.max(a.xp||0,b.xp||0,xpDasFases);
   const hist={}; [a,b].forEach(p=>(p.historico||[]).forEach(h=>{ if(h&&h.id)hist[h.id]=h; }));
   out.historico=Object.values(hist).sort((x,y)=>String(x.em).localeCompare(String(y.em))).slice(-500);
   return out;
@@ -982,11 +1007,14 @@ async function tentarSync(manual=false){
   if(!navigator.onLine){ dizer("✈️ Offline: histórico e fases salvos neste aparelho. Sincroniza sozinho quando a internet voltar — abra o app com internet depois do voo."); return false; }
   if(!conta){ dizer("💾 Histórico salvo neste aparelho. Entre na conta (aba ⭐) com internet para sincronizar entre mãe e pai."); return false; }
   if(syncEmAndamento) return false; syncEmAndamento=true; dizer("☁️ Sincronizando histórico…");
+  const marcaAntes=progresso.atualizadoEm;
   try{
     const remoto=await enviarSync(conta);
     if(remoto===undefined){ dizer("💾 Histórico salvo neste aparelho e na fila (Supabase/Firebase entra na produção — ver SUPABASE-FIREBASE.md)."); return false; }
+    const mudouDuranteSync=progresso.atualizadoEm!==marcaAntes;
     if(remoto) progresso=mesclarProgresso(progresso,remoto);
-    progresso.pendente=false; progresso.ultimaSync=new Date().toISOString();
+    progresso.pendente=mudouDuranteSync;
+    if(!mudouDuranteSync) progresso.ultimaSync=new Date().toISOString();
     store.set("progresso",progresso); renderMapa(); atualizarSeletoresNivel();
     if(typeof renderHistorico==="function")renderHistorico();
     dizer("☁️ Histórico sincronizado em "+new Date(progresso.ultimaSync).toLocaleString("pt-BR")+".");
@@ -1071,7 +1099,9 @@ function memNivel(nivel){ memNivelJogando=nivel;
   $("memStatus").textContent="Nível "+nivel+" · Pares: 0 de "+memTotal+" · Jogadas: 0";
 }
 trocarBotao("memNovo",()=>memNivel(nivelAtual("memoria")));
-trocarSelect("memNivel",e=>{ const pares=+e.target.value; memNivel(pares<=6?1:pares<=8?17:49); });
+trocarSelect("memNivel",e=>{ const pares=+e.target.value;
+  if(pares>6&&precisaPro("Os níveis médio e difícil da memória")){ e.target.value=String(memTotal); return; }
+  memNivel(Math.min(pares<=6?1:pares<=8?17:49,nivelDesbloqueado("memoria"))); });
 
 /* ---------- caça-palavras: 60 níveis, 8 temas ---------- */
 const CP_TEMAS=[
@@ -1086,8 +1116,9 @@ const CP_TEMAS=[
 let cpNivelJogando=1;
 function cpNivel(nivel){ cpNivelJogando=nivel;
   const tema=CP_TEMAS[(nivel-1)%CP_TEMAS.length];
-  const total=PRO?Math.min(10,5+Math.floor((nivel-1)/10)):5, tam=PRO?Math.min(12,8+Math.floor((nivel-1)/15)):8;
+  const total=PRO?Math.min(10,5+Math.floor((nivel-1)/10)):5, tamBase=PRO?Math.min(10,8+Math.floor((nivel-1)/15)):8;
   const palavras=embaralharSeed(tema,nivel*6151).slice(0,total);
+  const tam=Math.max(tamBase,...palavras.map(p=>p.length)); // palavra de 9 letras não cabe em 8x8
   cpGrade=Array.from({length:tam},()=>Array(tam).fill(""));
   const posicoes={},colocadas=[],rnd=rngSemente(nivel*31337);
   palavras.forEach(pal=>{ for(let tent=0;tent<300;tent++){
@@ -1115,14 +1146,17 @@ function qcNivel(nivel){ qcNivelJogando=nivel;
   qcMov=0; qcRender(); $("qcStatus").textContent="Nível "+nivel+" · "+qcTam+"×"+qcTam+" · Movimentos: 0";
 }
 trocarBotao("qcNovo",()=>qcNivel(nivelAtual("quebracabeca")));
-trocarSelect("qcNivel",e=>qcNivel(+e.target.value<=3?1:15));
+trocarSelect("qcNivel",e=>{ const tam=+e.target.value;
+  if(tam>3&&precisaPro("O quebra-cabeça 4×4")){ e.target.value=String(qcTam); return; }
+  qcNivel(Math.min(tam<=3?1:15,nivelDesbloqueado("quebracabeca"))); });
 
 /* ---------- quiz: banco maior + matemática gerada, 30 rodadas ---------- */
 const CAPITAIS=[["Brasil","Brasília"],["França","Paris"],["Itália","Roma"],["Japão","Tóquio"],["Canadá","Ottawa"],["Argentina","Buenos Aires"],["Chile","Santiago"],["Portugal","Lisboa"],["Espanha","Madri"],["Alemanha","Berlim"],["Egito","Cairo"],["Austrália","Camberra"],["México","Cidade do México"],["Peru","Lima"],["Colômbia","Bogotá"],["Inglaterra","Londres"],["China","Pequim"],["Índia","Nova Délhi"],["Rússia","Moscou"],["Grécia","Atenas"]];
 CAPITAIS.forEach(([pais,cap],i)=>{
+  if(pais==="Brasil"||pais==="França") return; // já estão no banco base
   const outras=embaralharSeed(CAPITAIS.filter(x=>x[1]!==cap).map(x=>x[1]),i*97+3).slice(0,2);
   const ops=embaralharSeed([cap,...outras],i*57+1);
-  QUIZ.push(["Qual é a capital de "+pais+"?",ops,ops.indexOf(cap)]);
+  QUIZ.push(["Qual é a capital deste país: "+pais+"?",ops,ops.indexOf(cap)]);
 });
 [["Quantos minutos tem uma hora e meia?",["80","90","100"],1],
  ["Qual animal põe ovos e voa?",["Morcego","Pinguim","Galinha"],2],
@@ -1146,7 +1180,9 @@ function quizMatematica(nivel,qtd){
   for(let i=0;i<qtd;i++){
     const a=2+Math.floor(rnd()*(8+nivel*2)),b=2+Math.floor(rnd()*(8+nivel)),op=rnd()<0.5?"+":rnd()<0.5?"−":"×";
     const resp=op==="+"?a+b:op==="−"?Math.abs(a-b):a*b;
-    const ops=embaralharSeed([resp,resp+1+Math.floor(rnd()*4),Math.max(0,resp-1-Math.floor(rnd()*4))],nivel*100+i);
+    const d1=1+Math.floor(rnd()*4); let errada2=resp-1-Math.floor(rnd()*4);
+    if(errada2<0||errada2===resp) errada2=resp+d1+2;
+    const ops=embaralharSeed([resp,resp+d1,errada2],nivel*100+i);
     out.push(["Quanto é "+(op==="−"?Math.max(a,b)+" − "+Math.min(a,b):a+" "+op+" "+b)+"?",ops.map(String),ops.indexOf(resp)]);
   } return out;
 }
@@ -1193,13 +1229,16 @@ function montarDesenhoNivel(nivel){
   trocarSelect("corDesenho",e=>{ const nivel=ORDEM_DESENHOS.indexOf(e.target.value)+1;
     if(!podeNivel("colorir",nivel)){ e.target.value=ORDEM_DESENHOS[nivelAtual("colorir")-1]; return; }
     progresso.nivelAtual.colorir=nivel; montarDesenhoNivel(nivel); });
+  trocarBotao("corLimpar",()=>{ if(!confirm("Apagar as cores do desenho?"))return;
+    const nome=$("corDesenho").value; store.set("colorir_"+nome,null);
+    montarDesenhoNivel(ORDEM_DESENHOS.indexOf(nome)+1); });
   const btn=document.createElement("button"); btn.className="btn verde"; btn.type="button"; btn.textContent="✅ Terminei o desenho";
   btn.addEventListener("click",()=>registrarConclusao("colorir",ORDEM_DESENHOS.indexOf($("corDesenho").value)+1,3));
   $("desenho").after(btn);
 })();
 
 /* ---------- novo jogo: Labirinto das Nuvens (100 fases) ---------- */
-let lab={nivel:1,tam:7,paredes:[],pos:[0,0],estrelas:new Set(),coletadas:0,mov:0};
+let lab={nivel:1,tam:7,paredes:[],pos:[0,0],estrelas:new Set(),coletadas:0,mov:0,venceu:false};
 function gerarLabirinto(nivel){
   const tam=Math.min(15,7+Math.floor((nivel-1)/8)), rnd=rngSemente(nivel*999331);
   const celulas=Array.from({length:tam*tam},()=>({v:false,p:[true,true,true,true]})); // cima,dir,baixo,esq
@@ -1215,7 +1254,7 @@ function gerarLabirinto(nivel){
   }
   const estrelas=new Set();
   while(estrelas.size<3){ const i=1+Math.floor(rnd()*(tam*tam-2)); estrelas.add(i); }
-  return {nivel,tam,paredes:celulas,pos:[0,0],estrelas,coletadas:0,mov:0};
+  return {nivel,tam,paredes:celulas,pos:[0,0],estrelas,coletadas:0,mov:0,venceu:false};
 }
 function labRender(){
   const g=$("labGrade"); if(!g)return; g.innerHTML=""; g.style.gridTemplateColumns="repeat("+lab.tam+",1fr)";
@@ -1223,12 +1262,14 @@ function labRender(){
     const idx=l*lab.tam+c,cel=lab.paredes[idx],d=document.createElement("div"); d.className="labCel";
     d.style.borderTopWidth=cel.p[0]?"3px":"1px"; d.style.borderRightWidth=cel.p[1]?"3px":"1px";
     d.style.borderBottomWidth=cel.p[2]?"3px":"1px"; d.style.borderLeftWidth=cel.p[3]?"3px":"1px";
+    if(lab.tam>11) d.style.fontSize="13px";
     d.textContent=(lab.pos[0]===l&&lab.pos[1]===c)?"✈️":idx===lab.tam*lab.tam-1?"🏁":lab.estrelas.has(idx)?"⭐":"";
     g.appendChild(d);
   }
   $("labStatus").textContent="Nível "+lab.nivel+" · ⭐ "+lab.coletadas+"/3 · Movimentos: "+lab.mov+" · Leve o avião até a bandeira 🏁";
 }
 function labMover(dl,dc){
+  if(lab.venceu) return;
   const [l,c]=lab.pos,idx=l*lab.tam+c;
   const parede=dl===-1?0:dc===1?1:dl===1?2:3;
   if(lab.paredes[idx].p[parede])return;
@@ -1237,6 +1278,7 @@ function labMover(dl,dc){
   if(lab.estrelas.has(novo)){ lab.estrelas.delete(novo); lab.coletadas++; }
   labRender();
   if(novo===lab.tam*lab.tam-1){
+    lab.venceu=true;
     $("labStatus").textContent="🎉 Chegou! Nível "+lab.nivel+" com "+lab.coletadas+" estrela(s) em "+lab.mov+" movimentos.";
     registrarConclusao("labirinto",lab.nivel,Math.max(1,lab.coletadas));
   }
@@ -1327,6 +1369,7 @@ function historiaRender(nivel){
     if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
     if(Math.abs(dx)>Math.abs(dy))labMover(0,dx>0?1:-1); else labMover(dy>0?1:-1,0); },{passive:true});
   document.addEventListener("keydown",e=>{ if(!$("tela-jogos").classList.contains("ativa"))return;
+    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
     const mapaTeclas={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
     if(mapaTeclas[e.key]){ e.preventDefault(); labMover(...mapaTeclas[e.key]); } });
 
@@ -1421,11 +1464,15 @@ function vooRender(){
   if(!vooAtual){ $("vooStatus").textContent="Escolha origem, destino e horários — funciona offline, sem GPS.";
     box.innerHTML=""; $("vooDetalhes").textContent=""; return; }
   const a=aeroporto(vooAtual.origem),b=aeroporto(vooAtual.destino);
+  if(!a||!b){ vooAtual=null; store.set("vooAtual",null);
+    $("vooStatus").textContent="Escolha origem, destino e horários — funciona offline, sem GPS.";
+    box.innerHTML=""; $("vooDetalhes").textContent=""; return; }
   const partida=new Date(vooAtual.partida).getTime(),chegada=new Date(vooAtual.chegada).getTime(),agora=Date.now();
   const fracao=Math.max(0,Math.min(1,(agora-partida)/Math.max(1,chegada-partida)));
   const pos=posicaoEstimada(a,b,fracao),dist=distanciaKm(a,b);
-  let rota=""; for(let i=0;i<=40;i++){ const p=posicaoEstimada(a,b,i/40),[x,y]=projetar(p.lat,p.lon);
-    rota+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" "; }
+  let rota="",prevX=null; for(let i=0;i<=40;i++){ const p=posicaoEstimada(a,b,i/40),[x,y]=projetar(p.lat,p.lon);
+    const quebrou=prevX!==null&&Math.abs(x-prevX)>200; // cruza a antimeridiana: não risca o mapa
+    rota+=(i===0||quebrou?"M":"L")+x.toFixed(1)+" "+y.toFixed(1)+" "; prevX=x; }
   const [ax,ay]=projetar(a[2],a[3]),[bx,by]=projetar(b[2],b[3]),[px,py]=projetar(pos.lat,pos.lon);
   const grade=[-120,-60,0,60,120].map(lon=>{const[x]=projetar(0,lon);return "<line x1='"+x+"' y1='0' x2='"+x+"' y2='220' stroke='#cfe3f2'/>";}).join("")+
     [-30,0,30,60].map(lat=>{const[,y]=projetar(lat,0);return "<line x1='0' y1='"+y+"' x2='400' y2='"+y+"' stroke='#cfe3f2'/>";}).join("");
@@ -1455,8 +1502,8 @@ function vooRender(){
    '<div class="linha"><div><label>Origem</label><select id="vooOrigem">'+opcoes+'</select></div>'+
    '<div><label>Destino</label><select id="vooDestino">'+opcoes+'</select></div></div>'+
    '<button class="btn claro" id="vooTrocar" type="button">⇄ Trocar origem/destino</button>'+
-   '<div class="linha"><div><label>Partida (horário do bilhete)</label><input type="datetime-local" id="vooPartida"></div>'+
-   '<div><label>Chegada prevista</label><input type="datetime-local" id="vooChegada"></div></div>'+
+   '<div class="linha"><div><label>Partida (horário do bilhete, no fuso do seu celular)</label><input type="datetime-local" id="vooPartida"></div>'+
+   '<div><label>Chegada prevista (idem — ou deixe vazio e eu estimo)</label><input type="datetime-local" id="vooChegada"></div></div>'+
    '<p>Sem o horário de chegada? Deixe vazio que eu estimo pela distância.</p>'+
    '<button class="btn verde" id="vooSalvar" type="button">💾 Salvar voo neste aparelho</button>'+
    '<button class="btn claro" id="vooLimpar" type="button">Apagar voo</button>'+
@@ -1483,7 +1530,7 @@ function vooRender(){
     salvarProgresso(); renderHistorico(); vooRender();
   });
   $("vooLimpar").addEventListener("click",()=>{ vooAtual=null; store.set("vooAtual",null); vooRender(); });
-  vooRender(); setInterval(vooRender,30000);
+  vooRender(); setInterval(()=>{ if(!document.hidden) vooRender(); },30000);
   const mapa=$("cartaoMapa");
   if(mapa){ const aviso=document.createElement("p"); aviso.className="aviso";
     aviso.innerHTML="⚠️ <b>Antes do voo, abra com internet</b> para sincronizar o histórico e baixar tudo. No modo avião, fases e histórico salvam no aparelho e sincronizam sozinhos quando a internet voltar.";
@@ -1561,7 +1608,7 @@ const MILHAO_BANCO={
  ["Quantos minutos tem um dia inteiro?",["1.200","1.440","1.600"],1],["Qual país tem o maior número de ilhas do mundo?",["Indonésia","Filipinas","Suécia"],2]]};
 const MILHAO_FAIXAS={pequenos:"🧸 4 a 6 anos",criancas:"🎒 7 a 9 anos",pre:"🚀 10 a 12 anos",adultos:"🎓 13 anos + adultos",familia:"👨‍👩‍👧‍👦 Família toda (mistura as idades)"};
 const PREMIOS=[1000,2000,3000,4000,5000,10000,20000,30000,40000,50000,100000,200000,300000,500000,1000000];
-let milhao=null;
+let milhao=null,milhaoTimer=null,mitoTimer=null;
 function perguntasMilhao(faixa,qtd){
   let pool=[];
   if(faixa==="familia"){ pool=[...MILHAO_BANCO.criancas.map(q=>[...q,"🎒"]),...MILHAO_BANCO.pre.map(q=>[...q,"🚀"]),...MILHAO_BANCO.adultos.map(q=>[...q,"🎓"]),...MILHAO_BANCO.pequenos.map(q=>[...q,"🧸"])]; }
@@ -1569,6 +1616,7 @@ function perguntasMilhao(faixa,qtd){
   return embaralhar(pool).slice(0,qtd);
 }
 function milhaoComecar(){
+  clearTimeout(milhaoTimer);
   const faixa=$("milhaoFaixa").value, modo=$("milhaoModo").value;
   const nomes=$("milhaoNomes").value.split(",").map(s=>s.trim()).filter(Boolean);
   const total=PRO?15:5;
@@ -1578,12 +1626,16 @@ function milhaoComecar(){
 }
 function milhaoQuem(){ return milhao.modo==="familia"?milhao.nomes[milhao.turno%milhao.nomes.length]:"Você"; }
 function milhaoFim(texto,premio){
+  if(milhao.encerrado) return;
+  clearTimeout(milhaoTimer);
   milhao.encerrado=true;
   const estrelas=premio>=100000?3:premio>=10000?2:1;
   pontuar(milhaoQuem(),Math.round(premio/1000));
-  concluirFamilia("milhao",estrelas,"💰 Jogo do Milhão ("+MILHAO_FAIXAS[milhao.faixa]+"): "+texto);
-  $("milhaoArea").innerHTML="<p class='resultado'>"+texto+"</p>"+placarHtml()+
-   "<button class='btn verde' onclick='milhaoComecar()'>▶ Jogar de novo</button>";
+  // histórico sincroniza: sem nome de criança, só faixa e prêmio
+  concluirFamilia("milhao",estrelas,"💰 Jogo do Milhão ("+MILHAO_FAIXAS[milhao.faixa]+"): R$ "+premio.toLocaleString("pt-BR"));
+  $("milhaoArea").innerHTML="<p class='resultado'>"+escHtml(texto)+"</p>"+placarHtml()+
+   "<button class='btn verde' id='milhaoDeNovo'>▶ Jogar de novo</button>";
+  $("milhaoDeNovo").addEventListener("click",milhaoComecar);
 }
 function milhaoRender(){
   const area=$("milhaoArea"); if(!milhao)return;
@@ -1599,14 +1651,18 @@ function milhaoRender(){
    (milhao.idx>0?"<button class='btn sol' id='milhaoParar'>💰 Parar e guardar R$ "+PREMIOS[milhao.idx-1].toLocaleString("pt-BR")+"</button>":"")+"</p>"+
    "<p class='status' id='milhaoStatus' aria-live='polite'></p>";
   area.querySelectorAll("[data-op]").forEach(b=>b.addEventListener("click",()=>{
+    area.querySelectorAll("button").forEach(x=>x.disabled=true); // trava duplo toque da criança
     const i=+b.dataset.op;
     if(i===certa){ b.classList.add("certa"); $("milhaoStatus").textContent="✅ Certa! "+milhaoQuem()+" garantiu R$ "+PREMIOS[milhao.idx].toLocaleString("pt-BR");
-      setTimeout(()=>{ milhao.idx++; milhao.turno++; milhaoRender(); },1000); }
+      milhaoTimer=setTimeout(()=>{ milhao.idx++; milhao.turno++; milhaoRender(); },1000); }
     else{ b.classList.add("errada"); area.querySelectorAll("[data-op]")[certa].classList.add("certa");
       const premio=milhao.idx>=10?PREMIOS[9]:milhao.idx>=5?PREMIOS[4]:0;
-      setTimeout(()=>milhaoFim("💥 Errou! A certa era “"+ops[certa]+"”. "+milhaoQuem()+" sai com o prêmio garantido de R$ "+premio.toLocaleString("pt-BR")+".",premio),1400); }
+      milhaoTimer=setTimeout(()=>milhaoFim("💥 Errou! A certa era “"+ops[certa]+"”. "+milhaoQuem()+" sai com o prêmio garantido de R$ "+premio.toLocaleString("pt-BR")+".",premio),1400); }
   }));
-  const pular=$("milhaoPular"); if(pular)pular.addEventListener("click",()=>{ milhao.pulos--; milhao.perguntas[milhao.idx]=perguntasMilhao(milhao.faixa,1)[0]; milhaoRender(); });
+  const pular=$("milhaoPular"); if(pular)pular.addEventListener("click",()=>{ milhao.pulos--;
+    const usadas=new Set(milhao.perguntas.map(q=>q[0]));
+    const nova=perguntasMilhao(milhao.faixa,20).find(q=>!usadas.has(q[0]));
+    if(nova) milhao.perguntas[milhao.idx]=nova; milhaoRender(); });
   const c=$("milhao5050"); if(c)c.addEventListener("click",()=>{ milhao.cinquenta--;
     const erradas=[0,1,2].filter(i=>i!==certa); const tira=erradas[Math.floor(Math.random()*erradas.length)];
     area.querySelectorAll("[data-op]")[tira].disabled=true; area.querySelectorAll("[data-op]")[tira].style.opacity=".35"; c.disabled=true; });
@@ -1651,9 +1707,11 @@ function mitoRender(area){
   const [afirmacao]=MITOS[mitoIdx];
   area.innerHTML="<p><b>"+(mitoIdx+1)+" de "+MITOS.length+"</b> · Pontos: "+mitoPontos+"</p><p style='font-size:19px'>🤔 "+escHtml(afirmacao)+"</p>"+
    "<button class='btn verde' id='mitoV'>✅ Verdade</button><button class='btn' id='mitoF'>❌ Mito</button><p class='status' id='mitoStatus'></p>";
-  const responder=v=>{ const [,verdade,explica]=MITOS[mitoIdx]; const ok=v===verdade; if(ok)mitoPontos++;
+  const responder=v=>{ $("mitoV").disabled=true; $("mitoF").disabled=true;
+    const [,verdade,explica]=MITOS[mitoIdx]; const ok=v===verdade; if(ok)mitoPontos++;
     $("mitoStatus").textContent=(ok?"✅ Acertou! ":"❌ Era "+(verdade?"verdade":"mito")+". ")+explica;
-    setTimeout(()=>{ mitoIdx++; mitoRender(area); },1800); };
+    clearTimeout(mitoTimer);
+    mitoTimer=setTimeout(()=>{ mitoIdx++; mitoRender(area); },1800); };
   $("mitoV").addEventListener("click",()=>responder(true));
   $("mitoF").addEventListener("click",()=>responder(false));
 }
@@ -1663,7 +1721,7 @@ const QUEM_SOU_EU=["🦁 Leão","✈️ Avião","🍕 Pizza","🎸 Violão","�
 const MIMICAS=["Escovar os dentes","Pilotar um avião","Comer espaguete","Dançar forró","Nadar","Jogar futebol","Tocar bateria","Andar de bicicleta","Fazer um bolo","Ser um robô","Pescar um peixe gigante","Andar na Lua"];
 const FORCA_PALAVRAS=["AVIAO","MALA","PRAIA","NUVEM","PILOTO","JANELA","TURBULENCIA","PASSAPORTE","AEROPORTO","DESTINO","VIAGEM","FAMILIA","HOTEL","MAPA","BILHETE","POLTRONA"];
 const TESOURO=["Algo azul","Uma janela","Alguém de óculos","Algo redondo","Uma letra A","Alguém dormindo","Algo amarelo","Uma garrafa","Um relógio","Algo com listras","Uma nuvem com formato engraçado","Alguém lendo"];
-let velha=null,forca=null,quemTimer=null;
+let velha=null,forca=null,quemTimer=null,velhaModo="cpu";
 function jogoAreaHtml(area,titulo,corpo){ area.innerHTML="<h3>"+titulo+"</h3>"+corpo; }
 const JOGOS_FAMILIA={
  quem(area){ let idx=Math.floor(Math.random()*QUEM_SOU_EU.length),seg=60,certos=0;
@@ -1695,7 +1753,7 @@ const JOGOS_FAMILIA={
        if([...palavra].every(x=>forca.usadas.has(x))){ pontuar("Família",10-forca.erros); concluirFamilia("familia",forca.erros<=2?3:2,"🔤 Forca: "+palavra); } });
      $("forcaNova").onclick=()=>JOGOS_FAMILIA.forca(area); };
    desenhar(); },
- velha(area){ velha={grade:Array(9).fill(""),vez:"X",modo:"cpu",fim:false};
+ velha(area){ velha={grade:Array(9).fill(""),vez:"X",modo:velhaModo,fim:false};
    const linhas=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
    const vencedor=g=>{ for(const l of linhas){ if(g[l[0]]&&g[l[0]]===g[l[1]]&&g[l[1]]===g[l[2]])return g[l[0]]; } return g.every(Boolean)?"empate":null; };
    const cpu=()=>{ const livres=velha.grade.map((v,i)=>v?"":i).filter(v=>v!=="");
@@ -1705,14 +1763,14 @@ const JOGOS_FAMILIA={
      "<p class='status'>"+(msg||("Vez do "+velha.vez))+"</p><div class='velha'>"+
      velha.grade.map((v,i)=>"<button data-casa='"+i+"'>"+(v==="X"?"❌":v==="O"?"⭕":"")+"</button>").join("")+"</div>"+
      "<button class='btn verde' id='velhaNova'>▶ Nova partida</button>");
-     $("velhaModo").value=velha.modo; $("velhaModo").onchange=e=>{ velha.modo=e.target.value; };
+     $("velhaModo").value=velha.modo; $("velhaModo").onchange=e=>{ velhaModo=e.target.value; JOGOS_FAMILIA.velha(area); };
      area.querySelectorAll("[data-casa]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.casa;
        if(velha.fim||velha.grade[i])return; velha.grade[i]=velha.vez;
        let v=vencedor(velha.grade);
        if(!v&&velha.modo==="cpu"){ velha.grade[cpu()]="O"; v=vencedor(velha.grade); }
        else if(!v)velha.vez=velha.vez==="X"?"O":"X";
        if(v){ velha.fim=true; desenhar(v==="empate"?"🤝 Empate!":"🏆 "+v+" venceu!");
-         if(v!=="empate"){ pontuar(v==="X"?"Jogador X":"Jogador O",5); concluirFamilia("familia",2,"⭕ Jogo da Velha: "+v+" venceu"); } }
+         if(v!=="empate"&&!(velha.modo==="cpu"&&v==="O")){ pontuar(v==="X"?"Jogador X":"Jogador O",5); concluirFamilia("familia",2,"⭕ Jogo da Velha: "+v+" venceu"); } }
        else desenhar(); });
      $("velhaNova").onclick=()=>JOGOS_FAMILIA.velha(area); };
    desenhar(); },
@@ -1722,18 +1780,22 @@ const JOGOS_FAMILIA={
      const ops=embaralhar([resp,resp+a,Math.max(1,resp-b)]);
      jogoAreaHtml(area,"⚡ Tabuada Relâmpago","<p>Rodada "+rodada+" de 10 · Pontos: "+pontos+"</p><p class='cartaGrande' style='font-size:44px'>"+a+" × "+b+" = ?</p>"+
       ops.map(o=>"<button class='opcao' data-resp='"+o+"'>"+o+"</button>").join(""));
-     area.querySelectorAll("[data-resp]").forEach(btn=>btn.onclick=()=>{ if(+btn.dataset.resp===resp)pontos++;
-       if(rodada>=10){ pontuar("Família",pontos*2); concluirFamilia("familia",pontos>=9?3:pontos>=6?2:1,"⚡ Tabuada: "+pontos+"/10");
-         area.innerHTML="<p class='resultado'>🏆 "+pontos+" de 10 certas!</p>"+placarHtml(); } else nova(); }); };
+     area.querySelectorAll("[data-resp]").forEach(btn=>btn.onclick=()=>{
+       area.querySelectorAll("[data-resp]").forEach(x=>{ x.disabled=true;
+         if(+x.dataset.resp===resp)x.classList.add("certa"); });
+       if(+btn.dataset.resp===resp)pontos++; else btn.classList.add("errada");
+       setTimeout(()=>{ if(rodada>=10){ pontuar("Família",pontos*2); concluirFamilia("familia",pontos>=9?3:pontos>=6?2:1,"⚡ Tabuada: "+pontos+"/10");
+         area.innerHTML="<p class='resultado'>🏆 "+pontos+" de 10 certas!</p>"+placarHtml(); } else nova(); },750); }); };
    nova(); },
- tesouro(area){ const itens=embaralhar(TESOURO).slice(0,8); const achados=store.get("tesouroAchados",[]);
+ tesouro(area){ const itens=embaralhar(TESOURO).slice(0,8); let recompensado=false;
    jogoAreaHtml(area,"🔎 Caça ao Tesouro no Avião","<p>Olhando só do seu assento, sem incomodar ninguém: marque o que encontrar.</p>"+
-    itens.map((t,i)=>"<label class='item'><input type='checkbox' data-tesouro='"+escHtml(t)+"' "+(achados.includes(t)?"checked":"")+"><span>"+escHtml(t)+"</span></label>").join("")+
-    "<p class='status' id='tesouroStatus'></p>");
-   const atualizar=()=>{ const marcados=[...area.querySelectorAll("[data-tesouro]:checked")].map(x=>x.dataset.tesouro);
-     store.set("tesouroAchados",marcados); $("tesouroStatus").textContent="Encontrados: "+marcados.length+" de "+itens.length+(marcados.length===itens.length?" 🎉 Caça completa!":"");
-     if(marcados.length===itens.length){ pontuar("Família",15); concluirFamilia("familia",3,"🔎 Caça ao Tesouro completa"); } };
-   area.querySelectorAll("[data-tesouro]").forEach(c=>c.onchange=atualizar); atualizar(); },
+    itens.map(t=>"<label class='item'><input type='checkbox' data-tesouro='"+escHtml(t)+"'><span>"+escHtml(t)+"</span></label>").join("")+
+    "<p class='status' id='tesouroStatus'></p><button class='btn verde' id='tesouroNova'>🎲 Nova caça</button>");
+   const atualizar=()=>{ const marcados=[...area.querySelectorAll("[data-tesouro]:checked")].length;
+     $("tesouroStatus").textContent="Encontrados: "+marcados+" de "+itens.length+(marcados===itens.length?" 🎉 Caça completa!":"");
+     if(marcados===itens.length&&!recompensado){ recompensado=true; pontuar("Família",15); concluirFamilia("familia",3,"🔎 Caça ao Tesouro completa"); } };
+   area.querySelectorAll("[data-tesouro]").forEach(c=>c.onchange=atualizar); atualizar();
+   $("tesouroNova").onclick=()=>JOGOS_FAMILIA.tesouro(area); },
  historia(area){ jogoAreaHtml(area,"📝 História Maluca em Família",
    "<p>Cada um fala uma palavra sem saber a história. Preencham e leiam em voz alta!</p>"+
    ["Um animal","Uma comida","Um lugar","Uma cor","Um objeto","Um nome de pessoa"].map((r,i)=>"<label>"+r+"</label><input type='text' id='maluca"+i+"' maxlength='30'>").join("")+
@@ -1774,7 +1836,7 @@ const JOGOS_FAMILIA={
    "<div id='familiaArea'><p>Escolha um jogo acima para começar. 👆</p>"+placarHtml()+"</div>";
   tela.appendChild(famCard);
   famCard.querySelectorAll("[data-jogo]").forEach(b=>b.addEventListener("click",()=>{
-    clearInterval(quemTimer); JOGOS_FAMILIA[b.dataset.jogo]($("familiaArea")); }));
+    clearInterval(quemTimer); clearTimeout(mitoTimer); JOGOS_FAMILIA[b.dataset.jogo]($("familiaArea")); }));
 
   /* curiosidades: contador de aprendidas no cartão de histórias */
   const curioBtn=$("curioNovo");
@@ -1789,7 +1851,7 @@ const JOGOS_FAMILIA={
   setTimeout(()=>{ const conta=store.get("conta",null);
   if(conta&&conta.acessoAte){
     const vence=new Date(conta.acessoAte), dias=Math.ceil((vence-Date.now())/86400000);
-    if(dias<0&&PRO){ PRO=false; store.set("pro",false); aplicarPro();
+    if(dias<0&&PRO){ PRO=false; store.set("pro",false); aplicarPro(); renderFrases(); renderDiario();
       $("proStatus").textContent="⏰ Seu ano de acesso terminou em "+vence.toLocaleDateString("pt-BR")+". Renove por R$ 19,90 para o próximo voo — seu progresso e histórico continuam salvos."; }
     else if(dias<=30) $("proStatus").textContent="✅ Acesso completo até "+vence.toLocaleDateString("pt-BR")+" ("+dias+" dias). Renove por R$ 19,90 quando for voar de novo.";
   }
