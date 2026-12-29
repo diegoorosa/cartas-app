@@ -49,6 +49,8 @@ section.tela.ativa{display:block}
 .btn:disabled{opacity:.45}
 .tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--ceu);color:var(--azul);vertical-align:middle}
 .tag.pro{background:#ffe9b8;color:#8a5a00}
+.paywallBox{margin:14px 0;padding:16px;border:2px solid #f2c14e;border-radius:18px;background:linear-gradient(145deg,#fff8df,#fff);color:#17324a}
+.paywallBox h3{margin:0 0 8px}.paywallGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.paywallGrid div{background:#fff;border:1px solid #ead9a0;border-radius:14px;padding:12px}.paywallGrid ul{margin:6px 0 0;padding-left:18px}.paywallBox .btn{width:100%;justify-content:center}@media(max-width:560px){.paywallGrid{grid-template-columns:1fr}}
 .status{font-weight:700;min-height:22px}
 select,input[type=text],input[type=number],textarea{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;padding:12px;font-size:16px;border:2px solid var(--borda);border-radius:12px;margin:4px 0 10px;font-family:inherit}
 label{font-weight:700;font-size:14px}
@@ -656,6 +658,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
       <span class="seta" aria-hidden="true">›</span>
     </button>
   </div>
+  <div class="paywallBox" id="paywallHome"><h3>🎮 Grátis para conhecer · ⭐ Completo para o voo inteiro</h3><div class="paywallGrid"><div><b>Grátis</b><ul><li>Amostra dos jogos: fases 1–5</li><li>Milhão curto (5 perguntas) e 3 jogos em família</li><li>Reflexos e Adivinhe: 3 partidas/dia</li><li>Ferramentas básicas: checklist, 8 frases, dólar/euro, 3 fusos, diário (3)</li><li>Amostra offline neste aparelho</li></ul></div><div><b>⭐ Completo — R$ 19,90/ano</b><ul><li>Todas as 374 fases e níveis difíceis</li><li>Todos os jogos em família + Milhão até R$ 1 milhão</li><li>Partidas ilimitadas, 30 frases e diário ilimitado</li><li>Todas as ferramentas: 30 frases, medidas, gorjeta, acompanhador, diário ilimitado</li><li>Offline total em 2 aparelhos + sincronização</li></ul></div></div><button class="btn sol" type="button" data-ir="pro">⭐ Liberar o Completo por R$ 19,90</button></div>
   <p class="homeNota">Outras opções acima. Comprou? Entre na conta e depois toque em “Pronto pra voar” em cada aparelho que vai viajar.</p>
 </section>
 
@@ -721,14 +724,14 @@ section.tela.ativa{animation:telaEntra .28s ease both}
   </div>
 
 <div class="cartao">
-<h2>🎯 Desafio dos Reflexos <span class="tag">novo · grátis</span></h2>
+<h2>🎯 Desafio dos Reflexos <span class="tag" id="tagReflexo">grátis: 3 tentativas/dia</span></h2>
 <p>Toque para começar, espere ficar <b>verde</b> e toque o mais rápido que conseguir. Quem da família tem o reflexo mais rápido?</p>
 <button class="reflexoArea" id="reflexoArea" type="button">Toque para começar</button>
 <div class="placarMini"><span id="reflexoUltimo">Último: —</span><span id="reflexoRecorde">Recorde neste aparelho: —</span></div>
 <p class="status" id="reflexoStatus" aria-live="polite"></p>
 </div>
 <div class="cartao">
-<h2>🔢 Adivinhe o Número <span class="tag">novo · grátis</span></h2>
+<h2>🔢 Adivinhe o Número <span class="tag" id="tagNumero">grátis: 3 partidas/dia</span></h2>
 <p>Pensei num número de <b>1 a 100</b>. Tente adivinhar — eu digo se é maior ou menor. Em quantas tentativas você acerta?</p>
 <div class="numPalpite">
 <input type="number" inputmode="numeric" id="numPalpite" min="1" max="100" placeholder="Seu palpite (1 a 100)">
@@ -743,7 +746,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
 <section class="tela" id="tela-ferramentas">
   <div class="cabecalhoTela"><h2>🧰 Ferramentas da viagem</h2><p>Toque numa ferramenta para abrir. Tudo funciona sem internet.</p></div>
   <div class="cartao">
-    <h2>✅ Checklist da Viagem</h2>
+    <h2>✅ Checklist da Viagem <span class="tag">grátis: básico + 5 itens seus</span></h2>
     <p>Marque o que já está na mala. Fica salvo no aparelho, sem internet.</p>
     <progress id="chkProg" max="100" value="0"></progress>
     <p class="status" id="chkStatus" aria-live="polite"></p>
@@ -763,16 +766,16 @@ section.tela.ativa{animation:telaEntra .28s ease both}
   </div>
 
   <div class="cartao">
-    <h2>💱 Conversor Manual</h2>
+    <h2>💱 Conversor Manual <span class="tag">grátis: dólar/euro</span></h2>
     <p>Sem internet, você digita a cotação do dia (do banco ou da casa de câmbio) e converte na hora.</p>
     <label for="convMoeda">Moeda</label>
     <select id="convMoeda">
       <option value="USD">Dólar (US$)</option>
       <option value="EUR">Euro (€)</option>
-      <option value="GBP">Libra (£)</option>
-      <option value="ARS">Peso argentino</option>
-      <option value="CLP">Peso chileno</option>
-      <option value="UYU">Peso uruguaio</option>
+      <option value="GBP">Libra (£) ⭐</option>
+      <option value="ARS">Peso argentino ⭐</option>
+      <option value="CLP">Peso chileno ⭐</option>
+      <option value="UYU">Peso uruguaio ⭐</option>
     </select>
     <div class="linha">
       <div><label>1 moeda = R$</label><input type="number" inputmode="decimal" id="convTaxa" step="0.0001" min="0" placeholder="ex.: 5,40"></div>
@@ -780,7 +783,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
     </div>
     <p class="resultado" id="convResultado">—</p>
     <hr>
-    <label>Converter medidas</label>
+    <label>Converter medidas ⭐ Completo</label>
     <div class="linha">
       <select id="medTipo">
         <option value="c_f">°C → °F</option><option value="f_c">°F → °C</option>
@@ -794,7 +797,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
   </div>
 
   <div class="cartao">
-    <h2>🕐 Fuso Horário</h2>
+    <h2>🕐 Fuso Horário <span class="tag">grátis: 3 destinos</span></h2>
     <p>Que horas são no destino agora — calculado no aparelho, sem internet.</p>
     <label for="fusoCidade">Cidade de destino</label>
     <select id="fusoCidade"></select>
@@ -813,7 +816,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
   </div>
 
 <div class="cartao">
-<h2>🧮 Gorjeta e Rateio <span class="tag">novo · grátis</span></h2>
+<h2>🧮 Gorjeta e Rateio <span class="tag pro">⭐ Completo</span></h2>
 <p>No restaurante do destino: informe a conta, a gorjeta e quantas pessoas dividem. Calcula na hora, sem internet.</p>
 <label for="gorjValor">Valor da conta</label>
 <input type="number" inputmode="decimal" id="gorjValor" step="0.01" min="0" placeholder="ex.: 120">
@@ -870,10 +873,10 @@ section.tela.ativa{animation:telaEntra .28s ease both}
     <p>Uma conta para a família em <b>2 aparelhos no total</b> — por exemplo, o celular da mãe e o do pai. <b>PC, celular e tablet contam igual:</b> cada login ativa 1 aparelho e ocupa 1 das 2 vagas. Não são 2 usuários simultâneos ilimitados, são <b>2 aparelhos vinculados</b>.</p>
     <div class="avisoAparelhos" role="note"><b>⚠️ Antes de comprar e entrar — cuidado:</b> logou, já contou 1 dos 2 aparelhos. <b>Pode logar no PC se é ele que vai usar no avião</b> — aí ele ocupa 1 vaga, tudo certo. Mas se o uso será no celular/tablet da família, <b>não faça login no PC</b> só para testar, senão o PC gasta 1 das 2 vagas. Compre onde quiser; entre só nos aparelhos que vão voar. Trocou de aparelho? Desvincule o antigo na aba Conta para liberar a vaga.</div>
     <ul>
-      <li>Mais de 370 fases: memória, caça-palavras, quebra-cabeça, quiz, labirinto com 100 fases e Jogo do Milhão em Família por idade</li>
-      <li>12 desenhos, 12 histórias, 40 curiosidades, Quem Sou Eu, mímica, forca, jogo da velha, caça ao tesouro e mais — para todas as idades</li>
+      <li><b>Sem limite da amostra grátis:</b> mais de 370 fases: memória, caça-palavras, quebra-cabeça, quiz, labirinto com 100 fases e Jogo do Milhão em Família por idade</li>
+      <li>12 desenhos, 12 histórias, 40 curiosidades e <b>todos os 8 jogos em família</b> (no grátis são 3) — para todas as idades</li><li>Reflexos, Adivinhe o Número e curiosidades <b>sem limite diário</b>; acompanhador de voo salvo offline</li>
       <li>Progresso salvo no aparelho e sincronizado entre mãe e pai quando houver internet</li>
-      <li>30 frases EN/ES, diário ilimitado com exportação</li>
+      <li>Todas as ferramentas sem limite: checklist ilimitado, 30 frases EN/ES, todas as moedas + medidas, todos os fusos, gorjeta/rateio, acompanhador e diário ilimitado com exportação</li>
       <li>Acesso por 1 ano, jogos atualizados e 2 aparelhos no total por conta (PC, celular ou tablet); renovação de R$ 19,90 no próximo voo</li>
     </ul>
   </div>
@@ -1085,6 +1088,14 @@ const store = {
   set(k, v){ try{ localStorage.setItem("voo_"+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 let PRO = store.get("pro", false);
+// Migração: selo baixado no grátis vira "amostra offline", nunca Completo.
+if(!PRO && store.get("prontoPraVoar",false)){ store.set("amostraOffline",true); store.set("prontoPraVoar",false); }
+function usoAmostra(){ const hoje=new Date().toISOString().slice(0,10); let u=store.get("amostraUso",null);
+  if(!u||u.data!==hoje){ u={data:hoje}; store.set("amostraUso",u); } return u; }
+function podeAmostra(chave,limite,nome){ if(PRO) return true; const u=usoAmostra();
+  if((u[chave]||0)>=limite){ precisaPro(nome+" sem limite diário"); return false; }
+  u[chave]=(u[chave]||0)+1; store.set("amostraUso",u); return true; }
+function restantesAmostra(chave,limite){ if(PRO) return Infinity; return Math.max(0,limite-(usoAmostra()[chave]||0)); }
 let promptInstalar = null; let instaladoNestaSessao = false;
 function dizerPro(msg){
   $("proStatus").textContent = msg;
@@ -1106,9 +1117,10 @@ function atualizarCTA(){
     d.textContent="Completo baixado neste aparelho, funciona no modo avião";
     nota.textContent="Bom voo! No avião, abra pelo ícone ✈️ da tela inicial.";
   } else { ctaDestino="jogos";
-    t.textContent="🎮 Jogar grátis agora";
-    d.textContent="Comece sem conta e sem pagar nada";
-    nota.textContent="Comprou o Completo? Toque em “Já comprei — Entrar” abaixo e depois baixe tudo.";
+    const amostra=!!store.get("amostraOffline",false);
+    t.textContent=amostra?"🎮 Jogar a amostra grátis":"🎮 Jogar grátis agora";
+    d.textContent=amostra?"Amostra baixada neste aparelho · fases 1–5 e limites diários":"Amostra sem conta: fases 1–5 e partidas limitadas";
+    nota.textContent="Para o voo inteiro sem limites, libere o Completo abaixo. Já comprou? Toque em “Já comprei — Entrar”.";
   }
   try{ atualizarPassosVoar(); }catch(e){}
 }
@@ -1122,8 +1134,8 @@ function atualizarPassosVoar(){
   p3.classList.toggle("feito",pronto); $("nPasso3").textContent=pronto?"✓":"3"; $("nPasso3").classList.toggle("feito",pronto);
   [p1,p2,p3].forEach(p=>p.classList.remove("atual"));
   const atual=!PRO?p1:(!inst.instalado?p2:p3); atual.classList.add("atual");
-  const bt=$("btnTestarJogos"); if(bt) bt.hidden=!pronto;
-  const bb=$("btnBaixarTudo"); if(bb && pronto) bb.textContent="⬇️ Baixar de novo (atualizar)";
+  const bt=$("btnTestarJogos"); if(bt) bt.hidden=!(PRO?pronto:store.get("amostraOffline",false));
+  const bb=$("btnBaixarTudo"); if(bb) bb.textContent=PRO?(pronto?"⬇️ Baixar de novo (atualizar)":"⬇️ Baixar tudo agora"):(store.get("amostraOffline",false)?"⬇️ Atualizar amostra offline":"⬇️ Baixar amostra offline grátis");
 }
 function aplicarPro(){
   $("badgePro").textContent = PRO ? "⭐ versão completa" : "versão grátis";
@@ -1132,7 +1144,7 @@ function aplicarPro(){
     const hs=$("homeStatus");
     if(hs){ hs.className="homeStatus"+(PRO?(pronto?" ok":" alerta"):"");
       hs.textContent=PRO?(pronto?"✅ Completo ativo · Pronto pra voar neste aparelho":"⭐ Completo ativo · ⚠️ falta baixar tudo em “Pronto pra voar”"):""; }
-    const cc=$("caminhoComprar"); if(cc) cc.hidden=!!PRO;
+    const cc=$("caminhoComprar"); if(cc) cc.hidden=!!PRO; const ph=$("paywallHome"); if(ph) ph.hidden=!!PRO;
     const jd=$("caminhoJogarDesc"); if(jd) jd.textContent=PRO?"Todas as 374 fases liberadas neste aparelho":"Comece agora, sem conta e sem pagar nada";
     const et=$("caminhoEntrarTitulo"); if(et) et.textContent=PRO?"Minha conta":"Já comprei — Entrar";
     const ed=$("caminhoEntrarDesc"); if(ed) ed.textContent=PRO?"Aparelhos vinculados, progresso e sessão":"Login com o e-mail e a senha da compra";
@@ -1148,6 +1160,9 @@ function aplicarPro(){
   ["tagMem","tagCor","tagCp","tagQc","tagQuiz","tagFrases","tagDiario"].forEach((id,i)=>{ const el=$(id); if(el) el.textContent=tags[i]; });
   try{ if(typeof atualizarSeletoresNivel==="function") atualizarSeletoresNivel(); }catch(e){}
   const tagMilhao=document.querySelector("#cartaoMilhao .tag.pro"); if(tagMilhao) tagMilhao.hidden=!!PRO;
+  document.querySelectorAll("#cartaoFamilia .tag.pro,#cartaoVoo .tag.pro").forEach(el=>el.hidden=!!PRO);
+  const tr=$("tagReflexo"); if(tr) tr.textContent=PRO?"⭐ ilimitado":"grátis: 3 tentativas/dia";
+  const tn=$("tagNumero"); if(tn) tn.textContent=PRO?"⭐ ilimitado":"grátis: 3 partidas/dia";
   // desc dos tiles acompanha a tag do cartão (pós-login não fica "grátis: ...")
   try{
     const cartoes=[...document.querySelectorAll("#tela-jogos > .cartao")].filter(c=>c.querySelector("h2"));
@@ -1159,8 +1174,8 @@ function aplicarPro(){
 }
 function precisaPro(oQue){
   if(PRO) return false;
-  alert("⭐ " + oQue + " faz parte da versão completa.\n\nR$ 19,90 por 1 ano de acesso, jogos atualizados e até 2 aparelhos por conta. Renove no próximo voo. Desbloqueie na aba ⭐ Completo.");
-  trocarTela("pro");
+  const ir=confirm("⭐ " + oQue + " faz parte do Completo.\n\nNo grátis você continua com a amostra (fases 1–5 e partidas limitadas). O Completo libera tudo por R$ 19,90/ano em 2 aparelhos.\n\nQuer ver como liberar?");
+  if(ir) trocarTela("pro");
   return true;
 }
 
@@ -1515,7 +1530,7 @@ $("btnOlhoSenha").addEventListener("click",()=>{
   campo.focus();
 });
 function sairDaConta(mensagem){
-  PRO=false; store.set("pro",false); store.set("conta",null); store.set("prontoPraVoar",false);
+  if(store.get("prontoPraVoar",false)) store.set("amostraOffline",true); PRO=false; store.set("pro",false); store.set("conta",null); store.set("prontoPraVoar",false);
   aplicarPro(); aplicarConta(); renderFrases(); renderDiario(); atualizarSelo();
   dizerPro(mensagem);
 }
@@ -1525,12 +1540,19 @@ $("btnSair").addEventListener("click",()=>{ if(!confirm("Sair da conta neste apa
 /* ============ baixar tudo / selo pronto pra voar ============ */
 const ARQUIVOS_APP=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.svg","./icon-512.svg","./icon-maskable-512.svg"];
 function atualizarSelo(){
-  const ok=store.get("prontoPraVoar",false);
+  const ok=PRO && store.get("prontoPraVoar",false);
+  const amostra=!PRO && store.get("amostraOffline",false);
   try{ renderConta(); }catch(e){}
-  $("seloPronto").classList.toggle("ok",!!ok);
-  if(ok){ $("baixarStatus").textContent="✅ 100% — tudo baixado e conferido neste aparelho. Teste no modo avião!"; const pr=$("baixarProgresso"); if(pr){pr.hidden=false;pr.value=100;} }
-  const av=$("avisoNaoPronto"); if(av) av.hidden=!!ok;
-  try{ atualizarPassosVoar(); }catch(e){}
+  const selo=$("seloPronto"); selo.classList.toggle("ok",!!(ok||amostra));
+  selo.innerHTML=ok?"✅ PRONTO PRA VOAR!<br><small>Completo baixado neste aparelho. Teste agora: ligue o modo avião, feche e reabra pelo ícone ✈️.</small>"
+    :amostra?"🎮 AMOSTRA OFFLINE PRONTA<br><small>Você pode testar fases 1–5 sem internet. Para todas as fases e partidas sem limite no voo, libere o Completo e baixe tudo.</small>"
+    :"✅ PRONTO PRA VOAR!<br><small>Tudo baixado neste aparelho. Teste agora: ligue o modo avião, feche e reabra pelo ícone ✈️.</small>";
+  if(ok||amostra){ $("baixarStatus").textContent=ok?"✅ 100% — Completo baixado e conferido neste aparelho. Teste no modo avião!":"🎮 Amostra offline baixada. O Completo libera o offline total (374 fases, sem limites)."; const pr=$("baixarProgresso"); if(pr){pr.hidden=false;pr.value=100;} }
+  if(!ok&&!amostra){ $("baixarStatus").textContent=""; const pr0=$("baixarProgresso"); if(pr0){pr0.hidden=true;pr0.value=0;} }
+  const av=$("avisoNaoPronto"); if(av){ av.hidden=!!ok;
+    if(amostra) av.innerHTML="🎮 <b>Amostra pronta, Completo ainda não.</b> Sem internet você joga a amostra; para o voo inteiro sem limites, libere o Completo com internet e baixe tudo.";
+    else if(!ok) av.innerHTML=PRO?"⚠️ <b>Ainda não está pronto pra voar.</b> Baixe tudo (com internet) e só considere pronto quando aparecer o selo verde ✅ PRONTO PRA VOAR.":"🎮 <b>Amostra ainda não baixada.</b> Baixe a amostra grátis para testar offline; o selo ✅ PRONTO PRA VOAR é do Completo."; }
+  try{ atualizarPassosVoar(); atualizarCTA(); }catch(e){}
 }
 function tipoEsperadoApp(arq){
   if(arq.endsWith(".webmanifest")) return ["application/manifest+json","application/json"];
@@ -1556,7 +1578,7 @@ async function baixarTudoAgora(){
       await Promise.race([navigator.serviceWorker.ready,
         new Promise(r=>setTimeout(r,3000))]);
     }
-    const cache=await caches.open("voo-divertido-v19"); // manter igual ao CACHE do sw.js
+    const cache=await caches.open("voo-divertido-v20"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{
@@ -1581,7 +1603,7 @@ async function baixarTudoAgora(){
       if(guardado&&tipoEsperadoApp(a).some(t=>(guardado.headers.get("content-type")||"").toLowerCase().includes(t))) essOk++;
     }
     if(essOk>=essenciais.length-1 && essOk>=3){
-      store.set("prontoPraVoar",true);
+      if(PRO) store.set("prontoPraVoar",true); else store.set("amostraOffline",true);
       if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
       atualizarSelo(); badgeRede();
     } else {
@@ -1589,10 +1611,9 @@ async function baixarTudoAgora(){
       st.textContent="⚠️ Baixou "+conferidos+" de "+ARQUIVOS_APP.length+" partes válidas. Conecte-se a um Wi-Fi bom e toque de novo.";
     }
   }catch(e){ prog.value=0; st.textContent="⚠️ Não consegui baixar agora. Verifique a internet e tente de novo."; }
-  finally{ baixandoTudo=false; btnB.disabled=false; const jaPronto=!!store.get("prontoPraVoar",false);
-    if(!jaPronto) btnB.textContent="⬇️ Baixar tudo agora";
-    const avF=$("avisoNaoPronto"); if(avF){ avF.hidden=jaPronto;
-      if(!jaPronto) avF.innerHTML="⚠️ <b>Ainda não está pronto pra voar.</b> Baixe tudo (com internet) e só considere pronto quando aparecer o selo verde ✅ PRONTO PRA VOAR."; }
+  finally{ baixandoTudo=false; btnB.disabled=false; const jaPronto=!!(PRO?store.get("prontoPraVoar",false):store.get("amostraOffline",false));
+    if(!jaPronto) btnB.textContent=PRO?"⬇️ Baixar tudo agora":"⬇️ Baixar amostra offline grátis";
+    try{atualizarSelo();}catch(e){}
     try{atualizarCTA();}catch(e){} }
 }
 $("btnBaixarTudo").addEventListener("click", baixarTudoAgora);
@@ -1955,7 +1976,8 @@ function chkRender(){
 }
 $("chkAdd").addEventListener("click", ()=>{
   const t=$("chkNovo").value.trim(); if(!t) return;
-  chk.push({t, feito:false}); $("chkNovo").value=""; store.set("checklist",chk); chkRender();
+  if(!PRO && chk.filter(x=>x.custom).length>=5){ precisaPro("Checklist com itens personalizados ilimitados"); return; }
+  chk.push({t, feito:false, custom:true}); $("chkNovo").value=""; store.set("checklist",chk); chkRender();
 });
 $("chkReset").addEventListener("click", ()=>{ if(!confirm("Desmarcar todos os itens da mala?"))return; chk.forEach(x=>x.feito=false); store.set("checklist",chk); chkRender(); });
 chkRender();
@@ -2045,7 +2067,7 @@ function convRender(){
   store.set("taxa_"+$("convMoeda").value, $("convTaxa").value);
 }
 ["convTaxa","convValor"].forEach(id=>$(id).addEventListener("input", convRender));
-$("convMoeda").addEventListener("change", ()=>{ $("convTaxa").value=store.get("taxa_"+$("convMoeda").value,""); convRender(); });
+$("convMoeda").addEventListener("change", ()=>{ if(!PRO && !["USD","EUR"].includes($("convMoeda").value)){ $("convMoeda").value="USD"; precisaPro("Todas as moedas do conversor"); return; } $("convTaxa").value=store.get("taxa_"+$("convMoeda").value,""); convRender(); });
 $("convTaxa").value=store.get("taxa_USD","");
 const MED={c_f:v=>[v*9/5+32,"°F"],f_c:v=>[(v-32)*5/9,"°C"],km_mi:v=>[v*0.621371,"milhas"],mi_km:v=>[v*1.60934,"km"],
   kg_lb:v=>[v*2.20462,"libras"],lb_kg:v=>[v*0.453592,"kg"],l_gal:v=>[v*0.264172,"galões"],gal_l:v=>[v*3.78541,"litros"]};
@@ -2055,8 +2077,9 @@ function medRender(){
   const [num,un]=MED[$("medTipo").value](v);
   $("medResultado").textContent=num.toLocaleString("pt-BR",{maximumFractionDigits:2})+" "+un;
 }
-$("medValor").addEventListener("input", medRender);
-$("medTipo").addEventListener("change", medRender);
+function medGate(){ if(!PRO){ $("medResultado").textContent="⭐ Conversor de medidas no Completo"; precisaPro("O conversor de medidas"); return true; } return false; }
+$("medValor").addEventListener("input", ()=>{ if(!medGate()) medRender(); });
+$("medTipo").addEventListener("change", ()=>{ if(!medGate()) medRender(); });
 
 /* ============ fuso horário ============ */
 const CIDADES=[["Nova York","America/New_York"],["Orlando / Miami","America/New_York"],["Los Angeles","America/Los_Angeles"],
@@ -2064,7 +2087,7 @@ const CIDADES=[["Nova York","America/New_York"],["Orlando / Miami","America/New_
  ["Buenos Aires","America/Argentina/Buenos_Aires"],["Santiago","America/Santiago"],["Montevidéu","America/Montevideo"],
  ["Cidade do México","America/Mexico_City"],["Cancún","America/Cancun"],["Tóquio","Asia/Tokyo"],["Sydney","Australia/Sydney"]];
 CIDADES.forEach(([nome,tz])=>{
-  const o=document.createElement("option"); o.value=tz; o.textContent=nome; $("fusoCidade").appendChild(o);
+  const o=document.createElement("option"); o.value=tz; o.textContent=nome+(CIDADES.indexOf(CIDADES.find(c=>c[0]===nome))>=3?" ⭐":""); $("fusoCidade").appendChild(o);
 });
 function fusoRender(){
   const tz=$("fusoCidade").value, agora=new Date();
@@ -2080,7 +2103,7 @@ function fusoRender(){
       "Diferença: "+(difH>0?"+":"")+difH.toLocaleString("pt-BR",{maximumFractionDigits:1})+" h"+diaTxt;
   }catch(e){ $("fusoResultado").textContent="—"; }
 }
-$("fusoCidade").addEventListener("change", fusoRender);
+$("fusoCidade").addEventListener("change", ()=>{ if(!PRO && $("fusoCidade").selectedIndex>=3){ $("fusoCidade").selectedIndex=0; precisaPro("Todos os destinos do fuso horário"); } fusoRender(); });
 fusoRender(); setInterval(()=>{ if(!document.hidden) fusoRender(); }, 30000);
 
 /* ============ diário ============ */
@@ -2601,7 +2624,7 @@ function historiaRender(nivel){
   tela.appendChild(histCard);
   const mostrarCurio=()=>{ const todos=[...CURIOSIDADES,...DESAFIOS];
     curioIdx=(curioIdx+1+Math.floor(Math.random()*7))%todos.length; $("curioTexto").textContent=todos[curioIdx]; };
-  $("curioNovo").addEventListener("click",mostrarCurio); mostrarCurio();
+  $("curioNovo").addEventListener("click",()=>{ if(!podeAmostra("curiosidades",5,"Curiosidades e desafios")) return; mostrarCurio(); }); mostrarCurio();
   $("histOuvir").addEventListener("click",()=>falar($("histTitulo").textContent+". "+$("histTexto").textContent,"pt-BR",$("histOuvir")));
   $("histLida").addEventListener("click",()=>{ registrarConclusao("historias",historiaAtual,3); historiaRender(historiaAtual); });
 
@@ -2715,7 +2738,7 @@ function vooRender(){
   const tela=$("tela-ferramentas"); if(!tela)return;
   const card=document.createElement("div"); card.className="cartao"; card.id="cartaoVoo";
   const opcoes=AEROPORTOS.map(a=>'<option value="'+a[0]+'">'+a[0]+" — "+a[1]+"</option>").join("");
-  card.innerHTML='<h2>✈️ Acompanhador de Voo (offline)</h2>'+
+  card.innerHTML='<h2>✈️ Acompanhador de Voo (offline) <span class="tag pro">⭐ Completo</span></h2>'+
    '<p class="aviso">⚠️ <b>Antes do voo, abra o app com internet</b> para entrar na conta, baixar tudo e <b>salvar/sincronizar o histórico</b>. Depois, no modo avião, o acompanhador e os jogos funcionam sem internet.</p>'+
    '<div class="linha"><div><label>Origem</label><select id="vooOrigem">'+opcoes+'</select></div>'+
    '<div><label>Destino</label><select id="vooDestino">'+opcoes+'</select></div></div>'+
@@ -2735,6 +2758,7 @@ function vooRender(){
   $("vooTrocar").addEventListener("click",()=>{ const o=$("vooOrigem").value;
     $("vooOrigem").value=$("vooDestino").value; $("vooDestino").value=o; });
   $("vooSalvar").addEventListener("click",()=>{
+    if(precisaPro("O acompanhador de voo salvo offline")) return;
     const origem=$("vooOrigem").value,destino=$("vooDestino").value;
     if(origem===destino){ $("vooStatus").textContent="⚠️ Origem e destino são o mesmo aeroporto."; return; }
     const partida=$("vooPartida").value?new Date($("vooPartida").value):new Date();
@@ -3049,13 +3073,16 @@ const JOGOS_FAMILIA={
    "<option value='pequenos'>🧸 4 a 6 anos</option><option value='criancas' selected>🎒 7 a 9 anos</option>"+
    "<option value='pre'>🚀 10 a 12 anos</option><option value='adultos'>🎓 13 anos + adultos</option></select>"+
    "<div class='familiaMenu'>"+
-   "<button class='btn' data-jogo='quem'>🙈 Quem Sou Eu?</button><button class='btn' data-jogo='mimica'>🎭 Mímica</button>"+
+   "<button class='btn' data-jogo='quem'>🙈 Quem Sou Eu?</button><button class='btn' data-jogo='mimica'>🎭 Mímica ⭐</button>"+
    "<button class='btn' data-jogo='forca'>🔤 Forca</button><button class='btn' data-jogo='velha'>⭕ Jogo da Velha</button>"+
-   "<button class='btn' data-jogo='tabuada'>⚡ Tabuada Relâmpago</button><button class='btn' data-jogo='tesouro'>🔎 Caça ao Tesouro</button>"+
-   "<button class='btn' data-jogo='historia'>📝 História Maluca</button><button class='btn' data-jogo='mito'>🤔 Verdadeiro ou Mito</button></div>"+
+   "<button class='btn' data-jogo='tabuada'>⚡ Tabuada Relâmpago ⭐</button><button class='btn' data-jogo='tesouro'>🔎 Caça ao Tesouro ⭐</button>"+
+   "<button class='btn' data-jogo='historia'>📝 História Maluca ⭐</button><button class='btn' data-jogo='mito'>🤔 Verdadeiro ou Mito ⭐</button></div>"+
+   "<p class='tag pro'>Grátis: Quem Sou Eu, Forca e Jogo da Velha · Completo: todos os 8 jogos em família ⭐</p>"+
    "<div id='familiaArea'><p>Escolha um jogo acima para começar. 👆</p>"+placarHtml()+"</div>";
   tela.appendChild(famCard);
   famCard.querySelectorAll("[data-jogo]").forEach(b=>b.addEventListener("click",()=>{
+    const livres=["quem","forca","velha"];
+    if(!PRO && !livres.includes(b.dataset.jogo)){ precisaPro("Todos os jogos em família"); return; }
     clearInterval(quemTimer); clearTimeout(mitoTimer); clearTimeout(tabTimer); tabSeq++;
     JOGOS_FAMILIA[b.dataset.jogo]($("familiaArea")); }));
 
@@ -3300,6 +3327,9 @@ var D={
 "todas as idades":["all ages","todas las edades"],
 "individual ou em grupo":["solo or in a group","individual o en grupo"],
 "novo · grátis":["new · free","nuevo · gratis"],
+"grátis: 3 tentativas/dia":["free: 3 tries/day","gratis: 3 intentos/día"],
+"grátis: 3 partidas/dia":["free: 3 games/day","gratis: 3 partidas/día"],
+"ferramenta grátis":["free tool","herramienta gratis"],
 "Novo jogo":["New game","Nuevo juego"],"Limpar":["Clear","Limpiar"],
 "Embaralhar":["Shuffle","Mezclar"],"Começar o quiz":["Start the quiz","Empezar el quiz"],
 "Ache os pares iguais. Toque em duas cartas.":["Find the matching pairs. Tap two cards.","Encuentra las parejas iguales. Toca dos cartas."],
@@ -3518,6 +3548,7 @@ document.addEventListener("click",function(e){if(e.target.closest&&e.target.clos
 if($("reflexoArea"))$("reflexoArea").addEventListener("click",function(){
   var st=$("reflexoStatus");
   if(reflexo.estado==="parado"){
+    if(typeof podeAmostra==="function" && !podeAmostra("reflexo",3,"Desafio dos Reflexos")){ st.textContent="⭐ Limite da amostra de hoje atingido (3 tentativas). No Completo é ilimitado."; return; }
     reflexo.estado="esperando"; st.textContent=""; reflexoRender();
     reflexo.timer=setTimeout(function(){
       reflexo.estado="agora"; reflexo.inicio=performance.now(); reflexoRender();
@@ -3539,7 +3570,7 @@ if($("reflexoArea"))$("reflexoArea").addEventListener("click",function(){
 });
 
 /* ===== Adivinhe o Número ===== */
-var num={alvo:1+Math.floor(Math.random()*100),tentativas:0,acertou:false,
+var num={alvo:1+Math.floor(Math.random()*100),tentativas:0,acertou:false,contou:false,
   recorde:(function(){try{return JSON.parse(localStorage.getItem("voo_numRecorde")||"null");}catch(e){return null;}})()};
 function numRender(){
   if(!$("numTentativas"))return;
@@ -3551,6 +3582,7 @@ function numTentar(){
   var v=parseInt(inp.value,10);
   if(num.acertou){st.textContent=t("Você já acertou! Toque em Novo número.","You already got it! Tap New number.","¡Ya acertaste! Toca Nuevo número.");return;}
   if(!v||v<1||v>100){st.textContent=t("Digite um número de 1 a 100.","Type a number from 1 to 100.","Escribe un número del 1 al 100.");return;}
+  if(!num.contou){ if(typeof podeAmostra==="function" && !podeAmostra("numero",3,"Adivinhe o Número")){ st.textContent="⭐ Limite da amostra de hoje atingido (3 partidas). No Completo é ilimitado."; return; } num.contou=true; }
   num.tentativas++;
   if(v===num.alvo){
     num.acertou=true;
@@ -3566,7 +3598,7 @@ function numTentar(){
 if($("numTentar"))$("numTentar").addEventListener("click",numTentar);
 if($("numPalpite"))$("numPalpite").addEventListener("keydown",function(e){if(e.key==="Enter")numTentar();});
 if($("numNovo"))$("numNovo").addEventListener("click",function(){
-  num.alvo=1+Math.floor(Math.random()*100); num.tentativas=0; num.acertou=false;
+  num.alvo=1+Math.floor(Math.random()*100); num.tentativas=0; num.acertou=false; num.contou=false;
   $("numStatus").textContent=t("Novo número pensado, de 1 a 100. Boa sorte!","New number picked, from 1 to 100. Good luck!","Nuevo número pensado, del 1 al 100. ¡Suerte!");
   numRender();
 });
@@ -3575,6 +3607,7 @@ if($("numNovo"))$("numNovo").addEventListener("click",function(){
 function moeda(v){return v.toLocaleString(idioma==="en"?"en-US":idioma==="es"?"es-ES":"pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function gorjRender(){
   var res=$("gorjResultado"), det=$("gorjDetalhe"); if(!res)return;
+  if(typeof PRO!=="undefined" && !PRO){ res.textContent="⭐ No Completo"; det.textContent="Gorjeta e rateio fazem parte do Completo. No grátis você já tem checklist, frases, conversor dólar/euro e fuso de 3 destinos."; return; }
   var valor=parseFloat(($("gorjValor").value||"").replace(",","."));
   var pct=parseFloat($("gorjPct").value)||0;
   var pessoas=Math.max(1,Math.min(50,parseInt($("gorjPessoas").value,10)||1));
@@ -3584,7 +3617,7 @@ function gorjRender(){
   det.textContent=t("Conta ","Bill ","Cuenta ")+moeda(valor)+" + "+t("gorjeta ","tip ","propina ")+moeda(gorjeta)+" ("+pct+"%) = "+t("total ","total ","total ")+moeda(total)+" ÷ "+pessoas+" "+t("pessoa(s)","person/people","persona(s)")+".";
 }
 ["gorjValor","gorjPct","gorjPessoas"].forEach(function(id){
-  var el=$(id); if(el){el.addEventListener("input",gorjRender);el.addEventListener("change",gorjRender);}
+  var el=$(id); if(el){el.addEventListener("input",gorjRender);el.addEventListener("change",function(){ if(typeof PRO!=="undefined"&&!PRO&&typeof precisaPro==="function")precisaPro("Gorjeta e rateio"); gorjRender(); });}
 });
 function renderNovos(){reflexoRender();numRender();gorjRender();}
 aplicar(); renderNovos();
