@@ -529,6 +529,38 @@ section.tela.ativa{animation:telaEntra .28s ease both}
 .pagCentro{text-align:center}
 @media(prefers-color-scheme:dark){.pagTabs button[aria-selected="true"]{background:#143a59;color:#bfe2f7}
  .pagSeguro{color:#9ec0d9}}
+
+/* ===== FLUXO CLARO 28/12: 1 CTA principal + Pronto pra voar em 3 passos ===== */
+.ctaPrincipal{display:block;width:100%;border:0;cursor:pointer;font-family:inherit;text-align:center;
+ padding:20px 18px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#0d7a5f,#10b3a3);
+ box-shadow:0 12px 28px rgba(7,59,110,.28);margin:14px 0 4px}
+.ctaPrincipal .ctaTitulo{display:block;font-size:23px;font-weight:900;line-height:1.15}
+.ctaPrincipal .ctaDesc{display:block;font-size:15px;font-weight:700;opacity:.96;margin-top:5px;line-height:1.35}
+.ctaPrincipal:active{transform:scale(.985)}
+.ctaPrincipal:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+.ctaNota{text-align:center;font-size:14px;font-weight:700;color:#39566e;margin:8px 6px 0}
+.caminhosSecundarios{display:grid;gap:8px;margin:14px 0 6px}
+.caminhosSecundarios .caminho{min-height:58px;padding:11px 14px;border-radius:16px;box-shadow:none;opacity:.97}
+.caminhosSecundarios .caminho .ico{width:40px;height:40px;font-size:21px;border-radius:12px}
+.caminhosSecundarios .caminho .titulo{font-size:16.5px}
+.caminhosSecundarios .caminho .desc{font-size:12.5px}
+.passoVoar{align-items:flex-start}
+.passoVoar .passoCorpo{flex:1;min-width:0}
+.passoVoar .passoCorpo b{font-size:17px}
+.passoVoar .passoDesc{display:block;font-size:14.5px;color:#39566e;margin-top:3px;line-height:1.4}
+.passoVoar .btnAcaoPasso{display:block;width:100%;justify-content:center;text-align:center;
+ margin-top:12px;padding:16px;font-size:18px;border-radius:16px}
+.passoVoar.atual{border-color:var(--verde);box-shadow:0 8px 22px rgba(7,59,110,.16)}
+.passoVoar .n.feito{background:var(--verde)}
+#baixarProgresso{width:100%;height:18px;margin:12px 0 4px;accent-color:#0d7a5f}
+#instalarStatus{font-weight:800}
+.cartaoInstalar.destacado{outline:4px solid var(--sol);outline-offset:2px}
+.setaCompartilhar{display:flex;align-items:center;gap:12px;background:#fff7e0;border:2px dashed #e8a400;
+ border-radius:16px;padding:14px;margin:12px 0;font-size:16px;font-weight:800;color:#5c4300}
+.setaCompartilhar .setaGrande{font-size:38px;line-height:1}
+@media(min-width:600px){.caminhosSecundarios{grid-template-columns:1fr 1fr}}
+@media(prefers-color-scheme:dark){.ctaNota{color:#b9d4e8}.passoVoar .passoDesc{color:#b9d4e8}
+ .setaCompartilhar{background:#3a2f10;color:#ffe9b0}}
 </style>
 </head>
 <body data-tela="inicio">
@@ -593,8 +625,13 @@ section.tela.ativa{animation:telaEntra .28s ease both}
 <!-- ================= JOGOS ================= -->
 <section class="tela ativa" id="tela-inicio" aria-label="Início do Voo Divertido">
   <p class="homeStatus" id="homeStatus" role="status"></p>
-  <div class="caminhos">
-    <button class="caminho jogar" type="button" data-ir="jogos">
+  <button class="ctaPrincipal" id="ctaPrincipal" type="button">
+    <span class="ctaTitulo" id="ctaPrincipalTitulo">🎮 Jogar grátis agora</span>
+    <span class="ctaDesc" id="ctaPrincipalDesc">Comece sem conta e sem pagar nada</span>
+  </button>
+  <p class="ctaNota" id="ctaPrincipalNota">Depois, em “Pronto pra voar”, você instala e baixa tudo para usar sem internet.</p>
+  <div class="caminhos caminhosSecundarios">
+    <button class="caminho jogar" type="button" data-ir="jogos" hidden>
       <span class="ico" aria-hidden="true">🎮</span>
       <span class="txt"><span class="titulo">Jogar grátis</span>
       <span class="desc" id="caminhoJogarDesc">Comece agora, sem conta e sem pagar nada</span></span>
@@ -619,7 +656,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
       <span class="seta" aria-hidden="true">›</span>
     </button>
   </div>
-  <p class="homeNota">Comprou? Entre na conta, depois toque em “Pronto pra voar” em cada aparelho que vai viajar.</p>
+  <p class="homeNota">Outras opções acima. Comprou? Entre na conta e depois toque em “Pronto pra voar” em cada aparelho que vai viajar.</p>
 </section>
 
 <section class="tela" id="tela-jogos">
@@ -898,14 +935,25 @@ section.tela.ativa{animation:telaEntra .28s ease both}
   <p>Faça em casa, com internet, em cada aparelho que vai viajar. Depois é só abrir no modo avião.</p></div>
   <p class="status" id="proStatusVoar" aria-live="polite"></p>
   <div class="passosVoar">
-    <div class="passoVoar" id="passoVoarLogin"><span class="n">1</span><span id="passoVoarLoginTexto"><b>Entre na conta</b> neste aparelho (se comprou o Completo).</span><button class="btn claro" id="btnPassoVoarEntrar" type="button" data-ir="conta">Entrar</button></div>
-    <div class="passoVoar"><span class="n">2</span><span><b>Instale na tela inicial</b> — passo a passo logo abaixo.</span></div>
-    <div class="passoVoar"><span class="n">3</span><span><b>Baixe tudo</b> e teste: modo avião ligado, feche e reabra o app.</span></div>
+    <div class="passoVoar" id="passoVoarLogin"><span class="n" id="nPasso1">1</span><div class="passoCorpo"><span id="passoVoarLoginTexto"><b>Entre na conta</b> neste aparelho (se comprou o Completo).</span>
+      <button class="btn verde btnAcaoPasso" id="btnPassoVoarEntrar" type="button" data-ir="conta">👤 Entrar na conta</button></div></div>
+    <div class="passoVoar" id="passoVoarInstalar"><span class="n" id="nPasso2">2</span><div class="passoCorpo"><b>Instale na tela inicial</b>
+      <span class="passoDesc" id="instalarDesc">Vira um ícone ✈️ junto dos outros apps. No iPhone é pelo botão Compartilhar do Safari — toque abaixo que eu mostro.</span>
+      <button class="btn verde btnAcaoPasso" id="btnInstalar" type="button">📲 Instalar neste aparelho — ver como</button>
+      <p class="status" id="instalarStatus" aria-live="polite"></p></div></div>
+    <div class="passoVoar" id="passoVoarBaixar"><span class="n" id="nPasso3">3</span><div class="passoCorpo"><b>Baixe tudo para o modo avião</b>
+      <span class="passoDesc">Guarda todos os jogos e ferramentas neste aparelho e confere um por um. Faça com internet, em casa.</span>
+      <p class="aviso" id="avisoNaoPronto" role="alert">⚠️ <b>Ainda não está pronto pra voar.</b> Baixe tudo (com internet) e só considere pronto quando aparecer o selo verde ✅ PRONTO PRA VOAR.</p>
+      <button class="btn verde btnAcaoPasso" id="btnBaixarTudo" type="button">⬇️ Baixar tudo agora</button>
+      <progress id="baixarProgresso" max="100" value="0" hidden aria-label="Progresso do download"></progress>
+      <p class="status" id="baixarStatus" aria-live="polite"></p>
+      <div class="selo" id="seloPronto">✅ PRONTO PRA VOAR!<br><small>Tudo baixado neste aparelho. Teste agora: ligue o modo avião, feche e reabra pelo ícone ✈️.</small></div>
+      <button class="btn claro btnAcaoPasso" id="btnTestarJogos" type="button" data-ir="jogos" hidden>🎮 Testar os jogos agora</button></div></div>
   </div>
-  <div class="cartao">
+  <div class="cartao cartaoInstalar" id="cartaoInstalar" hidden>
     <h2>📲 Passo a passo: colocar na tela inicial</h2>
     <p>Faça isso <b>em casa, com internet</b>, no celular da mãe e no do pai. Leva 1 minuto em cada um.</p>
-    <div id="instIOS"><h3>🍎 iPhone / iPad (Safari)</h3>
+    <div id="instIOS"><h3>🍎 iPhone / iPad (Safari)</h3><div class="setaCompartilhar"><span class="setaGrande" aria-hidden="true">⬆️</span><span>É o botão <b>Compartilhar</b>: quadrado com seta para cima, na barra de baixo do Safari. Toque nele e depois em “Adicionar à Tela de Início”.</span></div>
     <div class="passos">
       <div class="passo"><span class="n">1</span><span class="icone">🧭</span><span>Abra esta página no <b>Safari</b> (não no Instagram/WhatsApp).</span></div>
       <div class="passo"><span class="n">2</span><span class="icone">⬆️</span><span>Toque no botão <b>Compartilhar</b> (quadrado com seta pra cima), embaixo na tela.</span></div>
@@ -921,18 +969,10 @@ section.tela.ativa{animation:telaEntra .28s ease both}
     </div>
     </div><div id="instDesktop" hidden><h3>💻 Computador</h3><p>Você está no computador. Para o voo, abra esta página no celular ou tablet da família — lá o app mostra o passo certo do aparelho. Aqui no Chrome/Edge, use o ícone de instalar na barra de endereço, se aparecer. <b>Atenção:</b> entrar na conta neste PC ativa este computador como 1 dos 2 aparelhos da conta — logou, já contou. <b>Pode, se este PC/notebook vai com você no avião.</b> Se o uso será no celular/tablet, não faça login aqui para não gastar a vaga.</p></div>
     <div class="selo" id="seloInstalado" hidden>✅ JÁ INSTALADO NESTE APARELHO<br><small>Você abriu pelo ícone da tela inicial. Agora é só baixar tudo abaixo.</small></div>
-    <button class="btn verde" id="btnInstalar" hidden>📲 Instalar agora — 1 toque</button>
   </div>
 
-  <div class="cartao">
-    <h2>⬇️ Baixar tudo e deixar pronto pra voar</h2>
-    <p>Depois de instalar e entrar na conta, toque no botão: ele guarda <b>todos os jogos e ferramentas no aparelho</b> e confere um por um.</p>
-    <button class="btn verde" id="btnBaixarTudo">⬇️ Baixar tudo agora</button>
-    <p class="status" id="proStatusPro" aria-live="polite"></p>
-    <p class="status" id="baixarStatus" aria-live="polite"></p>
-    <div class="selo" id="seloPronto">✅ PRONTO PRA VOAR!<br><small>Tudo baixado neste aparelho. Teste: ligue o modo avião, feche e reabra o app.</small></div>
-    <p class="aviso">Repita nos 2 aparelhos escolhidos (ex.: celular da mãe e do pai) com a mesma conta. PC/notebook também pode ser um dos 2, se for ele que vai voar — mas logou nele, já contou 1 vaga. No voo, é só abrir o ícone ✈️ — sem internet, sem login de novo.</p>
-  </div>
+  <p class="status" id="proStatusPro" aria-live="polite"></p>
+  <p class="aviso">Repita os 3 passos nos 2 aparelhos escolhidos (ex.: celular da mãe e do pai) com a mesma conta. PC/notebook também pode ser um dos 2, se for ele que vai voar — mas logou nele, já contou 1 vaga. No voo, é só abrir o ícone ✈️ — sem internet, sem login de novo.</p>
 </section>
 <!-- ================= CONTA ================= -->
 <section class="tela" id="tela-conta" aria-label="Sua conta no Voo Divertido">
@@ -1045,10 +1085,45 @@ const store = {
   set(k, v){ try{ localStorage.setItem("voo_"+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 let PRO = store.get("pro", false);
+let promptInstalar = null; let instaladoNestaSessao = false;
 function dizerPro(msg){
   $("proStatus").textContent = msg;
   const pp=$("proStatusPro"); if(pp) pp.textContent = msg;
   const pv=$("proStatusVoar"); if(pv) pv.textContent = msg;
+}
+let ctaDestino="jogos";
+function atualizarCTA(){
+  const btn=$("ctaPrincipal"); if(!btn) return;
+  const instCTA=(typeof detectarInstalacao==="function")?detectarInstalacao():{ios:false,instalado:false};
+  const pronto=!!store.get("prontoPraVoar",false) && (!instCTA.ios || instCTA.instalado);
+  const t=$("ctaPrincipalTitulo"), d=$("ctaPrincipalDesc"), nota=$("ctaPrincipalNota");
+  if(PRO && !pronto){ ctaDestino="voar";
+    t.textContent="⬇️ Baixar tudo e ficar pronto pra voar";
+    d.textContent=(instCTA.ios&&!instCTA.instalado)?"Falta instalar: Compartilhar ⬆️ → Adicionar à Tela de Início, abrir pelo ícone e baixar lá":"Completo ativo — falta só instalar e baixar neste aparelho";
+    nota.textContent="Toque no botão verde: são 3 passos rápidos, com internet em casa.";
+  } else if(PRO && pronto){ ctaDestino="jogos";
+    t.textContent="🎮 Jogar — tudo pronto pra voar";
+    d.textContent="Completo baixado neste aparelho, funciona no modo avião";
+    nota.textContent="Bom voo! No avião, abra pelo ícone ✈️ da tela inicial.";
+  } else { ctaDestino="jogos";
+    t.textContent="🎮 Jogar grátis agora";
+    d.textContent="Comece sem conta e sem pagar nada";
+    nota.textContent="Comprou o Completo? Toque em “Já comprei — Entrar” abaixo e depois baixe tudo.";
+  }
+  try{ atualizarPassosVoar(); }catch(e){}
+}
+function atualizarPassosVoar(){
+  const pronto=!!store.get("prontoPraVoar",false);
+  const inst=(typeof detectarInstalacao==="function")?detectarInstalacao():{instalado:false};
+  const p1=$("passoVoarLogin"), p2=$("passoVoarInstalar"), p3=$("passoVoarBaixar");
+  if(!p1||!p2||!p3) return;
+  p1.classList.toggle("feito",!!PRO); $("nPasso1").textContent=PRO?"✓":"1"; $("nPasso1").classList.toggle("feito",!!PRO);
+  p2.classList.toggle("feito",!!inst.instalado); $("nPasso2").textContent=inst.instalado?"✓":"2"; $("nPasso2").classList.toggle("feito",!!inst.instalado);
+  p3.classList.toggle("feito",pronto); $("nPasso3").textContent=pronto?"✓":"3"; $("nPasso3").classList.toggle("feito",pronto);
+  [p1,p2,p3].forEach(p=>p.classList.remove("atual"));
+  const atual=!PRO?p1:(!inst.instalado?p2:p3); atual.classList.add("atual");
+  const bt=$("btnTestarJogos"); if(bt) bt.hidden=!pronto;
+  const bb=$("btnBaixarTudo"); if(bb && pronto) bb.textContent="⬇️ Baixar de novo (atualizar)";
 }
 function aplicarPro(){
   $("badgePro").textContent = PRO ? "⭐ versão completa" : "versão grátis";
@@ -1067,6 +1142,7 @@ function aplicarPro(){
       if(pbtn) pbtn.hidden=!!PRO; }
   }catch(e){}
   dizerPro(PRO ? "✅ Completo desbloqueado neste aparelho. Bom voo!" : "");
+  try{ atualizarCTA(); }catch(e){}
   const tags = PRO ? ["⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo"]
                    : ["grátis: níveis 1–5","grátis: 5 desenhos","grátis: níveis 1–5","grátis: níveis 1–5","grátis: 5 perguntas","grátis: 8 frases","grátis: 3 registros"];
   ["tagMem","tagCor","tagCp","tagQc","tagQuiz","tagFrases","tagDiario"].forEach((id,i)=>{ const el=$(id); if(el) el.textContent=tags[i]; });
@@ -1178,8 +1254,11 @@ async function concluirLogin(email, senha){
   $("loginSenha").value="";
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   aplicarPro(); aplicarConta(); renderFrases(); renderDiario();
-  dizerPro("✅ Bem-vinda(o)! Acesso completo liberado neste aparelho ("+aparelhosCache.length+" de "+LIMITE_APARELHOS+") até "+new Date(dados.acessoAte).toLocaleDateString("pt-BR")+". Agora vamos deixar este aparelho pronto pra voar: instalar e baixar tudo.");
+  const instLogin=(typeof detectarInstalacao==="function")?detectarInstalacao():{ios:false,instalado:false};
+  const iosSemInstalar=instLogin.ios&&!instLogin.instalado;
+  dizerPro("✅ Bem-vinda(o)! Acesso completo liberado neste aparelho ("+aparelhosCache.length+" de "+LIMITE_APARELHOS+") até "+new Date(dados.acessoAte).toLocaleDateString("pt-BR")+(iosSemInstalar?". ⚠️ Ainda não está pronto: instale pelo Compartilhar ⬆️, abra pelo ícone ✈️, entre lá e o download começa sozinho.":". Baixando tudo automaticamente agora — ainda não está pronto até o selo verde aparecer."));
   trocarTela("voar"); window.scrollTo({top:0});
+  if(!store.get("prontoPraVoar",false)&&!iosSemInstalar) setTimeout(()=>{ try{baixarTudoAgora();}catch(e){} },400);
   tentarSync();
   return true;
 }
@@ -1449,7 +1528,9 @@ function atualizarSelo(){
   const ok=store.get("prontoPraVoar",false);
   try{ renderConta(); }catch(e){}
   $("seloPronto").classList.toggle("ok",!!ok);
-  if(ok) $("baixarStatus").textContent="Tudo baixado e conferido neste aparelho.";
+  if(ok){ $("baixarStatus").textContent="✅ 100% — tudo baixado e conferido neste aparelho. Teste no modo avião!"; const pr=$("baixarProgresso"); if(pr){pr.hidden=false;pr.value=100;} }
+  const av=$("avisoNaoPronto"); if(av) av.hidden=!!ok;
+  try{ atualizarPassosVoar(); }catch(e){}
 }
 function tipoEsperadoApp(arq){
   if(arq.endsWith(".webmanifest")) return ["application/manifest+json","application/json"];
@@ -1461,17 +1542,21 @@ function respostaValidaApp(r, arq){
   return r.ok && !r.redirected && r.type==="basic" &&
     tipoEsperadoApp(arq).some(t=>tipo.includes(t));
 }
-$("btnBaixarTudo").addEventListener("click", async ()=>{
-  const st=$("baixarStatus");
-  if(!("caches" in window)){ st.textContent="⚠️ Este navegador não guarda o app offline. Abra no Safari (iPhone) ou Chrome (Android) pelo endereço oficial."; return; }
-  st.textContent="Baixando… não feche esta tela.";
+let baixandoTudo=false;
+async function baixarTudoAgora(){
+  if(baixandoTudo) return; baixandoTudo=true;
+  const st=$("baixarStatus"), prog=$("baixarProgresso"), btnB=$("btnBaixarTudo");
+  if(!("caches" in window)){ baixandoTudo=false; st.textContent="⚠️ Este navegador não guarda o app offline. Abra no Safari (iPhone) ou Chrome (Android) pelo endereço oficial."; return; }
+  btnB.disabled=true; btnB.textContent="⬇️ Baixando… não feche esta tela"; prog.hidden=false; prog.value=5;
+  const avB=$("avisoNaoPronto"); if(avB){avB.hidden=false; avB.innerHTML="⏳ <b>Baixando… ainda não está pronto.</b> Não feche esta tela até aparecer o selo verde ✅ PRONTO PRA VOAR.";}
+  st.textContent="Baixando… 0% — não feche esta tela.";
   try{
     if("serviceWorker" in navigator){
       // ready pode nunca resolver (SW travado): timeout e segue p/ o cache
       await Promise.race([navigator.serviceWorker.ready,
         new Promise(r=>setTimeout(r,3000))]);
     }
-    const cache=await caches.open("voo-divertido-v18"); // manter igual ao CACHE do sw.js
+    const cache=await caches.open("voo-divertido-v19"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{
@@ -1480,7 +1565,8 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
         // login (ou redirect) NÃO entra no cache offline.
         if(respostaValidaApp(r,arq)){ await cache.put(arq,r.clone()); ok++; }
       }catch(e){}
-      st.textContent="Baixando… "+ok+" de "+ARQUIVOS_APP.length+" partes prontas.";
+      prog.value=Math.round(ok/ARQUIVOS_APP.length*100);
+      st.textContent="Baixando… "+prog.value+"% ("+ok+" de "+ARQUIVOS_APP.length+" partes prontas).";
     }
     // confere de verdade no cache, incluindo o content-type guardado
     let conferidos=0;
@@ -1499,10 +1585,17 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
       if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
       atualizarSelo(); badgeRede();
     } else {
+      prog.value=0;
       st.textContent="⚠️ Baixou "+conferidos+" de "+ARQUIVOS_APP.length+" partes válidas. Conecte-se a um Wi-Fi bom e toque de novo.";
     }
-  }catch(e){ st.textContent="⚠️ Não consegui baixar agora. Verifique a internet e tente de novo."; }
-});
+  }catch(e){ prog.value=0; st.textContent="⚠️ Não consegui baixar agora. Verifique a internet e tente de novo."; }
+  finally{ baixandoTudo=false; btnB.disabled=false; const jaPronto=!!store.get("prontoPraVoar",false);
+    if(!jaPronto) btnB.textContent="⬇️ Baixar tudo agora";
+    const avF=$("avisoNaoPronto"); if(avF){ avF.hidden=jaPronto;
+      if(!jaPronto) avF.innerHTML="⚠️ <b>Ainda não está pronto pra voar.</b> Baixe tudo (com internet) e só considere pronto quando aparecer o selo verde ✅ PRONTO PRA VOAR."; }
+    try{atualizarCTA();}catch(e){} }
+}
+$("btnBaixarTudo").addEventListener("click", baixarTudoAgora);
 
 /* ============ navegação / rede / instalação ============ */
 function trocarTela(nome){
@@ -1520,6 +1613,7 @@ function trocarTela(nome){
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click", ()=>trocarTela(b.dataset.tela)));
 document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click", ()=>trocarTela(b.dataset.ir)));
+$("ctaPrincipal").addEventListener("click",()=>trocarTela(ctaDestino));
 $("btnContaSync").addEventListener("click", async ()=>{
   const st=$("contaSyncStatus");
   if(typeof tentarSync!=="function"){ st.textContent="☁️ Sincronização disponível depois de entrar na conta com internet."; return; }
@@ -1540,30 +1634,57 @@ function badgeRede(){
     if(!on && estavaOculto) requestAnimationFrame(escrever); else if(!on) escrever(); }
 }
 window.addEventListener("online", badgeRede); window.addEventListener("offline", badgeRede); badgeRede();
-let promptInstalar = null;
 /* Detecção de aparelho: iOS ensina Compartilhar→Tela de Início (Apple não permite automático);
    Android/Chrome ganha botão de instalar em 1 toque; já instalado mostra selo. */
 function detectarInstalacao(){
   const ua=navigator.userAgent||"";
   const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const android=/Android/i.test(ua);
-  const instalado=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  const instalado=instaladoNestaSessao||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
   if($("instIOS"))$("instIOS").hidden=!ios||instalado;
   if($("instAndroid"))$("instAndroid").hidden=!android||instalado;
   if($("instDesktop"))$("instDesktop").hidden=ios||android||instalado;
-  if($("seloInstalado"))$("seloInstalado").hidden=!instalado;
-  if(instalado)$("btnInstalar").hidden=true;
+  if($("seloInstalado")){ $("seloInstalado").hidden=!instalado; $("seloInstalado").classList.toggle("ok",instalado); }
+  const btn=$("btnInstalar");
+  if(btn){ btn.hidden=false;
+    btn.textContent=instalado?"✅ Já instalado neste aparelho — ir para o passo 3"
+      :ios?"📲 Instalar no iPhone — ver como (botão Compartilhar ⬆️)"
+      :android?(promptInstalar?"📲 Instalar agora — 1 toque":"📲 Instalar no Android — ver como")
+      :"📲 Instalar — ver como neste aparelho"; }
+  const desc=$("instalarDesc");
+  if(desc) desc.textContent=instalado?"Você abriu pelo ícone ✈️ da tela inicial. Passo feito — agora baixe tudo no passo 3."
+    :ios?"No iPhone não existe botão automático: é pelo Compartilhar ⬆️ do Safari. Toque abaixo que eu mostro, passo a passo."
+    :android?"Vira um ícone ✈️ junto dos outros apps. Toque abaixo para instalar ou ver o passo a passo."
+    :"Para o voo, o ideal é instalar no celular/tablet da família. Toque abaixo para ver como.";
   return {ios,android,instalado};
 }
 detectarInstalacao();
-window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); promptInstalar = e;
-  if(!detectarInstalacao().instalado)$("btnInstalar").hidden = false; });
-window.addEventListener("appinstalled", ()=>{ promptInstalar=null; $("btnInstalar").hidden=true;
-  if($("seloInstalado"))$("seloInstalado").hidden=false;
-  if($("instIOS"))$("instIOS").hidden=true; if($("instAndroid"))$("instAndroid").hidden=true; });
-$("btnInstalar").addEventListener("click", async ()=>{ if(promptInstalar){ promptInstalar.prompt();
-  const r=await promptInstalar.userChoice; promptInstalar=null;
-  if(r&&r.outcome==="accepted")$("btnInstalar").hidden=true; } });
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); promptInstalar = e; detectarInstalacao(); });
+window.addEventListener("appinstalled", ()=>{ promptInstalar=null; instaladoNestaSessao=true; detectarInstalacao();
+  $("instalarStatus").textContent="✅ Instalado! Agora faça o passo 3: baixar tudo.";
+  try{atualizarPassosVoar();}catch(e){} });
+$("btnInstalar").addEventListener("click", async ()=>{
+  const {ios,android,instalado}=detectarInstalacao();
+  if(instalado){ $("passoVoarBaixar").scrollIntoView({behavior:"smooth",block:"center"});
+    if(!store.get("prontoPraVoar",false))$("baixarStatus").textContent="👇 É aqui: toque no botão verde “Baixar tudo agora”."; return; }
+  if(promptInstalar){ promptInstalar.prompt();
+    const r=await promptInstalar.userChoice; promptInstalar=null; detectarInstalacao();
+    $("instalarStatus").textContent=(r&&r.outcome==="accepted")
+      ?"✅ Instalando… depois abra pelo ícone ✈️ e baixe tudo no passo 3."
+      :"Sem problema: toque de novo quando quiser, ou siga o passo a passo abaixo.";
+    if(!(r&&r.outcome==="accepted")) mostrarInstrucaoInstalar();
+    return; }
+  mostrarInstrucaoInstalar();
+});
+function mostrarInstrucaoInstalar(){
+  const {ios,android}=detectarInstalacao();
+  const cartao=$("cartaoInstalar"); cartao.hidden=false; cartao.classList.add("destacado"); $("btnInstalar").setAttribute("aria-expanded","true");
+  $("instalarStatus").textContent=ios
+    ?"👇 Siga o passo a passo abaixo: Compartilhar ⬆️ → Adicionar à Tela de Início → Adicionar."
+    :android?"👇 Siga o passo a passo abaixo: três pontinhos ⋮ → Instalar app."
+    :"👇 Veja abaixo como instalar — e lembre: o aparelho do voo é o celular/tablet da família.";
+  setTimeout(()=>cartao.scrollIntoView({behavior:"smooth",block:"start"}),60);
+}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   let recarregando=false;
   const tinhaControlador=!!navigator.serviceWorker.controller;
@@ -3247,6 +3368,9 @@ var D={
 "📲 Passo a passo: colocar na tela inicial":["📲 Step by step: add to home screen","📲 Paso a paso: agregar a la pantalla de inicio"],
 "⬇️ Baixar tudo e deixar pronto pra voar":["⬇️ Download everything and get ready to fly","⬇️ Descargar todo y dejar listo para volar"],
 "⬇️ Baixar tudo agora":["⬇️ Download everything now","⬇️ Descargar todo ahora"],
+"🎮 Jogar grátis agora":["🎮 Play free now","🎮 Jugar gratis ahora"],
+"⬇️ Baixar tudo e ficar pronto pra voar":["⬇️ Download everything and get ready to fly","⬇️ Descargar todo y quedar listo para volar"],
+"🎮 Jogar — tudo pronto pra voar":["🎮 Play — all ready to fly","🎮 Jugar — todo listo para volar"],
 "📲 Instalar agora — 1 toque":["📲 Install now — 1 tap","📲 Instalar ahora — 1 toque"],
 "🔐 Entrar na conta":["🔐 Sign in to your account","🔐 Entrar en tu cuenta"],
 "E-mail da compra":["Purchase e-mail","E-mail de la compra"],
