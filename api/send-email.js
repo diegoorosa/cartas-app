@@ -318,8 +318,8 @@ ${downloadBlock}
           </div>
       ` : '';
       // Cross-sell Voo Divertido (produto próprio): desconto real de cliente
-      // R$ 14,90 (oferta Greenn wRLWrA) vs R$ 19,90 público. Só doc de viagem.
-      const VOO_LINK = 'https://payfast.greenn.com.br/218960/offer/wRLWrA?utm_source=cartasapp&utm_medium=email&utm_campaign=voo_crosssell';
+      // R$ 14,90 compra interna Pix (desconto validado pelo pedido) vs R$ 19,90 público. Só doc de viagem.
+      const VOO_LINK = `${BASE_URL}/voo-divertido/?cliente=1&o=${encodeURIComponent(order_id)}&utm_source=cartasapp&utm_medium=email&utm_campaign=voo_crosssell`;
       const vooText = isViagemDoc
         ? `\n🎁 BÔNUS DE CLIENTE: você comprou a autorização, agora tem desconto no Voo Divertido, nosso entretenimento de bordo SEM INTERNET para avião, ônibus ou carro. Jogos para crianças e família inteira, baixa antes e usa no modo avião. De R$ 19,90 por R$ 14,90 neste link: ${VOO_LINK} (1 ano, 2 aparelhos, garantia de 7 dias). Conheça: ${BASE_URL}/voo-divertido/\n`
         : '';
@@ -331,7 +331,7 @@ ${downloadBlock}
             <p style="font-size: 12px; color: #888; margin: 10px 0 0;">Produto do próprio CartasApp · <a href="${BASE_URL}/voo-divertido/">Conhecer antes de comprar</a></p>
           </div>
       ` : '';
-      const recoveryLink = `${BASE_URL}/success.html?o=${order_id}&utm_source=email&utm_medium=transactional&utm_campaign=document_ready`;
+      const recoveryLink = `${BASE_URL}/success.html?o=${order_id}&slug=${encodeURIComponent(docSlug)}&utm_source=email&utm_medium=transactional&utm_campaign=document_ready`;
       const reviewLink = `${BASE_URL}/avaliacao.html?order_id=${encodeURIComponent(order_id)}&slug=${encodeURIComponent(docSlug)}&email=${encodeURIComponent(email_to)}&nome=${encodeURIComponent(nomeComprador)}`;
 
       subject = `Seu documento está pronto: ${docTitle}`;
