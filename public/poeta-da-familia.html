@@ -7,9 +7,13 @@ main{max-width:760px;margin:auto;padding:24px 18px 60px}h1{font-size:42px;line-h
 .sub{text-align:center;font-size:25px}.preco{text-align:center;font-size:34px;font-weight:bold;color:#166534}
 label{display:block;font-weight:bold;margin:26px 0 8px}input,select,textarea{width:100%;font-size:24px;padding:16px;border:2px solid #b45309;border-radius:14px;background:#fff}
 button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;border:0;border-radius:16px;background:#16a34a;color:#fff;cursor:pointer}
-.card{margin-top:34px;background:#fffdf7;border:5px double #92400e;border-radius:24px;padding:42px 30px;text-align:center;min-height:420px}
-.card h2{color:#92400e;font-size:36px}.card p{font-size:27px}.assina{color:#92400e;font-style:italic}
-.exemplos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.exemplos img{width:100%;border-radius:14px;border:1px solid #d6c3a3}
+.card{position:relative;overflow:hidden;margin:34px auto 0;max-width:560px;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:6px double #92400e;border-radius:24px;padding:36px 34px;text-align:center}
+.card h2{color:#92400e;font-size:36px;margin:0 0 10px}.card p{font-size:25px;margin:8px 0}.assina{color:#92400e;font-style:italic}
+.marca{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:64px;font-weight:bold;letter-spacing:6px;color:rgba(146,64,14,.14);transform:rotate(-24deg)}
+.passos ol{margin:8px 0;padding-left:26px}.passos li{margin:8px 0}
+.exemplos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.mini{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:5px double #92400e;border-radius:20px;padding:22px 18px;text-align:center}
+.mini h3{color:#92400e;font-size:23px;margin:0 0 8px}.mini p{font-size:17px;margin:5px 0}
 .passos{background:#fff;border-radius:18px;padding:10px 28px}.aviso{font-size:18px;color:#666;text-align:center}
 </style></head><body><main>
 <h1>💌 Poeta da Família</h1>
@@ -21,40 +25,57 @@ button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;b
 <input id="nome" placeholder="Ex.: Alice" maxlength="40">
 <label for="tipo">Tipo de frase</label>
 <select id="tipo"><option value="aniversario">🎂 Aniversário</option><option value="carinho">💗 Carinho / saudade</option><option value="bencao">🙏 Bênção / oração</option><option value="orgulho">🌟 Orgulho / parabéns</option></select>
-<details style="margin-top:26px"><summary style="font-weight:bold;cursor:pointer">Quer contar uma lembrança? (só se quiser)</summary><textarea id="lembranca" rows="3" maxlength="180" placeholder="Ex.: quando a gente fazia bolo juntos no domingo" style="margin-top:10px"></textarea></details>
+<details style="margin-top:26px"><summary style="font-weight:bold;cursor:pointer">💭 Tem um momento especial que você nunca esquece? (só se quiser)</summary><textarea id="lembranca" rows="3" maxlength="180" placeholder="Ex.: quando a gente fazia bolo juntas no domingo" style="margin-top:10px"></textarea><p style="font-size:19px;color:#666;margin:6px 0 0">A gente coloca essa lembrança dentro do texto do cartão, com carinho — é o que deixa o cartão só de vocês.</p></details>
 <label for="assinatura">Como você quer assinar?</label>
 <input id="assinatura" placeholder="Ex.: Vovó Maria" maxlength="40">
 
-<div class="card" aria-live="polite"><h2 id="cTitulo">Feliz aniversário, Alice!</h2><p id="cTexto"></p><p class="assina" id="cAssina"></p><p style="font-size:18px;color:#92400e">Poeta da Família</p></div>
+<div class="card" aria-live="polite"><div class="marca">PRÉVIA</div><h2 id="cTitulo">Feliz aniversário, Alice!</h2><p id="cTexto"></p><p class="assina" id="cAssina"></p><p style="font-size:18px;color:#92400e">Poeta da Família</p></div>
+<p class="aviso">Assim fica o cartão: quadradinho, emoldurado, pronto pra enviar no WhatsApp. A palavra PRÉVIA some no cartão final.</p>
 
-<button id="pedir">💬 Quero esse cartão — R$ 9,90 no Pix</button>
-<p class="aviso">Produto digital. Você recebe a imagem pronta no WhatsApp para salvar e enviar. Confira os nomes antes de pedir. 1 ajuste de nome/texto incluso.</p>
+<div class="passos"><ol>
+<li><b>Você pede</b> no botão verde aqui embaixo (abre o WhatsApp com tudo preenchido).</li>
+<li><b>A gente escreve</b> o texto com a sua lembrança e manda a <b>prévia</b> pra você ver. Só paga se gostar.</li>
+<li><b>Pix de R$ 9,90</b> e o cartão final, sem marca, chega no seu WhatsApp pra salvar e enviar. 💌</li>
+</ol></div>
+
+<button id="pedir">💬 Quero ver a prévia do meu cartão</button>
+<p class="aviso">Produto digital, R$ 9,90 no Pix depois da prévia aprovada. Confira os nomes antes de pedir. 1 ajuste de nome/texto incluso.</p>
 
 <h2 style="text-align:center;color:#92400e">Veja exemplos</h2>
 <div class="exemplos">
-<div class="card" style="min-height:0;margin-top:0"><h2>🎂 Feliz aniversário, Alice!</h2><p>Que seu novo ano venha com saúde, alegria e muitos abraços apertados.</p><p class="assina">Com todo meu amor, Vovó Maria</p></div>
-<div class="card" style="min-height:0;margin-top:0"><h2>💗 Para você, Miguel</h2><p>Mesmo de longe, meu coração está sempre pertinho do seu.</p><p class="assina">Com todo meu amor, Vovô José</p></div>
-<div class="card" style="min-height:0;margin-top:0"><h2>🙏 Uma bênção para você, Ana</h2><p>Que Deus guarde seus passos e encha sua casa de paz e saúde.</p><p class="assina">Com todo meu amor, Mamãe Rosa</p></div>
+<div class="mini"><h3>🎂 Feliz aniversário, Alice!</h3><p>Que seu novo ano venha com saúde e alegria. Nunca esqueço nossos domingos fazendo bolo juntas, com sua risada enchendo a cozinha. Você é um presente na nossa família.</p><p class="assina">Com todo meu amor, Vovó Maria</p></div>
+<div class="mini"><h3>💗 Para você, Miguel</h3><p>Mesmo de longe, meu coração está pertinho do seu. Nunca esqueço de você dormindo no meu colo depois do almoço de domingo. Penso em você todos os dias.</p><p class="assina">Com todo meu amor, Vovô José</p></div>
+<div class="mini"><h3>🙏 Uma bênção para você, Ana</h3><p>Que Deus guarde seus passos e encha sua casa de paz. Nunca esqueço da sua mãozinha segurando a minha no caminho da escola. Você está nas minhas orações.</p><p class="assina">Com todo meu amor, Mamãe Rosa</p></div>
 </div>
-<p class="aviso">Exemplos com nomes fictícios. O seu cartão sai com o nome e a assinatura que você escolher.</p>
+<p class="aviso">Exemplos com nomes fictícios. O seu cartão sai quadradinho e emoldurado assim, com a sua lembrança dentro do texto.</p>
 </main><script>
 const WHATS='5547988616874'; // WhatsApp de atendimento — trocar se quiser número separado do Poeta
 const $=id=>document.getElementById(id);
+// abertura + fecho: a lembrança entra NO MEIO, tecida no texto (não colada no fim).
+// Na prévia do WhatsApp o texto final é lapidado sob medida a partir do momento contado.
 const modelos={
- aniversario:n=>({t:`Feliz aniversário, ${n}!`,x:`Que seu novo ano venha com saúde, alegria e muitos abraços apertados. Você é um presente na nossa família.`}),
- carinho:n=>({t:`Para você, ${n}`,x:`Mesmo de longe, meu coração está sempre pertinho do seu. Penso em você com muito carinho, todos os dias.`}),
- bencao:n=>({t:`Uma bênção para você, ${n}`,x:`Que Deus guarde seus passos, ilumine seus dias e encha sua casa de paz e saúde.`}),
- orgulho:n=>({t:`Tenho orgulho de você, ${n}!`,x:`Ver você crescer e conquistar suas coisas enche meu coração de alegria. Continue assim, você vai longe!`})};
+ aniversario:n=>({t:`Feliz aniversário, ${n}!`,a:`Que seu novo ano venha com saúde, alegria e muitos abraços apertados.`,f:`Você é um presente na nossa família.`}),
+ carinho:n=>({t:`Para você, ${n}`,a:`Mesmo de longe, meu coração está sempre pertinho do seu.`,f:`Penso em você com muito carinho, todos os dias.`}),
+ bencao:n=>({t:`Uma bênção para você, ${n}`,a:`Que Deus guarde seus passos, ilumine seus dias e encha sua casa de paz e saúde.`,f:`Você está sempre nas minhas orações.`}),
+ orgulho:n=>({t:`Tenho orgulho de você, ${n}!`,a:`Ver você crescer e conquistar suas coisas enche meu coração de alegria.`,f:`Continue assim, você vai longe!`})};
+function fraseLembranca(lem){
+ lem=lem.replace(/\s+/g,' ').replace(/[.\s]+$/,'');
+ if(!lem) return '';
+ if(/^quando\b/i.test(lem)) return `Nunca esqueço de ${lem.charAt(0).toLowerCase()+lem.slice(1)}.`;
+ if(/^(de|do|da|dos|das)\b/i.test(lem)) return `Nunca esqueço ${lem}.`;
+ return `Guardo com carinho esta lembrança: ${lem.charAt(0).toLowerCase()+lem.slice(1)}.`;
+}
 function montar(){
  const nome=$('nome').value.trim()||'Alice', m=modelos[$('tipo').value](nome);
- let texto=m.x; const lem=$('lembranca').value.trim();
- if(lem) texto+=` Nunca esqueço ${lem}.`;
+ const meio=fraseLembranca($('lembranca').value.trim());
+ const texto=[m.a,meio,m.f].filter(Boolean).join(' ');
  $('cTitulo').textContent=m.t; $('cTexto').textContent=texto;
  $('cAssina').textContent='Com todo meu amor, '+($('assinatura').value.trim()||'Vovó Maria');
  return {nome,texto,titulo:m.t};
 }
 ['nome','tipo','lembranca','assinatura'].forEach(id=>$(id).addEventListener('input',montar)); montar();
 $('pedir').onclick=()=>{const c=montar();
- const msg=`Olá! Quero um cartão do Poeta da Família (R$ 9,90 no Pix).\n\nPara: ${c.nome}\nTipo: ${$('tipo').selectedOptions[0].text}\nLembrança: ${$('lembranca').value.trim()||'—'}\nAssinatura: ${$('cAssina').textContent}\n\nTexto sugerido:\n${c.titulo}\n${c.texto}`;
+ const lem=$('lembranca').value.trim();
+ const msg=`Olá! Quero um cartão do Poeta da Família (R$ 9,90 no Pix, depois da prévia).\n\nPara: ${c.nome}\nTipo: ${$('tipo').selectedOptions[0].text}\n${lem?`Momento especial (colocar dentro do texto, com carinho): ${lem}\n`:''}Assinatura: ${$('cAssina').textContent}\n\nPode me mandar a prévia com marca d'água pra eu ver antes de pagar?`;
  window.open('https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg),'_blank');};
 </script></body></html>
