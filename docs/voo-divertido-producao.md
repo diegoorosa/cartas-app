@@ -172,3 +172,42 @@ UTF-8) — manifest usa `icon.svg`; subir os PNG depois melhora a
 instalação no Android. Para acompanhar as vendas: (5) definir
 `VOO_ADMIN_SENHA_HASH` (ou `VOO_ADMIN_SENHA`) na Vercel pelo roteiro do
 painel admin acima.
+
+## Correções finais pré-merge (28/12/2026, revisão Gemini)
+
+- **Webhook atômico/idempotente sem SQL novo:** `webhook-compra` insere
+  `voo_pedidos` primeiro (PK `pedido_id` = trava; duplicado `23505` responde
+  `duplicado:true` sem estender de novo e **sem reenviar senha**). Se criar/
+  renovar a conta falhar depois do pedido, a função **compensa apagando o
+  pedido** e devolve erro — a ponte reenvia o mesmo `pedido_id` e o fluxo
+  recomeça limpo; comprador nunca fica pago sem conta. Todos os
+  insert/update/upsert conferem `error`; sync usa `onConflict: conta_id`;
+  segredo do webhook comparado com `timingSafeEqual` (`iguaisSeguro`).
+- **Ponte deve guardar a 1ª resposta:** a `senhaTemporaria` só sai na
+  primeira resposta de sucesso (reenvio duplicado nunca repete a senha, por
+  segurança). A ponte (n8n/função da vitrine) precisa persistir
+  `{pedido_id, email, contaNova, senhaTemporaria}` dessa 1ª resposta e
+  reenviar o e-mail ao comprador a partir dela se o e-mail falhar — nunca
+  depender de chamar o webhook de novo para recuperar a senha. Se a 1ª
+  resposta se perder de verdade, o caminho é suporte/reset manual, não
+  reemissão automática.
+- **Login/desvincular:** rate limit em memória por IP+e-mail+ação (10 falhas
+  em 15 min → `429 TENTATIVAS`, delay de 400 ms por falha; best-effort por
+  instância serverless), `scrypt` assíncrono e erro único `CREDENCIAIS` no
+  desvincular (não vaza conta inexistente × senha errada × token inválido).
+- **Sync:** payload validado no servidor (objeto simples, `historico` array
+  ≤500, sem chaves perigosas, limites de tamanho/valor; inválido →
+  `400 PAYLOAD`). Cliente trata `401 APARELHO_REVOGADO` saindo da conta com
+  aviso e `PRO=false` (progresso local preservado); sync manual puxa o
+  remoto mesmo sem pendência local.
+- **Cache offline anti-poisoning (SW v13):** baixar-tudo, precache e assets
+  só gravam resposta `ok`, não-redirecionada, `type: basic` e com o
+  content-type esperado do arquivo (captive portal não envenena o shell);
+  navegação aceita `/voo-divertido` sem barra; `serviceWorker.ready` com
+  timeout de 3 s no baixar-tudo.
+- **Ícones PNG:** `icon-192.png`, `icon-512.png` e `icon-maskable-512.png`
+  existem na pasta local, mas o push agrupado do GitHub só aceita UTF-8 —
+  o repositório segue só com SVG (`icon.svg`, `icon-192.svg`, `icon-512.svg`,
+  `icon-maskable-512.svg`) e o manifest aponta para os SVG. Subir os PNG
+  depois (upload binário) e trocar o manifest melhora a instalação Android;
+  não bloqueia o lançamento.

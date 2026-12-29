@@ -629,10 +629,9 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
       <li>30 frases EN/ES, diário ilimitado com exportação</li>
       <li>Acesso por 1 ano, jogos atualizados e até 2 aparelhos por conta; renovação de R$ 19,90 no próximo voo</li>
     </ul>
-    <a class="btn sol" id="btnKofi" href="#" data-compra="TODO-LINK-VITRINE-R19-90" target="_blank" rel="noopener">Comprar por R$ 19,90</a>
+    <a class="btn sol" id="btnKofi" href="#" target="_blank" rel="noopener">Comprar por R$ 19,90</a>
     <p class="aviso" id="avisoCompraOffline" hidden>Você está sem internet. Conecte-se para comprar ou entrar na conta — depois de baixar, funciona no modo avião.</p>
     <button class="btn claro" type="button" data-ir="conta">👤 Já comprou? Entrar na conta</button>
-    </div>
   </div>
 
   <div class="cartao">
@@ -661,6 +660,7 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
     <h2>⬇️ Baixar tudo e deixar pronto pra voar</h2>
     <p>Depois de instalar e entrar na conta, toque no botão: ele guarda <b>todos os jogos e ferramentas no aparelho</b> e confere um por um.</p>
     <button class="btn verde" id="btnBaixarTudo">⬇️ Baixar tudo agora</button>
+    <p class="status" id="proStatusPro" aria-live="polite"></p>
     <p class="status" id="baixarStatus" aria-live="polite"></p>
     <div class="selo" id="seloPronto">✅ PRONTO PRA VOAR!<br><small>Tudo baixado neste aparelho. Teste: ligue o modo avião, feche e reabra o app.</small></div>
     <p class="aviso">Repita nos dois celulares (mãe e pai) com a mesma conta. No voo, é só abrir o ícone ✈️ — sem internet, sem login de novo.</p>
@@ -800,21 +800,33 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
 <script>
 "use strict";
 /* ============ configuração / desbloqueio ============ */
-const CONFIG = { apiUrl: "/api/voo-divertido", compraUrl: "https://payfast.greenn.com.br/218960/offer/5bRuLv" }; // TODO produção: preencher compraUrl com o link real da vitrine (R$ 19,90/ano)
+const CONFIG = { apiUrl: "/api/voo-divertido", compraUrl: "https://payfast.greenn.com.br/218960/offer/5bRuLv" }; // vitrine R$ 19,90/ano
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("voo_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
   set(k, v){ try{ localStorage.setItem("voo_"+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 let PRO = store.get("pro", false);
+function dizerPro(msg){
+  $("proStatus").textContent = msg;
+  const pp=$("proStatusPro"); if(pp) pp.textContent = msg;
+}
 function aplicarPro(){
   $("badgePro").textContent = PRO ? "⭐ versão completa" : "versão grátis";
-  $("proStatus").textContent = PRO ? "✅ Completo desbloqueado neste aparelho. Bom voo!" : "";
+  dizerPro(PRO ? "✅ Completo desbloqueado neste aparelho. Bom voo!" : "");
   const tags = PRO ? ["⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo","⭐ completo"]
                    : ["grátis: níveis 1–5","grátis: 5 desenhos","grátis: níveis 1–5","grátis: níveis 1–5","grátis: 5 perguntas","grátis: 8 frases","grátis: 3 registros"];
   ["tagMem","tagCor","tagCp","tagQc","tagQuiz","tagFrases","tagDiario"].forEach((id,i)=>{ const el=$(id); if(el) el.textContent=tags[i]; });
   try{ if(typeof atualizarSeletoresNivel==="function") atualizarSeletoresNivel(); }catch(e){}
   const tagMilhao=document.querySelector("#cartaoMilhao .tag.pro"); if(tagMilhao) tagMilhao.hidden=!!PRO;
+  // desc dos tiles acompanha a tag do cartão (pós-login não fica "grátis: ...")
+  try{
+    const cartoes=[...document.querySelectorAll("#tela-jogos > .cartao")].filter(c=>c.querySelector("h2"));
+    document.querySelectorAll(".tileJogo").forEach((tile,i)=>{
+      const desc=tile.querySelector(".desc"), tag=cartoes[i]&&cartoes[i].querySelector("h2 .tag");
+      if(desc&&tag) desc.textContent=tag.textContent;
+    });
+  }catch(e){}
 }
 function precisaPro(oQue){
   if(PRO) return false;
@@ -867,7 +879,7 @@ function linhaAparelho(email, aparelho, aoDesvincular){
     const conta=store.get("conta",null);
     const senha = aparelho.id===idEsteAparelho() ? "" : (prompt("Confirme a senha da conta para desvincular outro aparelho:")||"");
     const {status,dados} = await apiVoo({acao:"desvincular",email,senha,token:(conta&&conta.token)||"",aparelhoId:aparelho.id,esteAparelhoId:idEsteAparelho()});
-    if(status!==200){ alert(dados.erro==="SENHA"?"Senha incorreta.":"Não consegui desvincular agora. Tente com internet."); return; }
+    if(status!==200){ alert(dados.erro==="TENTATIVAS"?"Muitas tentativas. Aguarde alguns minutos e tente de novo.":dados.erro==="CREDENCIAIS"?"Senha incorreta ou sessão inválida. Confira e tente de novo.":"Não consegui desvincular agora. Tente com internet."); return; }
     aparelhosCache = dados.aparelhos||[]; store.set("aparelhosCache",aparelhosCache);
     aoDesvincular(aparelho);
   });
@@ -903,8 +915,9 @@ function mostrarLimite(email, aparelhos, senha){
 async function concluirLogin(email, senha){
   const {status,dados} = await apiVoo({acao:"login",email,senha,device_id:idEsteAparelho(),device_nome:nomeEsteAparelho(),plataforma:navigator.platform||""});
   if(status===409 && dados.erro==="LIMITE_APARELHOS"){ mostrarLimite(email, dados.aparelhos||[], senha); return false; }
-  if(status===403){ $("proStatus").textContent="⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — seu progresso continua guardado."; return false; }
-  if(status!==200){ $("proStatus").textContent="❌ Confira o e-mail da compra e a senha."; return false; }
+  if(status===403){ dizerPro("⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — seu progresso continua guardado."); return false; }
+  if(status===429){ dizerPro("⚠️ Muitas tentativas de entrada. Aguarde alguns minutos e tente de novo."); return false; }
+  if(status!==200){ dizerPro("❌ Confira o e-mail da compra e a senha."); return false; }
   $("painelLimite").hidden=true; loginPendente=null;
   aparelhosCache=dados.aparelhos||[]; store.set("aparelhosCache",aparelhosCache);
   PRO=true; store.set("pro",true);
@@ -912,7 +925,7 @@ async function concluirLogin(email, senha){
   $("loginSenha").value="";
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   aplicarPro(); aplicarConta(); renderFrases(); renderDiario();
-  $("proStatus").textContent="✅ Bem-vinda(o)! Acesso completo liberado neste aparelho ("+aparelhosCache.length+" de "+LIMITE_APARELHOS+") até "+new Date(dados.acessoAte).toLocaleDateString("pt-BR")+". Agora toque em ⬇️ Baixar tudo aqui embaixo.";
+  dizerPro("✅ Bem-vinda(o)! Acesso completo liberado neste aparelho ("+aparelhosCache.length+" de "+LIMITE_APARELHOS+") até "+new Date(dados.acessoAte).toLocaleDateString("pt-BR")+". Agora toque em ⬇️ Baixar tudo aqui embaixo.");
   trocarTela("pro"); setTimeout(()=>$("btnBaixarTudo").scrollIntoView({behavior:"smooth",block:"center"}),60);
   tentarSync();
   return true;
@@ -925,10 +938,11 @@ function renderConta(){
   $("avatarConta").textContent=logado?(conta.email||"?").trim().charAt(0).toUpperCase():"✈️";
   $("contaNome").textContent=logado?"Conta da família":"Visitante";
   $("contaEmail").textContent=logado?conta.email:"Você está usando a versão grátis neste aparelho.";
-  $("contaPlanoPill").textContent=PRO?"⭐ Completo ativo neste aparelho":(logado?"👤 Conta conectada — Completo bloqueado aqui":"🎮 Plano grátis");
-  $("contaPlano").textContent=PRO?"Completo ⭐":"Grátis";
-  $("contaPlanoSub").textContent=PRO?"todas as 374 fases liberadas":"374 fases no Completo";
-  $("contaValidade").textContent=conta&&conta.acessoAte?new Date(conta.acessoAte).toLocaleDateString("pt-BR"):"—";
+  const vencido=!!(conta&&conta.acessoAte&&new Date(conta.acessoAte).getTime()<=Date.now());
+  $("contaPlanoPill").textContent=vencido?"⏰ Acesso vencido — renove por R$ 19,90":PRO?"⭐ Completo ativo neste aparelho":(logado?"👤 Conta conectada — Completo bloqueado aqui":"🎮 Plano grátis");
+  $("contaPlano").textContent=PRO&&!vencido?"Completo ⭐":"Grátis";
+  $("contaPlanoSub").textContent=vencido?"progresso guardado, renove p/ liberar":PRO?"todas as 374 fases liberadas":"374 fases no Completo";
+  $("contaValidade").textContent=conta&&conta.acessoAte?new Date(conta.acessoAte).toLocaleDateString("pt-BR")+(vencido?" (vencido)":""):"—";
   $("contaAparelhos").textContent=(logado?aparelhos.length:0)+" de "+LIMITE_APARELHOS;
   $("contaPronto").textContent=pronto?"Pronto ✅":"Não baixado";
   $("contaProntoSub").textContent=pronto?"funciona no modo avião":"baixe antes do voo";
@@ -962,7 +976,7 @@ $("btnOlhoSenha").addEventListener("click",()=>{
 function sairDaConta(mensagem){
   PRO=false; store.set("pro",false); store.set("conta",null); store.set("prontoPraVoar",false);
   aplicarPro(); aplicarConta(); renderFrases(); renderDiario(); atualizarSelo();
-  $("proStatus").textContent=mensagem;
+  dizerPro(mensagem);
 }
 $("btnSair").addEventListener("click",()=>{ if(!confirm("Sair da conta neste aparelho?\n\n• O Completo volta a ficar bloqueado aqui até entrar de novo.\n• Progresso, diário e histórico continuam salvos.\n• A vaga deste aparelho continua ocupada — para trocar de celular, use Desvincular."))return;
   sairDaConta("Você saiu neste aparelho. Entre de novo com a mesma conta quando quiser — progresso e histórico continuam salvos."); });
@@ -975,37 +989,63 @@ function atualizarSelo(){
   $("seloPronto").classList.toggle("ok",!!ok);
   if(ok) $("baixarStatus").textContent="Tudo baixado e conferido neste aparelho.";
 }
+function tipoEsperadoApp(arq){
+  if(arq.endsWith(".webmanifest")) return ["application/manifest+json","application/json"];
+  if(arq.endsWith(".svg")) return ["image/svg+xml"];
+  return ["text/html"];
+}
+function respostaValidaApp(r, arq){
+  const tipo=(r.headers.get("content-type")||"").toLowerCase();
+  return r.ok && !r.redirected && r.type==="basic" &&
+    tipoEsperadoApp(arq).some(t=>tipo.includes(t));
+}
 $("btnBaixarTudo").addEventListener("click", async ()=>{
   const st=$("baixarStatus");
   if(!("caches" in window)){ st.textContent="⚠️ Este navegador não guarda o app offline. Abra no Safari (iPhone) ou Chrome (Android) pelo endereço oficial."; return; }
   st.textContent="Baixando… não feche esta tela.";
   try{
-    if("serviceWorker" in navigator) await navigator.serviceWorker.ready;
-    const cache=await caches.open("voo-divertido-v12"); // manter igual ao CACHE do sw.js
+    if("serviceWorker" in navigator){
+      // ready pode nunca resolver (SW travado): timeout e segue p/ o cache
+      await Promise.race([navigator.serviceWorker.ready,
+        new Promise(r=>setTimeout(r,3000))]);
+    }
+    const cache=await caches.open("voo-divertido-v13"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
-      try{ const r=await fetch(arq,{cache:"reload"}); if(r.ok){ await cache.put(arq,r.clone()); ok++; } }catch(e){}
+      try{
+        const r=await fetch(arq,{cache:"reload"});
+        // Anti cache-poisoning: captive portal/proxy devolvendo HTML de
+        // login (ou redirect) NÃO entra no cache offline.
+        if(respostaValidaApp(r,arq)){ await cache.put(arq,r.clone()); ok++; }
+      }catch(e){}
       st.textContent="Baixando… "+ok+" de "+ARQUIVOS_APP.length+" partes prontas.";
     }
-    // confere de verdade no cache
+    // confere de verdade no cache, incluindo o content-type guardado
     let conferidos=0;
-    for(const arq of ARQUIVOS_APP){ if(await cache.match(arq,{ignoreSearch:true})) conferidos++; }
-    const temHtml=!!(await cache.match("./index.html",{ignoreSearch:true}))&&!!(await cache.match("./",{ignoreSearch:true}));
+    for(const arq of ARQUIVOS_APP){
+      const guardado=await cache.match(arq,{ignoreSearch:true});
+      if(guardado&&tipoEsperadoApp(arq).some(t=>(guardado.headers.get("content-type")||"").toLowerCase().includes(t))) conferidos++;
+    }
     const essenciais=["./","./index.html","./manifest.webmanifest","./icon.svg"];
-    let essOk=0; for(const a of essenciais){ if(await cache.match(a,{ignoreSearch:true})) essOk++; }
-    if(temHtml&&essOk>=essenciais.length-1){
+    let essOk=0;
+    for(const a of essenciais){
+      const guardado=await cache.match(a,{ignoreSearch:true});
+      if(guardado&&tipoEsperadoApp(a).some(t=>(guardado.headers.get("content-type")||"").toLowerCase().includes(t))) essOk++;
+    }
+    if(essOk>=essenciais.length-1 && essOk>=3){
       store.set("prontoPraVoar",true);
       if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
       atualizarSelo(); badgeRede();
     } else {
-      st.textContent="⚠️ Baixou "+conferidos+" de "+ARQUIVOS_APP.length+". Conecte-se a um Wi-Fi bom e toque de novo.";
+      st.textContent="⚠️ Baixou "+conferidos+" de "+ARQUIVOS_APP.length+" partes válidas. Conecte-se a um Wi-Fi bom e toque de novo.";
     }
   }catch(e){ st.textContent="⚠️ Não consegui baixar agora. Verifique a internet e tente de novo."; }
 });
 
 /* ============ navegação / rede / instalação ============ */
 function trocarTela(nome){
-  try{ if(typeof quemTimer!=="undefined"&&quemTimer) clearInterval(quemTimer); }catch(e){}
+  try{ if(typeof quemTimer!=="undefined"&&quemTimer) clearInterval(quemTimer);
+    if(typeof tabTimer!=="undefined"&&tabTimer){ clearTimeout(tabTimer); tabSeq++; } }catch(e){}
   document.querySelectorAll("section.tela").forEach(s=>s.classList.toggle("ativa", s.id==="tela-"+nome));
   document.querySelectorAll("nav button").forEach(b=>{ const at=b.dataset.tela===nome; b.classList.toggle("ativo", at);
     if(at) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
@@ -1125,7 +1165,7 @@ const CORES = ["#ef476f","#ffb703","#2a9d8f","#0b5fa5","#7b2cbf","#ff8fa3","#90e
 const NOMES_CORES = {"#ef476f":"Rosa forte","#ffb703":"Amarelo","#2a9d8f":"Verde-azulado","#0b5fa5":"Azul","#7b2cbf":"Roxo","#ff8fa3":"Rosa claro","#90e0a8":"Verde claro","#8ecae6":"Azul claro","#f4a261":"Laranja","#ffffff":"Branco (apagar)","#5a3d00":"Marrom","#222222":"Preto"};
 let corAtual = CORES[3];
 const DESENHOS = {
-  aviao: '<circle class="pintavel" cx="350" cy="44" r="24" fill="#fff"/><path class="pintavel" d="M70 262 a34 20 0 0 1 30-18 a40 24 0 0 1 72 6 a30 18 0 0 1 22 12 z" fill="#fff"/><path class="pintavel" d="M238 268 a30 18 0 0 1 28-16 a38 22 0 0 1 68 4 a28 16 0 0 1 20 12 z" fill="#fff"/><path class="pintavel" d="M58 150 L38 92 Q36 82 48 84 L92 92 L118 142 Z" fill="#fff"/><path class="pintavel" d="M42 168 Q42 138 92 132 L286 122 Q348 120 366 146 Q376 162 356 174 Q330 188 270 190 L96 196 Q46 196 42 168 Z" fill="#fff"/><path class="pintavel" d="M168 188 L128 252 Q124 262 138 262 L176 260 L226 190 Z" fill="#fff"/><path class="pintavel" d="M300 126 Q332 126 350 142 L306 144 Q296 134 300 126 Z" fill="#fff"/><circle class="pintavel" cx="272" cy="152" r="15" fill="#fff"/><circle class="pintavel" cx="238" cy="154" r="15" fill="#fff"/><circle class="pintavel" cx="204" cy="155" r="15" fill="#fff"/><circle class="pintavel" cx="170" cy="157" r="15" fill="#fff"/> fill="#fff"/>',
+  aviao: '<circle class="pintavel" cx="350" cy="44" r="24" fill="#fff"/><path class="pintavel" d="M70 262 a34 20 0 0 1 30-18 a40 24 0 0 1 72 6 a30 18 0 0 1 22 12 z" fill="#fff"/><path class="pintavel" d="M238 268 a30 18 0 0 1 28-16 a38 22 0 0 1 68 4 a28 16 0 0 1 20 12 z" fill="#fff"/><path class="pintavel" d="M58 150 L38 92 Q36 82 48 84 L92 92 L118 142 Z" fill="#fff"/><path class="pintavel" d="M42 168 Q42 138 92 132 L286 122 Q348 120 366 146 Q376 162 356 174 Q330 188 270 190 L96 196 Q46 196 42 168 Z" fill="#fff"/><path class="pintavel" d="M168 188 L128 252 Q124 262 138 262 L176 260 L226 190 Z" fill="#fff"/><path class="pintavel" d="M300 126 Q332 126 350 142 L306 144 Q296 134 300 126 Z" fill="#fff"/><circle class="pintavel" cx="272" cy="152" r="15" fill="#fff"/><circle class="pintavel" cx="238" cy="154" r="15" fill="#fff"/><circle class="pintavel" cx="204" cy="155" r="15" fill="#fff"/><circle class="pintavel" cx="170" cy="157" r="15" fill="#fff"/>',
   peixe: '<ellipse class="pintavel" cx="185" cy="155" rx="120" ry="75" fill="#fff"/><polygon class="pintavel" points="295,155 375,90 375,220" fill="#fff"/><circle class="pintavel" cx="125" cy="135" r="14" fill="#fff"/><path class="pintavel" d="M170 95 Q210 155 170 215 Q235 155 170 95" fill="#fff"/><polygon class="pintavel" points="185,82 230,35 265,82" fill="#fff"/><circle class="pintavel" cx="70" cy="60" r="16" fill="#fff"/><circle class="pintavel" cx="105" cy="35" r="15" fill="#fff"/><path class="pintavel" d="M40 285 Q70 240 45 200 Q85 245 70 285 Z" fill="#fff"/><path class="pintavel" d="M330 285 Q355 245 335 210 Q370 250 358 285 Z" fill="#fff"/>',
   foguete: '<path class="pintavel" d="M200 25 Q265 95 258 205 L142 205 Q135 95 200 25" fill="#fff"/><circle class="pintavel" cx="200" cy="120" r="30" fill="#fff"/><polygon class="pintavel" points="145,170 95,250 148,240" fill="#fff"/><polygon class="pintavel" points="255,170 305,250 252,240" fill="#fff"/><rect class="pintavel" x="142" y="205" width="116" height="26" fill="#fff"/><path class="pintavel" d="M172 232 Q200 300 228 232 Q200 252 172 232" fill="#fff"/><circle class="pintavel" cx="70" cy="70" r="14" fill="#fff"/><circle class="pintavel" cx="335" cy="55" r="15" fill="#fff"/><circle class="pintavel" cx="350" cy="150" r="15" fill="#fff"/>'
 };
@@ -1519,7 +1559,7 @@ function mesclarProgresso(a,b){
   out.estrelas=Object.values(out.concluidos).reduce((s,v)=>s+v,0);
   const xpDasFases=Object.values(out.concluidos).reduce((s,est)=>s+20+est*5,0);
   out.xp=Math.max(a.xp||0,b.xp||0,xpDasFases);
-  const hist={}; [a,b].forEach(p=>(p.historico||[]).forEach(h=>{ if(h&&h.id)hist[h.id]=h; }));
+  const hist={}; [a,b].forEach(p=>(Array.isArray(p.historico)?p.historico:[]).forEach(h=>{ if(h&&h.id)hist[h.id]=h; }));
   out.historico=Object.values(hist).sort((x,y)=>String(x.em).localeCompare(String(y.em))).slice(-500);
   return out;
 }
@@ -1564,8 +1604,11 @@ async function enviarSync(conta){
   }
   if(cfg.syncUrl){
     const r=await fetch(cfg.syncUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
-    if(!r.ok)throw new Error("sync "+r.status);
     const dados=await r.json().catch(()=>({}));
+    if(r.status===401&&dados.erro==="APARELHO_REVOGADO"){
+      const e=new Error("aparelho revogado"); e.codigo="APARELHO_REVOGADO"; throw e;
+    }
+    if(!r.ok)throw new Error("sync "+r.status);
     return dados.progresso||null;
   }
   return undefined; // nenhum provedor configurado
@@ -1573,9 +1616,11 @@ async function enviarSync(conta){
 async function tentarSync(manual=false){
   const st=$("syncStatus"); const conta=store.get("conta",null);
   const dizer=t=>{ if(st) st.textContent=t; const cs=$("contaSyncStatus"); if(cs) cs.textContent=t; };
-  if(!progresso.pendente){ dizer("☁️ Histórico sincronizado"+(progresso.ultimaSync?" em "+new Date(progresso.ultimaSync).toLocaleString("pt-BR"):"")+"."); return true; }
   if(!navigator.onLine){ dizer("✈️ Offline: histórico e fases salvos neste aparelho. Sincroniza sozinho quando a internet voltar — abra o app com internet depois do voo."); return false; }
   if(!conta){ dizer("💾 Histórico salvo neste aparelho. Entre na conta (aba 👤 Conta) com internet para sincronizar entre mãe e pai."); return false; }
+  // Manual sempre puxa o remoto (outro aparelho pode ter jogado), mesmo
+  // sem nada pendente aqui; automático sem pendente não gasta rede.
+  if(!progresso.pendente&&!manual){ dizer("☁️ Histórico sincronizado"+(progresso.ultimaSync?" em "+new Date(progresso.ultimaSync).toLocaleString("pt-BR"):"")+"."); return true; }
   if(syncEmAndamento) return false; syncEmAndamento=true; dizer("☁️ Sincronizando histórico…");
   const marcaAntes=progresso.atualizadoEm;
   try{
@@ -1589,7 +1634,16 @@ async function tentarSync(manual=false){
     if(typeof renderHistorico==="function")renderHistorico();
     dizer("☁️ Histórico sincronizado em "+new Date(progresso.ultimaSync).toLocaleString("pt-BR")+".");
     return true;
-  }catch(e){ dizer("⚠️ Não sincronizou agora — continua salvo e tenta de novo quando houver internet."); return false; }
+  }catch(e){
+    if(e&&e.codigo==="APARELHO_REVOGADO"){
+      // Desvincularam este aparelho em outro lugar: sai da conta aqui,
+      // Completo bloqueia (PRO=false) e o progresso local fica guardado.
+      sairDaConta("⚠️ Este aparelho foi desvinculado da conta em outro aparelho. O Completo foi bloqueado aqui — entre de novo com a mesma conta se houver vaga. Seu progresso continua salvo.");
+      dizer("⚠️ Este aparelho foi desvinculado da conta. Entre de novo na aba 👤 Conta se houver vaga.");
+      return false;
+    }
+    dizer("⚠️ Não sincronizou agora — continua salvo e tenta de novo quando houver internet."); return false;
+  }
   finally{ syncEmAndamento=false; }
 }
 window.addEventListener("online",()=>tentarSync());
@@ -1656,9 +1710,11 @@ const MEM_TEMAS=[["✈️","🚀","🐠","🦁","🍎","🚗","🎈","🐢","�
  ["🎨","🎭","🎪","🎢","🎡","🎠","🧸","🪁","🎲","🧩","🎯","🪀"],
  ["🏰","🐉","🧙","👸","🤴","⚔️","🛡️","💎","🗝️","👑","🦸","🧚"]];
 let memNivelJogando=1;
-function memNivel(nivel){ memNivelJogando=nivel;
+function memNivel(nivel, paresForcados){ memNivelJogando=nivel;
   clearTimeout(memTimer); memPares=0; memJogadas=0; memAberta=[]; memTrava=false;
-  memTotal=Math.min(12,6+Math.floor((nivel-1)/8)); if(!PRO)memTotal=Math.min(6,memTotal);
+  memTotal=paresForcados?Math.min(12,Math.max(6,paresForcados)):Math.min(12,6+Math.floor((nivel-1)/8));
+  if(!PRO)memTotal=Math.min(6,memTotal);
+  const selMem=$("memNivel"); if(selMem)selMem.value=String(memTotal<=6?6:memTotal<=8?8:12);
   const tema=MEM_TEMAS[(nivel-1)%MEM_TEMAS.length];
   const escolhidos=embaralharSeed(tema,nivel*7919).slice(0,memTotal);
   const cartas=embaralharSeed(escolhidos.flatMap(e=>[e,e]),nivel*104729);
@@ -1671,7 +1727,7 @@ function memNivel(nivel){ memNivelJogando=nivel;
 trocarBotao("memNovo",()=>memNivel(nivelAtual("memoria")));
 trocarSelect("memNivel",e=>{ const pares=+e.target.value;
   if(pares>6&&precisaPro("Os níveis médio e difícil da memória")){ e.target.value=String(memTotal); return; }
-  memNivel(Math.min(pares<=6?1:pares<=8?17:49,nivelDesbloqueado("memoria"))); });
+  memNivel(Math.min(pares<=6?1:pares<=8?17:49,nivelDesbloqueado("memoria")), pares); });
 
 /* ---------- caça-palavras: 60 níveis, 8 temas ---------- */
 const CP_TEMAS=[
@@ -1709,8 +1765,11 @@ trocarBotao("cpNovo",()=>cpNivel(nivelAtual("cacapalavras")));
 
 /* ---------- quebra-cabeça: 40 níveis, temas e tamanhos ---------- */
 let qcNivelJogando=1;
-function qcNivel(nivel){ qcNivelJogando=nivel;
-  qcTam=!PRO?3:nivel<=10?3:nivel<=25?4:5; qcMov=0;
+function qcNivel(nivel, tamForcado){ qcNivelJogando=nivel;
+  qcTam=tamForcado?Math.min(5,Math.max(3,tamForcado)):(!PRO?3:nivel<=10?3:nivel<=25?4:5);
+  if(!PRO)qcTam=Math.min(3,qcTam);
+  const selQc=$("qcNivel"); if(selQc)selQc.value=String(qcTam<=3?3:4);
+  qcMov=0;
   const total=qcTam*qcTam, rnd=rngSemente(nivel*27183);
   do{ qc=embaralharSeed([...Array(total).keys()],nivel*27183+qcMov); qcMov++; }while(!qcSolucionavel(qc)||qcPronto());
   qcMov=0; qcRender(); $("qcStatus").textContent="Nível "+nivel+" · "+qcTam+"×"+qcTam+" · Movimentos: 0";
@@ -1718,7 +1777,7 @@ function qcNivel(nivel){ qcNivelJogando=nivel;
 trocarBotao("qcNovo",()=>qcNivel(nivelAtual("quebracabeca")));
 trocarSelect("qcNivel",e=>{ const tam=+e.target.value;
   if(tam>3&&precisaPro("O quebra-cabeça 4×4")){ e.target.value=String(qcTam); return; }
-  qcNivel(Math.min(tam<=3?1:15,nivelDesbloqueado("quebracabeca"))); });
+  qcNivel(Math.min(tam<=3?1:15,nivelDesbloqueado("quebracabeca")), tam); });
 
 /* ---------- quiz: banco maior + matemática gerada, 30 rodadas ---------- */
 const CAPITAIS=[["Brasil","Brasília"],["França","Paris"],["Itália","Roma"],["Japão","Tóquio"],["Canadá","Ottawa"],["Argentina","Buenos Aires"],["Chile","Santiago"],["Portugal","Lisboa"],["Espanha","Madri"],["Alemanha","Berlim"],["Egito","Cairo"],["Austrália","Camberra"],["México","Cidade do México"],["Peru","Lima"],["Colômbia","Bogotá"],["Inglaterra","Londres"],["China","Pequim"],["Índia","Nova Délhi"],["Rússia","Moscou"],["Grécia","Atenas"]];
@@ -1795,7 +1854,7 @@ function montarDesenhoNivel(nivel){
 }
 (function(){
   const selAntigo=$("corDesenho");
-  selAntigo.innerHTML=ORDEM_DESENHOS.map((n,i)=>'<option value="'+n+'">'+ROTULOS_DESENHO[n]+(i>=3?" ⭐":"")+"</option>").join("");
+  selAntigo.innerHTML=ORDEM_DESENHOS.map((n,i)=>'<option value="'+n+'">'+ROTULOS_DESENHO[n]+(i>=5?" ⭐":"")+"</option>").join("");
   trocarSelect("corDesenho",e=>{ const nivel=ORDEM_DESENHOS.indexOf(e.target.value)+1;
     if(!podeNivel("colorir",nivel)){ e.target.value=ORDEM_DESENHOS[nivelAtual("colorir")-1]; return; }
     progresso.nivelAtual.colorir=nivel; montarDesenhoNivel(nivel); });
@@ -1939,6 +1998,7 @@ function historiaRender(nivel){
     if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
     if(Math.abs(dx)>Math.abs(dy))labMover(0,dx>0?1:-1); else labMover(dy>0?1:-1,0); },{passive:true});
   document.addEventListener("keydown",e=>{ if(!$("tela-jogos").classList.contains("ativa"))return;
+    if(!labCard.classList.contains("aberto"))return; // setas só com o labirinto aberto
     if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
     const mapaTeclas={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
     if(mapaTeclas[e.key]){ e.preventDefault(); labMover(...mapaTeclas[e.key]); } });
@@ -2179,6 +2239,7 @@ const MILHAO_BANCO={
 const MILHAO_FAIXAS={pequenos:"🧸 4 a 6 anos",criancas:"🎒 7 a 9 anos",pre:"🚀 10 a 12 anos",adultos:"🎓 13 anos + adultos",familia:"👨‍👩‍👧‍👦 Família toda"};
 const PREMIOS=[1000,2000,3000,4000,5000,10000,20000,30000,40000,50000,100000,200000,300000,500000,1000000];
 let milhao=null,milhaoTimer=null,mitoTimer=null;
+let tabTimer=null, tabSeq=0; // Tabuada Relâmpago: cancelar ao sair/trocar
 function perguntasMilhao(faixa,qtd){
   let pool=[];
   if(faixa==="familia"){ pool=[...MILHAO_BANCO.criancas.map(q=>[...q,"🎒"]),...MILHAO_BANCO.pre.map(q=>[...q,"🚀"]),...MILHAO_BANCO.adultos.map(q=>[...q,"🎓"]),...MILHAO_BANCO.pequenos.map(q=>[...q,"🧸"])]; }
@@ -2345,7 +2406,7 @@ const JOGOS_FAMILIA={
        else desenhar(); });
      $("velhaNova").onclick=()=>JOGOS_FAMILIA.velha(area); };
    desenhar(); },
- tabuada(area){ let pontos=0,rodada=0; const faixa=()=>$("familiaFaixa")?$("familiaFaixa").value:"criancas";
+ tabuada(area){ clearTimeout(tabTimer); const minhaSeq=++tabSeq; let pontos=0,rodada=0; const faixa=()=>$("familiaFaixa")?$("familiaFaixa").value:"criancas";
    const nova=()=>{ rodada++; const max=faixa()==="pequenos"?5:faixa()==="criancas"?9:12;
      const a=2+Math.floor(Math.random()*(max-1)),b=2+Math.floor(Math.random()*(max-1)),resp=a*b;
      const ops=embaralhar([resp,resp+a,Math.max(1,resp-b)]);
@@ -2355,7 +2416,7 @@ const JOGOS_FAMILIA={
        area.querySelectorAll("[data-resp]").forEach(x=>{ x.disabled=true;
          if(+x.dataset.resp===resp)x.classList.add("certa"); });
        if(+btn.dataset.resp===resp)pontos++; else btn.classList.add("errada");
-       setTimeout(()=>{ if(rodada>=10){ pontuar("Família",pontos*2); concluirFamilia("familia",pontos>=9?3:pontos>=6?2:1,"⚡ Tabuada: "+pontos+"/10");
+       tabTimer=setTimeout(()=>{ if(minhaSeq!==tabSeq)return; if(rodada>=10){ pontuar("Família",pontos*2); concluirFamilia("familia",pontos>=9?3:pontos>=6?2:1,"⚡ Tabuada: "+pontos+"/10");
          area.innerHTML="<p class='resultado'>🏆 "+pontos+" de 10 certas!</p>"+placarHtml(); } else nova(); },750); }); };
    nova(); },
  tesouro(area){ const itens=embaralhar(TESOURO).slice(0,8); let recompensado=false;
@@ -2407,7 +2468,8 @@ const JOGOS_FAMILIA={
    "<div id='familiaArea'><p>Escolha um jogo acima para começar. 👆</p>"+placarHtml()+"</div>";
   tela.appendChild(famCard);
   famCard.querySelectorAll("[data-jogo]").forEach(b=>b.addEventListener("click",()=>{
-    clearInterval(quemTimer); clearTimeout(mitoTimer); JOGOS_FAMILIA[b.dataset.jogo]($("familiaArea")); }));
+    clearInterval(quemTimer); clearTimeout(mitoTimer); clearTimeout(tabTimer); tabSeq++;
+    JOGOS_FAMILIA[b.dataset.jogo]($("familiaArea")); }));
 
   /* curiosidades: contador de aprendidas no cartão de histórias */
   const curioBtn=$("curioNovo");
@@ -2421,10 +2483,10 @@ const JOGOS_FAMILIA={
   /* validade do acesso: 1 ano, renovação no próximo voo (depois do início) */
   setTimeout(()=>{ const conta=store.get("conta",null);
   if(conta&&conta.acessoAte){
-    const vence=new Date(conta.acessoAte), dias=Math.ceil((vence-Date.now())/86400000);
-    if(dias<0&&PRO){ PRO=false; store.set("pro",false); aplicarPro(); renderFrases(); renderDiario();
-      $("proStatus").textContent="⏰ Seu ano de acesso terminou em "+vence.toLocaleDateString("pt-BR")+". Renove por R$ 19,90 para o próximo voo — seu progresso e histórico continuam salvos."; }
-    else if(dias<=30) $("proStatus").textContent="✅ Acesso completo até "+vence.toLocaleDateString("pt-BR")+" ("+dias+" dias). Renove por R$ 19,90 quando for voar de novo.";
+    const vence=new Date(conta.acessoAte), dias=Math.max(0,Math.ceil((vence-Date.now())/86400000));
+    if(vence.getTime()<=Date.now()&&PRO){ PRO=false; store.set("pro",false); aplicarPro(); renderFrases(); renderDiario(); renderConta();
+      dizerPro("⏰ Seu ano de acesso terminou em "+vence.toLocaleDateString("pt-BR")+". Renove por R$ 19,90 para o próximo voo — seu progresso e histórico continuam salvos."); }
+    else if(dias<=30) dizerPro("✅ Acesso completo até "+vence.toLocaleDateString("pt-BR")+" ("+(dias===0?"vence hoje":dias===1?"falta 1 dia":"faltam "+dias+" dias")+"). Renove por R$ 19,90 quando for voar de novo.");
   }
   },0);
   renderMapa(); atualizarSeletoresNivel();
@@ -2433,7 +2495,7 @@ const JOGOS_FAMILIA={
 /* ============ início ============ */
 aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
 (function(){ const b=$("btnKofi"); if(b){ if(CONFIG.compraUrl){b.href=CONFIG.compraUrl;} else {b.addEventListener("click",e=>{e.preventDefault();alert("A venda abre em breve por aqui: R$ 19,90 por 1 ano, até 2 aparelhos.");});} }
-  const c=store.get("conta",null); if(c&&c.acessoAte&&new Date(c.acessoAte)<new Date()&&navigator.onLine){ PRO=false; store.set("pro",false); aplicarPro(); $("proStatus").textContent="⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — progresso e histórico continuam guardados."; } })();
+  const c=store.get("conta",null); if(c&&c.acessoAte&&new Date(c.acessoAte).getTime()<=Date.now()){ PRO=false; store.set("pro",false); aplicarPro(); renderConta(); dizerPro("⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — progresso e histórico continuam guardados."); } })();
 </script>
 
 <script>
@@ -2446,7 +2508,7 @@ aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
   titulo.textContent="🎬 Escolha um jogo";
   const menu=document.createElement("div"); menu.id="menuJogos";
   tela.prepend(menu); tela.prepend(titulo);
-  const fechar=()=>{ try{clearInterval(quemTimer);clearTimeout(mitoTimer);clearTimeout(milhaoTimer);}catch(e){} tela.classList.remove("jogoAberto");
+  const fechar=()=>{ try{clearInterval(quemTimer);clearTimeout(mitoTimer);clearTimeout(milhaoTimer);clearTimeout(tabTimer);tabSeq++;}catch(e){} tela.classList.remove("jogoAberto");
     cartoes.forEach(c=>c.classList.remove("aberto")); };
   window.fecharJogo=fechar;
   cartoes.forEach((cartao,i)=>{

@@ -30,19 +30,47 @@ function resp(statusCode, obj) {
   return { statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(obj) };
 }
 function hashSenha(senha, salt) {
-  return crypto.scryptSync(String(senha), salt, 64).toString('hex');
+  // Assíncrono: scryptSync travaria o event loop da função serverless
+  // (e facilitaria DoS com logins em rajada).
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(String(senha), salt, 64, (err, chave) =>
+      err ? reject(err) : resolve(chave.toString('hex')));
+  });
 }
-function novaSenhaHash(senha) {
+async function novaSenhaHash(senha) {
   const salt = crypto.randomBytes(16).toString('hex');
-  return salt + ':' + hashSenha(senha, salt);
+  return salt + ':' + await hashSenha(senha, salt);
 }
-function confereSenha(senha, guardado) {
+async function confereSenha(senha, guardado) {
   const [salt, hash] = String(guardado || '').split(':');
   if (!salt || !hash) return false;
-  const calc = Buffer.from(hashSenha(senha, salt), 'hex');
+  const calc = Buffer.from(await hashSenha(senha, salt), 'hex');
   const ref = Buffer.from(hash, 'hex');
   return calc.length === ref.length && crypto.timingSafeEqual(calc, ref);
 }
+// Rate limit best-effort em memória (por instância serverless): freia força
+// bruta em login/desvincular sem travar a família — só conta FALHAS.
+const tentativas = new Map();
+const TENT_MAX = 10, TENT_JANELA_MS = 15 * 60 * 1000;
+function ipDe(event) {
+  return String(cabecalho(event, 'x-forwarded-for') || 'desconhecido').split(',')[0].trim();
+}
+function chaveTentativa(event, acao, email) { return acao + '|' + ipDe(event) + '|' + email; }
+function tentativasBloqueadas(chave) {
+  const reg = tentativas.get(chave);
+  return !!(reg && reg.ate > Date.now() && reg.n >= TENT_MAX);
+}
+function registrarFalha(chave) {
+  if (tentativas.size > 1000) { // poda simples p/ não crescer sem fim
+    const agora = Date.now();
+    for (const [k, v] of tentativas) if (v.ate <= agora) tentativas.delete(k);
+  }
+  const reg = tentativas.get(chave);
+  const base = (reg && reg.ate > Date.now()) ? reg : { n: 0, ate: Date.now() + TENT_JANELA_MS };
+  base.n += 1;
+  tentativas.set(chave, base);
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
 function segredoToken() {
   return process.env.VOO_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 }
@@ -68,10 +96,10 @@ function iguaisSeguro(a, b) {
   const hb = crypto.createHash('sha256').update(String(b)).digest();
   return crypto.timingSafeEqual(ha, hb);
 }
-function confereSenhaAdmin(senha) {
+async function confereSenhaAdmin(senha) {
   const hash = String(process.env.VOO_ADMIN_SENHA_HASH || '').trim();
   if (hash) {
-    if (hash.includes(':')) return confereSenha(senha, hash); // scrypt "salt:hash" (preferencial)
+    if (hash.includes(':')) return await confereSenha(senha, hash); // scrypt "salt:hash" (preferencial)
     if (/^[a-f0-9]{64}$/i.test(hash)) { // sha256 hex da senha
       return iguaisSeguro(crypto.createHash('sha256').update(String(senha)).digest('hex'), hash.toLowerCase());
     }
@@ -226,7 +254,7 @@ async function acaoAdmin(corpo, event, db) {
     const ip = String(cabecalho(event, 'x-forwarded-for') || 'desconhecido').split(',')[0].trim();
     const reg = tentativasAdmin.get(ip);
     if (reg && reg.ate > Date.now() && reg.n >= ADMIN_MAX_TENTATIVAS) return resp(429, { erro: 'TENTATIVAS' });
-    if (!corpo.senha || !confereSenhaAdmin(corpo.senha)) {
+    if (!corpo.senha || !(await confereSenhaAdmin(corpo.senha))) {
       const base = (reg && reg.ate > Date.now()) ? reg : { n: 0, ate: Date.now() + ADMIN_JANELA_MS };
       base.n += 1;
       tentativasAdmin.set(ip, base);
@@ -247,19 +275,66 @@ async function acaoAdmin(corpo, event, db) {
   return resp(400, { erro: 'ACAO' });
 }
 async function aparelhosAtivos(db, contaId) {
-  const { data } = await db.from('voo_aparelhos').select('device_id,nome,vinculado_em')
+  const { data, error } = await db.from('voo_aparelhos').select('device_id,nome,vinculado_em')
     .eq('conta_id', contaId).is('revogado_em', null).order('vinculado_em');
+  if (error) throw error;
   return (data || []).map(a => ({ id: a.device_id, nome: a.nome, desde: a.vinculado_em }));
+}
+// Validação do payload de sync: só o formato conhecido entra no banco —
+// objeto simples, historico array, sem chaves perigosas, com limites.
+function objetoSimples(v) {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+function sanitizarProgresso(p) {
+  if (!objetoSimples(p)) return null;
+  if (JSON.stringify(p).length > 200000) return null;
+  const out = { v: 2, xp: 0, concluidos: {}, nivelAtual: {}, historico: [] };
+  const xp = Number(p.xp);
+  if (Number.isFinite(xp)) out.xp = Math.max(0, Math.min(1000000, Math.floor(xp)));
+  if (p.concluidos != null) {
+    if (!objetoSimples(p.concluidos)) return null;
+    for (const [k, v] of Object.entries(p.concluidos)) {
+      if (!/^[a-z]+:\d{1,3}$/.test(k)) continue; // fora __proto__/constructor etc.
+      const n = Number(v);
+      if (Number.isFinite(n)) out.concluidos[k] = Math.max(1, Math.min(3, Math.floor(n)));
+      if (Object.keys(out.concluidos).length > 1000) return null;
+    }
+  }
+  if (p.nivelAtual != null) {
+    if (!objetoSimples(p.nivelAtual)) return null;
+    for (const [k, v] of Object.entries(p.nivelAtual)) {
+      if (!/^[a-z]+$/.test(k)) continue;
+      const n = Number(v);
+      if (Number.isFinite(n)) out.nivelAtual[k] = Math.max(0, Math.min(1000, Math.floor(n)));
+    }
+  }
+  if (p.historico != null) {
+    if (!Array.isArray(p.historico)) return null;
+    out.historico = p.historico.slice(-500)
+      .filter(h => objetoSimples(h) && h.id)
+      .map(h => ({
+        id: String(h.id).slice(0, 64),
+        tipo: String(h.tipo || 'fase').slice(0, 20),
+        detalhe: String(h.detalhe || '').slice(0, 200),
+        em: String(h.em || '').slice(0, 40),
+        aparelhoId: String(h.aparelhoId || '').slice(0, 64),
+      }));
+  }
+  return out;
 }
 function mesclarProgresso(a, b) {
   const out = { v: 2, xp: Math.max(a.xp || 0, b.xp || 0), concluidos: {}, nivelAtual: {} };
   [a, b].forEach(p => {
-    Object.entries(p.concluidos || {}).forEach(([k, v]) => { out.concluidos[k] = Math.max(out.concluidos[k] || 0, v || 1); });
-    Object.entries(p.nivelAtual || {}).forEach(([k, v]) => { out.nivelAtual[k] = Math.max(out.nivelAtual[k] || 0, v || 0); });
+    Object.entries(objetoSimples(p.concluidos) ? p.concluidos : {}).forEach(([k, v]) => {
+      if (/^[a-z]+:\d{1,3}$/.test(k)) out.concluidos[k] = Math.max(out.concluidos[k] || 0, Math.min(3, v || 1));
+    });
+    Object.entries(objetoSimples(p.nivelAtual) ? p.nivelAtual : {}).forEach(([k, v]) => {
+      if (/^[a-z]+$/.test(k)) out.nivelAtual[k] = Math.max(out.nivelAtual[k] || 0, v || 0);
+    });
   });
   out.estrelas = Object.values(out.concluidos).reduce((s, v) => s + v, 0);
   const hist = {};
-  [a, b].forEach(p => (p.historico || []).forEach(h => { if (h && h.id) hist[h.id] = h; }));
+  [a, b].forEach(p => (Array.isArray(p.historico) ? p.historico : []).forEach(h => { if (h && h.id) hist[h.id] = h; }));
   out.historico = Object.values(hist).sort((x, y) => String(x.em).localeCompare(String(y.em))).slice(-500);
   return out;
 }
@@ -276,65 +351,121 @@ async function handler(event) {
     if (corpo.acao === 'admin') return await acaoAdmin(corpo, event, db);
     if (!db) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     // ---- webhook da vitrine (Hotmart/Kiwify/Greenn via ponte com segredo) ----
+    // Idempotente e sem travar o comprador, SEM SQL novo:
+    // 1) insere voo_pedidos PRIMEIRO — a PK pedido_id é a trava atômica:
+    //    duplicado (23505) = já processado, responde duplicado SEM reenviar
+    //    senha (segurança: senha temporária só sai na 1ª resposta; a PONTE
+    //    deve guardar essa 1ª resposta e reenviar o e-mail a partir dela —
+    //    ver docs/voo-divertido-producao.md) e sem estender de novo.
+    // 2) se criar/renovar a conta falhar depois do pedido, COMPENSA apagando
+    //    o pedido e devolve erro: a ponte reenvia o mesmo pedido_id e o
+    //    fluxo recomeça limpo (comprador nunca fica "pago sem conta").
     if (corpo.acao === 'webhook-compra') {
       const seg = process.env.VOO_WEBHOOK_SECRET || '';
-      const recebido = (event.headers && (event.headers['x-voo-webhook-secret'] || event.headers['X-Voo-Webhook-Secret'])) || '';
-      if (!seg || recebido !== seg) return resp(401, { erro: 'SEGREDO' });
-      if (!email || !corpo.pedido_id) return resp(400, { erro: 'DADOS' });
-      const { data: ja } = await db.from('voo_pedidos').select('pedido_id').eq('pedido_id', String(corpo.pedido_id)).maybeSingle();
-      if (ja) return resp(200, { ok: true, duplicado: true });
-      const { data: conta } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
-      const agora = Date.now();
-      let senhaTemporaria = null;
-      if (!conta) {
-        senhaTemporaria = crypto.randomBytes(6).toString('base64url'); // 8 chars, enviada por e-mail pela ponte/vitrine
-        const { error } = await db.from('voo_contas').insert({
-          email, senha_hash: novaSenhaHash(senhaTemporaria),
-          acesso_ate: new Date(agora + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString(),
-        });
-        if (error) throw error;
-      } else {
-        const base = Math.max(agora, new Date(conta.acesso_ate).getTime());
-        const { error } = await db.from('voo_contas')
-          .update({ acesso_ate: new Date(base + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString() })
-          .eq('id', conta.id);
-        if (error) throw error;
+      const recebido = cabecalho(event, 'x-voo-webhook-secret');
+      if (!seg || !iguaisSeguro(recebido, seg)) return resp(401, { erro: 'SEGREDO' });
+      const pedidoId = String(corpo.pedido_id || '').slice(0, 200);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !pedidoId) return resp(400, { erro: 'DADOS' });
+      const { error: erroPedido } = await db.from('voo_pedidos')
+        .insert({ pedido_id: pedidoId, email, origem: String(corpo.origem || 'vitrine').slice(0, 60) });
+      if (erroPedido) {
+        if (erroPedido.code === '23505') {
+          console.log('[voo-divertido] webhook duplicado, pedido já processado:', pedidoId);
+          return resp(200, { ok: true, duplicado: true, contaNova: false, senhaTemporaria: null });
+        }
+        throw erroPedido;
       }
-      await db.from('voo_pedidos').insert({ pedido_id: String(corpo.pedido_id), email, origem: String(corpo.origem || 'vitrine') });
-      // senhaTemporaria só volta para quem chamou com o segredo (ponte que envia o e-mail ao comprador)
-      return resp(200, { ok: true, contaNova: !conta, senhaTemporaria });
+      try {
+        const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+        if (erroBusca) throw erroBusca;
+        const agora = Date.now();
+        let senhaTemporaria = null, contaNova = false;
+        if (!conta) {
+          senhaTemporaria = crypto.randomBytes(6).toString('base64url'); // 8 chars, enviada por e-mail pela ponte/vitrine
+          const { error } = await db.from('voo_contas').insert({
+            email, senha_hash: await novaSenhaHash(senhaTemporaria),
+            acesso_ate: new Date(agora + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString(),
+          });
+          if (error && error.code === '23505') {
+            // Corrida: outra compra do mesmo e-mail criou a conta agora há
+            // pouco (a senha sai na resposta daquela). Aqui só estende.
+            senhaTemporaria = null;
+            const { data: existente, error: erroRebusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+            if (erroRebusca || !existente) throw erroRebusca || error;
+            const base = Math.max(agora, new Date(existente.acesso_ate).getTime());
+            const { data: upd, error: erroUpd } = await db.from('voo_contas')
+              .update({ acesso_ate: new Date(base + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString() })
+              .eq('id', existente.id).select('id');
+            if (erroUpd) throw erroUpd;
+            if (!upd || !upd.length) throw new Error('conta não atualizada');
+          } else if (error) throw error;
+          else contaNova = true;
+        } else {
+          const base = Math.max(agora, new Date(conta.acesso_ate).getTime());
+          const { data: upd, error } = await db.from('voo_contas')
+            .update({ acesso_ate: new Date(base + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString() })
+            .eq('id', conta.id).select('id');
+          if (error) throw error;
+          if (!upd || !upd.length) throw new Error('conta não atualizada');
+        }
+        // senhaTemporaria só volta para quem chamou com o segredo (ponte que envia o e-mail ao comprador)
+        return resp(200, { ok: true, contaNova, senhaTemporaria });
+      } catch (err) {
+        // Compensação/rollback: sem apagar o pedido, o reenvio da ponte
+        // cairia em "duplicado" e o comprador ficaria sem conta/senha.
+        const { error: erroRollback } = await db.from('voo_pedidos').delete().eq('pedido_id', pedidoId);
+        if (erroRollback) console.error('[voo-divertido] rollback do pedido falhou:', pedidoId, erroRollback.message);
+        throw err;
+      }
     }
 
     // ---- login (vincula aparelho se houver vaga; 409 se for o 3º) ----
     if (corpo.acao === 'login') {
       if (!email || !corpo.senha || !corpo.device_id) return resp(400, { erro: 'DADOS' });
-      const { data: conta } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
-      if (!conta || !confereSenha(corpo.senha, conta.senha_hash)) return resp(401, { erro: 'CREDENCIAIS' });
+      const chave = chaveTentativa(event, 'login', email);
+      if (tentativasBloqueadas(chave)) return resp(429, { erro: 'TENTATIVAS' });
+      const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      if (erroBusca) throw erroBusca;
+      if (!conta || !(await confereSenha(corpo.senha, conta.senha_hash))) {
+        registrarFalha(chave);
+        await espera(400); // freia força bruta
+        return resp(401, { erro: 'CREDENCIAIS' });
+      }
+      tentativas.delete(chave);
       if (new Date(conta.acesso_ate).getTime() < Date.now()) return resp(403, { erro: 'ACESSO_EXPIRADO', acessoAte: conta.acesso_ate });
       // RPC atômica: conta aparelhos ativos e insere na mesma transação (limite 2)
       const { data: vinculo, error } = await db.rpc('voo_vincular_aparelho', {
-        p_conta: conta.id, p_device: String(corpo.device_id),
+        p_conta: conta.id, p_device: String(corpo.device_id).slice(0, 128),
         p_nome: String(corpo.device_nome || 'Aparelho').slice(0, 60),
         p_plataforma: String(corpo.plataforma || '').slice(0, 40), p_limite: LIMITE,
       });
       if (error) throw error;
       const aparelhos = await aparelhosAtivos(db, conta.id);
       if (!vinculo) return resp(409, { erro: 'LIMITE_APARELHOS', aparelhos });
-      return resp(200, { token: emitirToken(conta.id, String(corpo.device_id), conta.acesso_ate), acessoAte: conta.acesso_ate, aparelhos });
+      return resp(200, { token: emitirToken(conta.id, String(corpo.device_id).slice(0, 128), conta.acesso_ate), acessoAte: conta.acesso_ate, aparelhos });
     }
 
     // ---- desvincular (outro aparelho exige senha) ----
+    // Erro ÚNICO (CREDENCIAIS) p/ conta inexistente, senha errada e token
+    // inválido: não vaza qual parte falhou nem se o e-mail tem conta.
     if (corpo.acao === 'desvincular') {
-      const { data: conta } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
-      if (!conta) return resp(401, { erro: 'CREDENCIAIS' });
+      const chave = chaveTentativa(event, 'desvincular', email);
+      if (tentativasBloqueadas(chave)) return resp(429, { erro: 'TENTATIVAS' });
+      const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      if (erroBusca) throw erroBusca;
       const tok = lerToken(corpo.token);
-      const ehEste = corpo.aparelhoId && corpo.aparelhoId === corpo.esteAparelhoId;
-      if (!ehEste && !confereSenha(corpo.senha || '', conta.senha_hash)) return resp(401, { erro: 'SENHA' });
-      if (ehEste && !(tok && tok.c === conta.id && tok.d === corpo.aparelhoId) && !confereSenha(corpo.senha || '', conta.senha_hash)) {
-        return resp(401, { erro: 'SENHA' });
+      const ehEste = !!corpo.aparelhoId && corpo.aparelhoId === corpo.esteAparelhoId;
+      const tokenOk = !!(conta && ehEste && tok && tok.c === conta.id && tok.d === corpo.aparelhoId);
+      const senhaOk = !!(conta && corpo.senha && await confereSenha(corpo.senha, conta.senha_hash));
+      if (!conta || !(tokenOk || senhaOk)) {
+        registrarFalha(chave);
+        await espera(400);
+        return resp(401, { erro: 'CREDENCIAIS' });
       }
-      await db.from('voo_aparelhos').update({ revogado_em: new Date().toISOString() })
+      tentativas.delete(chave);
+      const { error } = await db.from('voo_aparelhos').update({ revogado_em: new Date().toISOString() })
         .eq('conta_id', conta.id).eq('device_id', String(corpo.aparelhoId || '')).is('revogado_em', null);
+      if (error) throw error;
       return resp(200, { ok: true, aparelhos: await aparelhosAtivos(db, conta.id) });
     }
 
@@ -342,13 +473,22 @@ async function handler(event) {
     if (corpo.acao === 'sync') {
       const tok = lerToken(corpo.token);
       if (!tok || tok.exp < Date.now()) return resp(401, { erro: 'TOKEN' });
-      const { data: ap } = await db.from('voo_aparelhos').select('id')
+      const limpo = sanitizarProgresso(corpo.progresso);
+      if (!limpo) return resp(400, { erro: 'PAYLOAD' });
+      const { data: ap, error: erroAp } = await db.from('voo_aparelhos').select('id')
         .eq('conta_id', tok.c).eq('device_id', tok.d).is('revogado_em', null).maybeSingle();
+      if (erroAp) throw erroAp;
       if (!ap) return resp(401, { erro: 'APARELHO_REVOGADO' });
-      const { data: atual } = await db.from('voo_progresso').select('progresso').eq('conta_id', tok.c).maybeSingle();
-      const mesclado = mesclarProgresso(atual ? atual.progresso : {}, corpo.progresso || {});
-      await db.from('voo_progresso').upsert({ conta_id: tok.c, progresso: mesclado, atualizado_em: new Date().toISOString() });
-      await db.from('voo_aparelhos').update({ ultimo_acesso_em: new Date().toISOString() }).eq('id', ap.id);
+      const { data: atual, error: erroAtual } = await db.from('voo_progresso').select('progresso').eq('conta_id', tok.c).maybeSingle();
+      if (erroAtual) throw erroAtual;
+      const mesclado = mesclarProgresso(atual ? atual.progresso : {}, limpo);
+      const { error: erroUpsert } = await db.from('voo_progresso')
+        .upsert({ conta_id: tok.c, progresso: mesclado, atualizado_em: new Date().toISOString() },
+          { onConflict: 'conta_id' });
+      if (erroUpsert) throw erroUpsert;
+      const { error: erroAcesso } = await db.from('voo_aparelhos')
+        .update({ ultimo_acesso_em: new Date().toISOString() }).eq('id', ap.id);
+      if (erroAcesso) throw erroAcesso;
       return resp(200, { progresso: mesclado });
     }
 
