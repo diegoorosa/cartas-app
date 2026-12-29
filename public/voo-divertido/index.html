@@ -98,6 +98,7 @@ input[type=email],input[type=password],input[type=datetime-local],input[type=dat
 .passos{display:grid;gap:10px}.passo{display:flex;gap:12px;align-items:flex-start;background:var(--ceu);border-radius:14px;padding:12px}.passo .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;font-weight:900;display:grid;place-items:center;font-size:18px}.passo .icone{font-size:30px;line-height:1}
 .selo{display:none;text-align:center;font-size:20px;font-weight:900;color:#fff;background:var(--verde);border-radius:16px;padding:16px;margin:12px 0}.selo.ok{display:block}
 .preco{font-size:34px;font-weight:900;color:var(--azul)}
+.avisoAparelhos{background:#fff4d6;border:2px solid #ffb703;border-radius:14px;padding:12px 14px;margin:12px 0;color:#5b4300}.avisoAparelhos b{color:#7a5200}@media(prefers-color-scheme:dark){.avisoAparelhos{background:#3a2f10;color:#ffe9a8;border-color:#ffb703}.avisoAparelhos b{color:#ffd166}}
 .aparelho{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--borda);border-radius:14px;padding:12px;margin:8px 0}.aparelho small{display:block;color:#546e82;font-weight:700}.limite{background:#ffe1e8;border:2px solid var(--rosa);border-radius:14px;padding:12px;margin:10px 0}
 .nivelBar{display:flex;gap:8px;align-items:center;margin:8px 0}.nivelBar select{flex:1 1 0;min-width:0;margin:0}.nivelBar label{font-weight:800}
 #mapaProgresso{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.mapaItem{background:var(--ceu);border-radius:10px;padding:8px;font-size:14px;display:flex;justify-content:space-between;gap:6px;min-width:0;overflow-wrap:anywhere}
@@ -434,7 +435,7 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
     <ul class="chips" aria-label="Vantagens do Voo Divertido">
       <li>✈️ 100% offline no modo avião</li>
       <li>🚫 Sem anúncios para a criança</li>
-      <li>📱 2 aparelhos por conta</li>
+      <li>📱 2 aparelhos no total — PC, celular ou tablet</li>
       <li>💳 R$ 19,90 por 1 ano, sem mensalidade</li>
     </ul>
     <div class="heroBadges">
@@ -621,13 +622,14 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
     <h2>⭐ Voo Divertido Completo</h2>
     <p class="preco">R$ 19,90 <span class="tag">acesso por 1 ano · 2 aparelhos · sem mensalidade</span></p>
     <p><b>Mais de 100 horas de voo de entretenimento</b> para as crianças, com <b>jogos sempre atualizados</b> durante 1 ano inteiro, sem mensalidade. Venceu? Renove por R$ 19,90 no próximo voo.</p>
-    <p>Uma conta para a família em <b>até 2 aparelhos</b>: mesmo e-mail e senha no celular da mãe e do pai. Cada um entra uma vez, baixa tudo e depois usa offline no voo, sem precisar entrar de novo. Quer trocar de celular? É só desvincular um aparelho para liberar o novo.</p>
+    <p>Uma conta para a família em <b>2 aparelhos no total</b> — por exemplo, o celular da mãe e o do pai. <b>PC, celular e tablet contam igual:</b> cada login ativa 1 aparelho e ocupa 1 das 2 vagas. Não são 2 usuários simultâneos ilimitados, são <b>2 aparelhos vinculados</b>.</p>
+    <div class="avisoAparelhos" role="note"><b>⚠️ Antes de comprar e entrar:</b> se você vai usar no celular/tablet da família, <b>não faça login no PC</b> só para testar — o PC ocuparia 1 das 2 vagas. Compre onde quiser, mas entre primeiro nos aparelhos que vão voar. Trocou de aparelho? Desvincule o antigo na aba Conta para liberar a vaga.</div>
     <ul>
       <li>Mais de 370 fases: memória, caça-palavras, quebra-cabeça, quiz, labirinto com 100 fases e Jogo do Milhão em Família por idade</li>
       <li>12 desenhos, 12 histórias, 40 curiosidades, Quem Sou Eu, mímica, forca, jogo da velha, caça ao tesouro e mais — para todas as idades</li>
       <li>Progresso salvo no aparelho e sincronizado entre mãe e pai quando houver internet</li>
       <li>30 frases EN/ES, diário ilimitado com exportação</li>
-      <li>Acesso por 1 ano, jogos atualizados e até 2 aparelhos por conta; renovação de R$ 19,90 no próximo voo</li>
+      <li>Acesso por 1 ano, jogos atualizados e 2 aparelhos no total por conta (PC, celular ou tablet); renovação de R$ 19,90 no próximo voo</li>
     </ul>
     <a class="btn sol" id="btnKofi" href="#" target="_blank" rel="noopener">Comprar por R$ 19,90</a>
     <p class="aviso" id="avisoCompraOffline" hidden>Você está sem internet. Conecte-se para comprar ou entrar na conta — depois de baixar, funciona no modo avião.</p>
@@ -651,7 +653,7 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
       <div class="passo"><span class="n">3</span><span class="icone">📲</span><span>Toque em <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b> — ou use o botão abaixo, se aparecer.</span></div>
       <div class="passo"><span class="n">4</span><span class="icone">✅</span><span>Confirme em <b>Instalar</b>. Pronto: ícone ✈️ na tela inicial.</span></div>
     </div>
-    </div><div id="instDesktop" hidden><h3>💻 Computador</h3><p>Você está no computador. Para o voo, abra esta página no celular ou tablet da família — lá o app mostra o passo certo do aparelho. Aqui no Chrome/Edge, use o ícone de instalar na barra de endereço, se aparecer.</p></div>
+    </div><div id="instDesktop" hidden><h3>💻 Computador</h3><p>Você está no computador. Para o voo, abra esta página no celular ou tablet da família — lá o app mostra o passo certo do aparelho. Aqui no Chrome/Edge, use o ícone de instalar na barra de endereço, se aparecer. <b>Atenção:</b> entrar na conta neste PC ativa este computador como 1 dos 2 aparelhos da conta — se o uso será no celular, não faça login aqui.</p></div>
     <div class="selo" id="seloInstalado" hidden>✅ JÁ INSTALADO NESTE APARELHO<br><small>Você abriu pelo ícone da tela inicial. Agora é só baixar tudo abaixo.</small></div>
     <button class="btn verde" id="btnInstalar" hidden>📲 Instalar agora — 1 toque</button>
   </div>
@@ -663,7 +665,7 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
     <p class="status" id="proStatusPro" aria-live="polite"></p>
     <p class="status" id="baixarStatus" aria-live="polite"></p>
     <div class="selo" id="seloPronto">✅ PRONTO PRA VOAR!<br><small>Tudo baixado neste aparelho. Teste: ligue o modo avião, feche e reabra o app.</small></div>
-    <p class="aviso">Repita nos dois celulares (mãe e pai) com a mesma conta. No voo, é só abrir o ícone ✈️ — sem internet, sem login de novo.</p>
+    <p class="aviso">Repita nos 2 aparelhos escolhidos (ex.: celular da mãe e do pai) com a mesma conta — PC também conta como aparelho se fizer login nele. No voo, é só abrir o ícone ✈️ — sem internet, sem login de novo.</p>
   </div>
 </section>
 <!-- ================= CONTA ================= -->
@@ -697,13 +699,14 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
   <div class="cartao" id="cartaoLogin">
     <h2>🔐 Entrar na conta</h2>
     <p>Use o <b>mesmo e-mail e senha da compra</b>. Entra uma vez com internet, baixa tudo e depois usa offline no voo — sem pedir login de novo.</p>
+    <div class="avisoAparelhos" role="note"><b>⚠️ Este login ativa ESTE aparelho.</b> A conta tem <b>2 vagas no total</b> (PC, celular ou tablet contam igual). Logou em um, já usou 1 vaga; sobra só mais 1. Se você está no PC e vai usar no celular, <b>não entre aqui</b> — abra no celular e entre lá.</div>
     <form id="formLogin" novalidate>
       <label for="loginEmail">E-mail da compra</label>
       <input type="email" id="loginEmail" placeholder="voce@email.com" autocomplete="email" inputmode="email">
       <label for="loginSenha">Senha</label>
       <div class="senhaWrap"><input type="password" id="loginSenha" placeholder="Sua senha" autocomplete="current-password">
       <button class="btnOlho" id="btnOlhoSenha" type="button" aria-label="Mostrar senha" aria-pressed="false">👁️</button></div>
-      <button class="btn verde" id="btnLogin" type="submit" style="width:100%;justify-content:center">Entrar e liberar o completo</button>
+      <button class="btn verde" id="btnLogin" type="submit" style="width:100%;justify-content:center">Entrar neste aparelho e liberar o completo</button>
     </form>
     <div class="limite" id="painelLimite" hidden role="alert">
       <h3>⚠️ Limite de 2 aparelhos atingido</h3>
@@ -713,7 +716,7 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
   </div>
     <div class="cartao" id="painelAparelhos" hidden>
       <h3>📱 Aparelhos vinculados <span class="tag" id="contadorAparelhos">0 de 2</span></h3>
-      <p>Sua conta funciona em <b>até 2 aparelhos</b> ao mesmo tempo — por exemplo, o celular da mãe e o do pai.</p>
+      <p>Sua conta tem <b>2 vagas no total</b> — PC, celular ou tablet contam igual. Cada aparelho abaixo ocupa 1 vaga; para usar outro, desvincule um.</p>
       <div id="listaAparelhos"></div>
     </div>
 
@@ -733,7 +736,7 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
   <p class="lead">Três passos em casa e o voo inteiro resolvido — sem Wi-Fi do avião, sem gastar dados, sem depender de telinha.</p>
   <div class="comoFunciona">
     <div class="passoPremium"><div class="num">1</div><h3>Jogue grátis ou libere o Completo</h3>
-      <p>Comece de graça aqui mesmo. Para liberar todas as 374 fases, compre o Completo por <b>R$ 19,90 por 1 ano</b> e entre com o mesmo e-mail e senha em até <b>2 aparelhos</b> — por exemplo, o celular da mãe e o do pai.</p></div>
+      <p>Comece de graça aqui mesmo. Para liberar todas as 374 fases, compre o Completo por <b>R$ 19,90 por 1 ano</b> e entre com o mesmo e-mail e senha em <b>2 aparelhos no total</b> — por exemplo, o celular da mãe e o do pai. PC também conta: não faça login no computador se vai usar no celular.</p></div>
     <div class="passoPremium"><div class="num">2</div><h3>Baixe tudo em casa</h3>
       <p>Com internet, adicione o Voo Divertido à tela inicial e toque em <b>“Baixar tudo agora”</b> na aba Completo. O app confere parte por parte e mostra o selo <b>“Pronto pra voar”</b>.</p></div>
     <div class="passoPremium"><div class="num">3</div><h3>Modo avião e diversão</h3>
@@ -760,7 +763,7 @@ nav.appNav{display:flex;align-items:center;gap:12px;max-width:1180px;margin:10px
     <details><summary>Funciona mesmo sem internet, no modo avião?</summary>
       <p>Sim. Depois de abrir uma vez com internet e tocar em “Baixar tudo agora” (aba Completo), todos os jogos e ferramentas ficam guardados no aparelho. No voo, é só abrir o ícone — sem login de novo. Recomendamos testar em casa: ligue o modo avião, feche e reabra o app.</p></details>
     <details><summary>Quantos aparelhos posso usar?</summary>
-      <p>Até 2 aparelhos por conta, com o mesmo e-mail e senha — por exemplo, o celular da mãe e o do pai. Trocou de celular? Desvincule o aparelho antigo na aba Conta para liberar a vaga.</p></details>
+      <p>São <b>2 aparelhos no total</b> por conta, com o mesmo e-mail e senha — PC, celular ou tablet contam igual. Cada login ativa aquele aparelho e ocupa 1 vaga: logou em um, sobra só mais um. Por isso, se comprou no PC mas vai usar no celular da família, <b>não faça login no PC</b>; entre direto no celular. Trocou de aparelho? Desvincule o antigo na aba Conta para liberar a vaga.</p></details>
     <details><summary>Para que idade é?</summary>
       <p>Para a família toda: há jogos para 4 a 6 anos, 7 a 9, 10 a 12 e 13 anos + adultos. O Jogo do Milhão em Família ajusta as perguntas pela idade de quem responde, e vários jogos foram feitos para jogar junto, revezando na poltrona.</p></details>
     <details><summary>Como funciona a renovação?</summary>
@@ -960,10 +963,13 @@ $("formLogin").addEventListener("submit", async (ev)=>{
   const email=$("loginEmail").value.trim().toLowerCase(), senha=$("loginSenha").value;
   if(!navigator.onLine){ $("proStatus").textContent="⚠️ Sem internet agora. Entre uma vez com internet, baixe tudo, e depois funciona no modo avião."; return; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||senha.length<6){ $("proStatus").textContent="❌ Confira o e-mail da compra e a senha (mínimo 6 caracteres)."; return; }
+  const uaLogin=navigator.userAgent||"";
+  const ehMovel=/iPhone|iPad|Android/i.test(uaLogin)||(navigator.maxTouchPoints>1&&/Macintosh/i.test(uaLogin));
+  if(!ehMovel && !confirm("⚠️ Você está entrando pelo COMPUTADOR.\n\nEste login ativa o PC como 1 dos 2 aparelhos da conta (PC, celular e tablet contam igual). Se você vai usar no celular/tablet da família, cancele e entre direto lá.\n\nContinuar e ativar este PC mesmo assim?")){ $("proStatus").textContent="Login cancelado para não ocupar vaga. Abra o Voo Divertido no celular/tablet que vai voar e entre por lá."; return; }
   const btn=$("btnLogin"); btn.disabled=true; btn.textContent="Entrando…";
   $("proStatus").textContent="Entrando…";
   try{ await concluirLogin(email,senha); }catch(e){ $("proStatus").textContent="⚠️ Não consegui falar com o servidor agora. Tente de novo com internet."; }
-  finally{ btn.disabled=false; btn.textContent="Entrar e liberar o completo"; }
+  finally{ btn.disabled=false; btn.textContent="Entrar neste aparelho e liberar o completo"; }
 });
 $("btnOlhoSenha").addEventListener("click",()=>{
   const campo=$("loginSenha"), mostrar=campo.type==="password";
