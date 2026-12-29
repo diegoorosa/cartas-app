@@ -341,11 +341,14 @@ function mesclarProgresso(a, b) {
 }
 
 
-// ---- compra interna (Pix Mercado Pago, sem sair do site) ----
+// ---- compra interna (Pix e cartão Mercado Pago, sem sair do site) ----
+// Mesmo estilo do checkout do viagem: Pix ou Cartão via Mercado Pago, com
+// parcelamento escolhido pelo cliente no Card Payment Brick (public key via
+// /api/get-mp-config, MP_PUBLIC_KEY — nunca o access token no front).
 // Conta nasce pendente (acesso_ate = agora, sem pagamento) com a senha que a
-// pessoa escolheu; Pix aprovado estende +1 ano. Idempotência: voo_pedidos
-// com pedido_id = mp-<payment_id> (PK) — webhook e polling podem chamar
-// ativarCompraPix quantas vezes for, só a 1ª estende.
+// pessoa escolheu; pagamento aprovado estende +1 ano. Idempotência:
+// voo_pedidos com pedido_id = mp-<payment_id> (PK) — webhook e polling podem
+// chamar ativarCompraMP quantas vezes for, só a 1ª estende.
 async function mpFetch(caminho, opcoes) {
   const token = process.env.MP_ACCESS_TOKEN || '';
   if (!token) return null;
@@ -356,10 +359,21 @@ async function mpFetch(caminho, opcoes) {
   const dados = await r.json().catch(() => null);
   return { ok: r.ok, status: r.status, dados };
 }
-async function ativarCompraPix(db, pagamento) {
+async function ativarCompraMP(db, pagamento) {
   const email = String((pagamento.metadata && pagamento.metadata.voo_email) || '').trim().toLowerCase();
   const valor = Number(pagamento.transaction_amount);
-  if (!email || ![PRECO, PRECO_CLIENTE].includes(Math.round(valor * 100) / 100)) return { ok: false, motivo: 'dados' };
+  const precoEsperado = Number(pagamento.metadata && pagamento.metadata.voo_preco);
+  // Cartão parcelado: transaction_amount é o valor da compra (juros do
+  // parcelamento vão no total pago pelo cliente). Aceita o preço exato ou
+  // valor >= preço gravado por NÓS no metadata ao criar o pagamento.
+  const valorArred = Math.round(valor * 100) / 100;
+  const precoEspArred = Math.round(precoEsperado * 100) / 100;
+  const valorOk = [PRECO, PRECO_CLIENTE].includes(precoEspArred)
+    ? valorArred >= precoEspArred - 0.01
+    : [PRECO, PRECO_CLIENTE].includes(valorArred);
+  if (!email || !valorOk) return { ok: false, motivo: 'dados' };
+  const ehCartao = pagamento.payment_type_id === 'credit_card' || pagamento.payment_type_id === 'debit_card';
+  const origemBase = ehCartao ? 'cartao-interno' : 'pix-interno';
   if (pagamento.status === 'refunded' || pagamento.status === 'charged_back') {
     const { data: ped } = await db.from('voo_pedidos').select('pedido_id,origem').eq('pedido_id', 'mp-' + pagamento.id).maybeSingle();
     if (ped && !String(ped.origem || '').endsWith('-reembolsado')) {
@@ -369,7 +383,7 @@ async function ativarCompraPix(db, pagamento) {
       if (contaR && ultimo <= pagoEm + 60000) {
         await db.from('voo_contas').update({ acesso_ate: new Date().toISOString() }).eq('email', email);
       }
-      await db.from('voo_pedidos').update({ origem: String(ped.origem || 'pix-interno') + '-reembolsado' }).eq('pedido_id', ped.pedido_id);
+      await db.from('voo_pedidos').update({ origem: String(ped.origem || origemBase) + '-reembolsado' }).eq('pedido_id', ped.pedido_id);
       console.log('[voo-divertido] reembolso MP processado:', pagamento.id);
     }
     return { ok: true, reembolsado: true };
@@ -378,7 +392,7 @@ async function ativarCompraPix(db, pagamento) {
   const pedidoId = 'mp-' + pagamento.id;
   const descPedido = String((pagamento.metadata && pagamento.metadata.voo_pedido_autorizacao) || '');
   const { error: erroPedido } = await db.from('voo_pedidos')
-    .insert({ pedido_id: pedidoId, email, origem: 'pix-interno-' + valor.toFixed(2) + (descPedido ? '|desc:' + descPedido : '') });
+    .insert({ pedido_id: pedidoId, email, origem: origemBase + '-' + valor.toFixed(2) + (ehCartao && pagamento.installments ? '|parc:' + pagamento.installments : '') + (descPedido ? '|desc:' + descPedido : '') });
   if (erroPedido) {
     if (erroPedido.code === '23505') {
       const { data: contaD } = await db.from('voo_contas').select('acesso_ate').eq('email', email).maybeSingle();
@@ -391,7 +405,7 @@ async function ativarCompraPix(db, pagamento) {
     let { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
     if (erroBusca) throw erroBusca;
     // Senha escolhida na compra fica na linha pendente (voo_pedidos pend-<ref>,
-    // origem = hash) e só é promovida agora, com o Pix aprovado.
+    // origem = hash) e só é promovida agora, com o pagamento aprovado.
     const ref = String(pagamento.external_reference || '');
     const { data: pend } = await db.from('voo_pedidos').select('origem').eq('pedido_id', 'pend-' + ref).maybeSingle();
     const hashPendente = pend && String(pend.origem || '').startsWith('hash:') ? String(pend.origem).slice(5) : null;
@@ -512,7 +526,7 @@ async function handler(event) {
     }
 
 
-    // ---- webhook Mercado Pago (Pix interno): sem "acao", com data.id ----
+    // ---- webhook Mercado Pago (Pix/cartão interno): sem "acao", com data.id ----
     if (!corpo.acao && corpo.data && corpo.data.id) {
       const r = await mpFetch('/v1/payments/' + encodeURIComponent(corpo.data.id), { method: 'GET' });
       if (!r || !r.ok || !r.dados) {
@@ -521,7 +535,7 @@ async function handler(event) {
       }
       const ref = String(r.dados.external_reference || '');
       if (!ref.startsWith('voo-')) return resp(200, { ok: true }); // pagamento de outro fluxo
-      await ativarCompraPix(db, r.dados);
+      await ativarCompraMP(db, r.dados);
       return resp(200, { ok: true });
     }
 
@@ -553,7 +567,7 @@ async function handler(event) {
           payer: { email },
           external_reference: ref,
           notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
-          metadata: { voo_email: email, voo_pedido_autorizacao: preco === PRECO_CLIENTE ? String(corpo.pedido_autorizacao || '') : '' },
+          metadata: { voo_email: email, voo_preco: preco, voo_pedido_autorizacao: preco === PRECO_CLIENTE ? String(corpo.pedido_autorizacao || '') : '' },
           date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
         }),
       });
@@ -564,13 +578,93 @@ async function handler(event) {
       }
       return resp(200, { ok: true, preco, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code });
     }
+    // ---- preço validado p/ montar o Brick de cartão com o valor certo ----
+    if (corpo.acao === 'preco-compra') {
+      const chavePreco = chaveTentativa(event, 'preco', '');
+      if (tentativasBloqueadas(chavePreco)) return resp(429, { erro: 'TENTATIVAS' });
+      registrarFalha(chavePreco);
+      const preco = (await descontoClienteValido(db, corpo)) ? PRECO_CLIENTE : PRECO;
+      return resp(200, { ok: true, preco });
+    }
+
+    // ---- compra interna cartão: token do Brick, parcelamento do cliente ----
+    if (corpo.acao === 'comprar-cartao') {
+      const senha = String(corpo.senha || '');
+      const token = String(corpo.token || '');
+      const metodo = String(corpo.payment_method_id || '');
+      const parcelas = Number(corpo.installments);
+      const emissor = /^\d{1,12}$/.test(String(corpo.issuer_id || '')) ? String(corpo.issuer_id) : null;
+      const deviceId = /^[A-Za-z0-9_-]{8,128}$/.test(String(corpo.device_id || '')) ? String(corpo.device_id) : null;
+      const ident = (corpo.payer && corpo.payer.identification) || {};
+      const identTipo = String(ident.type || '').slice(0, 10);
+      const identNum = String(ident.number || '').replace(/\D/g, '').slice(0, 14);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || senha.length < 6 || senha.length > 72
+        || !/^[A-Za-z0-9_-]{16,}$/.test(token) || !/^[a-z0-9_]{2,30}$/.test(metodo)
+        || !Number.isInteger(parcelas) || parcelas < 1 || parcelas > 12) return resp(400, { erro: 'DADOS' });
+      const chave = chaveTentativa(event, 'comprar', email);
+      if (tentativasBloqueadas(chave)) return resp(429, { erro: 'TENTATIVAS' });
+      registrarFalha(chave); // conta toda tentativa: freia spam de cobranças/teste de cartão
+      if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+      const preco = (await descontoClienteValido(db, corpo)) ? PRECO_CLIENTE : PRECO;
+      // Nunca cobrar diferente do exibido no Brick (desconto pode ter sido
+      // consumido entre preco-compra e o clique em Pagar).
+      if (corpo.valor_exibido != null && Math.abs(Number(corpo.valor_exibido) - preco) > 0.005) {
+        return resp(409, { erro: 'PRECO_MUDOU', preco });
+      }
+      const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      if (erroBusca) throw erroBusca;
+      const protegida = !!conta && (!!conta.ultimo_pagamento_em || new Date(conta.acesso_ate).getTime() > Date.now());
+      if (protegida && !(await confereSenha(senha, conta.senha_hash))) return resp(409, { erro: 'CONTA_EXISTE' });
+      const ref = 'voo-' + crypto.randomUUID();
+      const { error: erroPend } = await db.from('voo_pedidos')
+        .insert({ pedido_id: 'pend-' + ref, email, origem: 'hash:' + await novaSenhaHash(senha) });
+      if (erroPend) throw erroPend;
+      const corpoMP = {
+        transaction_amount: preco,
+        token,
+        description: 'Voo Divertido Completo — 1 ano, 2 aparelhos',
+        installments: parcelas,
+        payment_method_id: metodo,
+        payer: { email },
+        external_reference: ref,
+        notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+        statement_descriptor: 'CARTASAPP',
+        metadata: { voo_email: email, voo_preco: preco, voo_pedido_autorizacao: preco === PRECO_CLIENTE ? String(corpo.pedido_autorizacao || '') : '' },
+      };
+      if (emissor) corpoMP.issuer_id = emissor;
+      if (identTipo && identNum) corpoMP.payer.identification = { type: identTipo, number: identNum };
+      const r = await mpFetch('/v1/payments', {
+        method: 'POST',
+        headers: { 'X-Idempotency-Key': ref, ...(deviceId ? { 'X-meli-session-id': deviceId } : {}) },
+        body: JSON.stringify(corpoMP),
+      });
+      if (!r || !r.dados || !r.dados.id) {
+        console.error('[voo-divertido] Cartão MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+        await db.from('voo_pedidos').delete().eq('pedido_id', 'pend-' + ref);
+        return resp(502, { erro: 'PAGAMENTO' });
+      }
+      const ativ = await ativarCompraMP(db, r.dados);
+      if (r.dados.status === 'rejected' || r.dados.status === 'cancelled') {
+        await db.from('voo_pedidos').delete().eq('pedido_id', 'pend-' + ref);
+      }
+      return resp(200, {
+        ok: true, preco, pagamentoId: r.dados.id, status: r.dados.status,
+        statusDetail: r.dados.status_detail || null,
+        ativado: !!(ativ.ativado || ativ.duplicado), acessoAte: ativ.acessoAte || null,
+      });
+    }
     if (corpo.acao === 'comprar-status') {
       const id = String(corpo.pagamento_id || '');
       if (!/^\d+$/.test(id)) return resp(400, { erro: 'DADOS' });
+      const chaveStatus = chaveTentativa(event, 'status', email);
+      if (tentativasBloqueadas(chaveStatus)) return resp(429, { erro: 'TENTATIVAS' });
+      registrarFalha(chaveStatus);
       const r = await mpFetch('/v1/payments/' + id, { method: 'GET' });
-      if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('voo-')) return resp(404, { erro: 'PAGAMENTO' });
-      const ativ = await ativarCompraPix(db, r.dados);
-      return resp(200, { ok: true, status: r.dados.status, ativado: !!(ativ.ativado || ativ.duplicado), acessoAte: ativ.acessoAte || null });
+      const emailPag = String((r && r.dados && r.dados.metadata && r.dados.metadata.voo_email) || '').toLowerCase();
+      if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('voo-')
+        || !email || email !== emailPag) return resp(404, { erro: 'PAGAMENTO' });
+      const ativ = await ativarCompraMP(db, r.dados);
+      return resp(200, { ok: true, status: r.dados.status, statusDetail: r.dados.status_detail || null, ativado: !!(ativ.ativado || ativ.duplicado), acessoAte: ativ.acessoAte || null });
     }
 
     // ---- login (vincula aparelho se houver vaga; 409 se for o 3º) ----
