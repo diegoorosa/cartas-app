@@ -63,6 +63,12 @@
       "short_name": "Pronto pra voar",
       "description": "Instalar e baixar tudo antes do voo",
       "url": "./index.html?tela=pro"
+    },
+    {
+      "name": "Minha conta",
+      "short_name": "Conta",
+      "description": "Conta, aparelhos vinculados e sessão",
+      "url": "./index.html?tela=conta"
     }
   ]
 }
