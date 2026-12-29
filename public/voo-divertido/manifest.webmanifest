@@ -62,7 +62,7 @@
       "name": "Deixar pronto pra voar",
       "short_name": "Pronto pra voar",
       "description": "Instalar e baixar tudo antes do voo",
-      "url": "./index.html?tela=pro"
+      "url": "./index.html?tela=voar"
     },
     {
       "name": "Minha conta",
