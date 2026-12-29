@@ -943,6 +943,13 @@
                 #seguro-box { animation: none; }
                 #seguro-box .seguro-cta { animation: none; }
             }
+
+            #voo-box { margin-top: 16px; padding: 20px; background: linear-gradient(135deg,#eff6ff,#ecfeff); border:1.5px solid #93c5fd; border-radius:14px; animation: seguro-box-in .5s ease-out; }
+            #voo-box h3 { font-size:19px; font-weight:800; color:#14213d; margin:6px 0 8px; letter-spacing:-.02em; }
+            #voo-box .seguro-cta { display:inline-block; background:#14213d; color:#fff; padding:14px 22px; border-radius:10px; font-weight:800; text-decoration:none; }
+            html[data-theme="dark"] #voo-box { background:linear-gradient(135deg,#172554,#083344); border-color:#1d4ed8; }
+            html[data-theme="dark"] #voo-box h3 { color:#e0f2fe; }
+            @media (prefers-reduced-motion: reduce) { #voo-box { animation:none; } }
         </style>
         <div id="seguro-box" style="display:none;">
             <span class="seguro-eyebrow">Checklist de embarque</span>
@@ -955,6 +962,20 @@
             </ul>
             <a href="https://www.seguroviagem.srv.br/?ag=ZcAysP3eqa" class="seguro-cta" target="_blank" rel="sponsored noopener">Comparar seguro viagem agora →</a>
             <p class="seguro-trust">Real Seguro Viagem · Nota 9,9 no Reclame Aqui (Certificado RA1000)</p>
+        </div>
+
+
+        <div id="voo-box" style="display:none;">
+            <span class="seguro-eyebrow">Bônus de cliente CartasApp</span>
+            <h3>Você comprou a autorização. Agora tem desconto no entretenimento de bordo ✈️</h3>
+            <p class="seguro-desc">O <strong>Voo Divertido</strong> é o nosso sistema de entretenimento <strong>sem internet</strong> para avião, ônibus ou carro: jogos para crianças e família inteira, você baixa tudo antes de sair e usa no modo avião, sem depender da tela da companhia.</p>
+            <ul class="seguro-checks">
+                <li>De <s>R$ 19,90</s> por <strong>R$ 14,90</strong> neste link de cliente</li>
+                <li>374 fases + Jogo do Milhão em família, sem anúncios</li>
+                <li>1 ano de acesso em até 2 aparelhos (mãe e pai)</li>
+            </ul>
+            <a href="https://payfast.greenn.com.br/218960/offer/wRLWrA?utm_source=cartasapp&utm_medium=success&utm_campaign=voo_crosssell" class="seguro-cta" target="_blank" rel="noopener">Quero o Voo Divertido por R$ 14,90 →</a>
+            <p class="seguro-trust">Produto do próprio CartasApp · Garantia de 7 dias · <a href="/voo-divertido/">Conhecer antes</a></p>
         </div>
 
         <!-- ===== AVALIAÇÃO (pós-compra) ===== -->
@@ -1687,6 +1708,8 @@
             // Seguro viagem: mostra o box só para autorização de viagem, junto com os botões de download
             var seguroBox = document.getElementById('seguro-box');
             if (seguroBox && (slug || '').toLowerCase().indexOf('viagem') > -1) seguroBox.style.display = 'block';
+            var vooBox = document.getElementById('voo-box');
+            if (vooBox && (slug || '').toLowerCase().indexOf('viagem') > -1) vooBox.style.display = 'block';
 
             if (info) {
                 info.textContent = 'Documento gerado com sucesso! Baixe seu PDF abaixo.';
