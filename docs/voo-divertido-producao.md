@@ -211,3 +211,23 @@ painel admin acima.
   `icon-maskable-512.svg`) e o manifest aponta para os SVG. Subir os PNG
   depois (upload binário) e trocar o manifest melhora a instalação Android;
   não bloqueia o lançamento.
+
+## Fase top — i18n + novos jogos/ferramenta (28/12/2026 noite)
+
+- **i18n PT/EN/ES:** seletor segmentado acima do menu, persiste em
+  `localStorage` (`voo_idioma`), funciona offline. Traduz UI principal
+  (hero, menu, home 4 caminhos, Completo/comprar, Conta, Pronto pra voar,
+  títulos de jogos/ferramentas e textos dinâmicos de status) por nó de
+  texto exato com restauração do PT original; `html lang` e título mudam.
+  Conteúdo longo dos jogos (perguntas, histórias, frases) segue em PT
+  nesta fase — traduzir é leva futura, sem quebrar a lógica atual.
+- **Layout:** avião flutuante no hero, transição suave entre telas,
+  hover/focus nos 4 caminhos (respeita `prefers-reduced-motion`).
+- **Novos (grátis, offline):** 🎯 Desafio dos Reflexos (recorde no
+  aparelho), 🔢 Adivinhe o Número 1–100 (recorde de tentativas) e
+  🧮 Gorjeta e Rateio nas ferramentas. Tiles gerados pelo menu existente.
+- **Cache:** SW `voo-divertido-v16` (index + sw.js no mesmo nome).
+- QA headless iPhone/tablet/desktop: i18n EN persiste após reload, ES nas
+  telas principais, volta PT restaura, jogos novos jogáveis, gorjeta
+  120+15%÷2=69, login mock (Completo ativo) e offline pelo SW — prints
+  `qa-prints/top-*.png` no workspace local.
