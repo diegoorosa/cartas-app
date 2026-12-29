@@ -17,6 +17,7 @@ const toVercel = require('./_adapter');
 const LIMITE = 2;
 const ANO_MS = 365 * 24 * 3600 * 1000;
 const PRECO = 19.90;
+const PRECO_CLIENTE = 14.90; // cliente que comprou autorização (link do sucesso/e-mail)
 const ADMIN_SESSAO_MS = 60 * 60 * 1000; // sessão do painel: 60 minutos
 const ADMIN_MAX_TENTATIVAS = 10; // por IP, janela de 15 min (best-effort serverless)
 const ADMIN_JANELA_MS = 15 * 60 * 1000;
@@ -339,6 +340,97 @@ function mesclarProgresso(a, b) {
   return out;
 }
 
+
+// ---- compra interna (Pix Mercado Pago, sem sair do site) ----
+// Conta nasce pendente (acesso_ate = agora, sem pagamento) com a senha que a
+// pessoa escolheu; Pix aprovado estende +1 ano. Idempotência: voo_pedidos
+// com pedido_id = mp-<payment_id> (PK) — webhook e polling podem chamar
+// ativarCompraPix quantas vezes for, só a 1ª estende.
+async function mpFetch(caminho, opcoes) {
+  const token = process.env.MP_ACCESS_TOKEN || '';
+  if (!token) return null;
+  const r = await fetch('https://api.mercadopago.com' + caminho, {
+    ...opcoes,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...((opcoes && opcoes.headers) || {}) },
+  });
+  const dados = await r.json().catch(() => null);
+  return { ok: r.ok, status: r.status, dados };
+}
+async function ativarCompraPix(db, pagamento) {
+  const email = String((pagamento.metadata && pagamento.metadata.voo_email) || '').trim().toLowerCase();
+  const valor = Number(pagamento.transaction_amount);
+  if (!email || ![PRECO, PRECO_CLIENTE].includes(Math.round(valor * 100) / 100)) return { ok: false, motivo: 'dados' };
+  if (pagamento.status === 'refunded' || pagamento.status === 'charged_back') {
+    const { data: ped } = await db.from('voo_pedidos').select('pedido_id,origem').eq('pedido_id', 'mp-' + pagamento.id).maybeSingle();
+    if (ped && !String(ped.origem || '').endsWith('-reembolsado')) {
+      const { data: contaR } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      const pagoEm = new Date(pagamento.date_approved || pagamento.date_created || 0).getTime();
+      const ultimo = contaR && contaR.ultimo_pagamento_em ? new Date(contaR.ultimo_pagamento_em).getTime() : 0;
+      if (contaR && ultimo <= pagoEm + 60000) {
+        await db.from('voo_contas').update({ acesso_ate: new Date().toISOString() }).eq('email', email);
+      }
+      await db.from('voo_pedidos').update({ origem: String(ped.origem || 'pix-interno') + '-reembolsado' }).eq('pedido_id', ped.pedido_id);
+      console.log('[voo-divertido] reembolso MP processado:', pagamento.id);
+    }
+    return { ok: true, reembolsado: true };
+  }
+  if (pagamento.status !== 'approved') return { ok: true, pendente: true, status: pagamento.status };
+  const pedidoId = 'mp-' + pagamento.id;
+  const descPedido = String((pagamento.metadata && pagamento.metadata.voo_pedido_autorizacao) || '');
+  const { error: erroPedido } = await db.from('voo_pedidos')
+    .insert({ pedido_id: pedidoId, email, origem: 'pix-interno-' + valor.toFixed(2) + (descPedido ? '|desc:' + descPedido : '') });
+  if (erroPedido) {
+    if (erroPedido.code === '23505') {
+      const { data: contaD } = await db.from('voo_contas').select('acesso_ate').eq('email', email).maybeSingle();
+      if (contaD && new Date(contaD.acesso_ate).getTime() > Date.now()) return { ok: true, duplicado: true, acessoAte: contaD.acesso_ate };
+      return { ok: true, pendente: true, status: 'approved' }; // outra chamada ainda ativando
+    }
+    throw erroPedido;
+  }
+  try {
+    let { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+    if (erroBusca) throw erroBusca;
+    // Senha escolhida na compra fica na linha pendente (voo_pedidos pend-<ref>,
+    // origem = hash) e só é promovida agora, com o Pix aprovado.
+    const ref = String(pagamento.external_reference || '');
+    const { data: pend } = await db.from('voo_pedidos').select('origem').eq('pedido_id', 'pend-' + ref).maybeSingle();
+    const hashPendente = pend && String(pend.origem || '').startsWith('hash:') ? String(pend.origem).slice(5) : null;
+    const agora = Date.now();
+    if (!conta) {
+      if (!hashPendente) throw new Error('compra pendente não encontrada');
+      const { error: erroIns } = await db.from('voo_contas').insert({
+        email, senha_hash: hashPendente, acesso_ate: new Date(agora).toISOString(), ultimo_pagamento_em: null,
+      });
+      if (erroIns && erroIns.code !== '23505') throw erroIns;
+      const re = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      if (re.error || !re.data) throw re.error || new Error('conta não criada');
+      conta = re.data;
+    }
+    const protegida = !!conta.ultimo_pagamento_em || new Date(conta.acesso_ate).getTime() > agora;
+    const campos = { acesso_ate: new Date(Math.max(agora, new Date(conta.acesso_ate).getTime()) + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString() };
+    if (!protegida && hashPendente) campos.senha_hash = hashPendente;
+    const { data: upd, error } = await db.from('voo_contas')
+      .update(campos)
+      .eq('id', conta.id).select('id,acesso_ate');
+    if (error) throw error;
+    if (!upd || !upd.length) throw new Error('conta não ativada');
+    await db.from('voo_pedidos').delete().eq('pedido_id', 'pend-' + String(pagamento.external_reference || ''));
+    return { ok: true, ativado: true, acessoAte: upd[0].acesso_ate };
+  } catch (err) {
+    await db.from('voo_pedidos').delete().eq('pedido_id', pedidoId);
+    throw err;
+  }
+}
+async function descontoClienteValido(db, corpo) {
+  // Desconto só com o pedido da autorização (link do sucesso/e-mail traz o=).
+  const pedido = String(corpo.pedido_autorizacao || '').trim();
+  if (!/^[0-9a-f-]{36}$/i.test(pedido)) return false;
+  const { data } = await db.from('generations').select('order_id').eq('order_id', pedido).maybeSingle();
+  if (!data) return false;
+  const { data: usados } = await db.from('voo_pedidos').select('pedido_id,origem').like('origem', '%|desc:' + pedido + '%');
+  return !(usados || []).some(p => String(p.pedido_id).startsWith('mp-'));
+}
+
 async function handler(event) {
   if (event.httpMethod !== 'POST') return resp(405, { erro: 'METODO' });
   let corpo = {};
@@ -417,6 +509,68 @@ async function handler(event) {
         if (erroRollback) console.error('[voo-divertido] rollback do pedido falhou:', pedidoId, erroRollback.message);
         throw err;
       }
+    }
+
+
+    // ---- webhook Mercado Pago (Pix interno): sem "acao", com data.id ----
+    if (!corpo.acao && corpo.data && corpo.data.id) {
+      const r = await mpFetch('/v1/payments/' + encodeURIComponent(corpo.data.id), { method: 'GET' });
+      if (!r || !r.ok || !r.dados) {
+        if (r && (r.status === 400 || r.status === 404)) return resp(200, { ok: true });
+        return resp(502, { ok: false }); // MP reintenta
+      }
+      const ref = String(r.dados.external_reference || '');
+      if (!ref.startsWith('voo-')) return resp(200, { ok: true }); // pagamento de outro fluxo
+      await ativarCompraPix(db, r.dados);
+      return resp(200, { ok: true });
+    }
+
+    // ---- compra interna Pix: cria cobrança sem sair do site ----
+
+    if (corpo.acao === 'comprar-pix') {
+      const senha = String(corpo.senha || '');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || senha.length < 6 || senha.length > 72) return resp(400, { erro: 'DADOS' });
+      const chave = chaveTentativa(event, 'comprar', email);
+      if (tentativasBloqueadas(chave)) return resp(429, { erro: 'TENTATIVAS' });
+      registrarFalha(chave); // conta toda tentativa: freia spam de cobranças
+      if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+      const preco = (await descontoClienteValido(db, corpo)) ? PRECO_CLIENTE : PRECO;
+      const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      if (erroBusca) throw erroBusca;
+      const protegida = !!conta && (!!conta.ultimo_pagamento_em || new Date(conta.acesso_ate).getTime() > Date.now());
+      if (protegida && !(await confereSenha(senha, conta.senha_hash))) return resp(409, { erro: 'CONTA_EXISTE' });
+      const ref = 'voo-' + crypto.randomUUID();
+      const { error: erroPend } = await db.from('voo_pedidos')
+        .insert({ pedido_id: 'pend-' + ref, email, origem: 'hash:' + await novaSenhaHash(senha) });
+      if (erroPend) throw erroPend;
+      const r = await mpFetch('/v1/payments', {
+        method: 'POST',
+        headers: { 'X-Idempotency-Key': ref },
+        body: JSON.stringify({
+          transaction_amount: preco,
+          description: 'Voo Divertido Completo — 1 ano, 2 aparelhos',
+          payment_method_id: 'pix',
+          payer: { email },
+          external_reference: ref,
+          notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+          metadata: { voo_email: email, voo_pedido_autorizacao: preco === PRECO_CLIENTE ? String(corpo.pedido_autorizacao || '') : '' },
+          date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
+        }),
+      });
+      const tx = r && r.dados && r.dados.point_of_interaction && r.dados.point_of_interaction.transaction_data;
+      if (!r || !r.ok || !tx || !tx.qr_code) {
+        console.error('[voo-divertido] Pix MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+        return resp(502, { erro: 'PAGAMENTO' });
+      }
+      return resp(200, { ok: true, preco, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code });
+    }
+    if (corpo.acao === 'comprar-status') {
+      const id = String(corpo.pagamento_id || '');
+      if (!/^\d+$/.test(id)) return resp(400, { erro: 'DADOS' });
+      const r = await mpFetch('/v1/payments/' + id, { method: 'GET' });
+      if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('voo-')) return resp(404, { erro: 'PAGAMENTO' });
+      const ativ = await ativarCompraPix(db, r.dados);
+      return resp(200, { ok: true, status: r.dados.status, ativado: !!(ativ.ativado || ativ.duplicado), acessoAte: ativ.acessoAte || null });
     }
 
     // ---- login (vincula aparelho se houver vaga; 409 se for o 3º) ----

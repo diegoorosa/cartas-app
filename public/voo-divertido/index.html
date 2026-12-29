@@ -780,7 +780,23 @@ section.tela.ativa{animation:telaEntra .28s ease both}
     <h2>⭐ Voo Divertido Completo</h2>
     <p class="preco">R$ 19,90 <span class="tag">acesso por 1 ano · 2 aparelhos · sem mensalidade</span></p>
     <p><b>Mais de 100 horas de voo de entretenimento</b> para as crianças, com <b>jogos sempre atualizados</b> durante 1 ano inteiro, sem mensalidade. Venceu? Renove por R$ 19,90 no próximo voo.</p>
-    <a class="btn sol btnComprarGrande" id="btnKofi" href="#" target="_blank" rel="noopener">Comprar por R$ 19,90</a>
+    <form id="formComprar" autocomplete="on">
+      <p id="precoCliente" class="aviso" hidden>🎁 <b>Desconto de cliente aplicado:</b> de <s>R$ 19,90</s> por <b>R$ 14,90</b> — obrigado por comprar a autorização!</p>
+      <label for="compraEmail">Seu e-mail (será o login da família)</label>
+      <input type="email" id="compraEmail" autocomplete="email" inputmode="email" placeholder="voce@email.com" required>
+      <label for="compraSenha">Crie a senha da conta (mínimo 6 caracteres)</label>
+      <input type="password" id="compraSenha" autocomplete="new-password" minlength="6" placeholder="senha para mãe e pai entrarem" required>
+      <button class="btn sol btnComprarGrande" id="btnComprarPix" type="submit" style="width:100%">Comprar por R$ 19,90 no Pix</button>
+      <p class="contaNota">Pagamento aqui mesmo, sem sair do site: Pix com QR Code ou copia e cola. Assim que pagar, o Completo libera neste aparelho na hora. Garantia de 7 dias.</p>
+      <div id="pixBox" hidden style="text-align:center">
+        <p><b>Escaneie o QR Code ou copie o código Pix:</b></p>
+        <img id="pixQr" alt="QR Code Pix" width="220" height="220" style="max-width:70vw;height:auto;border-radius:12px">
+        <textarea id="pixCopia" rows="3" readonly style="width:100%"></textarea>
+        <button class="btn verde" type="button" id="btnCopiarPix" style="width:100%;justify-content:center">Copiar código Pix</button>
+        <p class="status" id="pixStatus" aria-live="polite">⏳ Aguardando pagamento… pode deixar esta tela aberta, libera sozinho.</p>
+      </div>
+      <p class="status" id="compraStatus" aria-live="polite"></p>
+    </form>
     <p class="aviso" id="avisoCompraOffline" hidden>Você está sem internet. Conecte-se para comprar ou entrar na conta — depois de baixar, funciona no modo avião.</p>
     <button class="btn claro" type="button" data-ir="conta">👤 Já comprou? Entrar na conta</button>
     <button class="btn verde" type="button" data-ir="voar">✈️ Já entrei — deixar pronto pra voar</button>
@@ -992,7 +1008,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
 <script>
 "use strict";
 /* ============ configuração / desbloqueio ============ */
-const CONFIG = { apiUrl: "/api/voo-divertido", compraUrl: "https://payfast.greenn.com.br/218960/offer/5bRuLv" }; // vitrine R$ 19,90/ano
+const CONFIG = { apiUrl: "/api/voo-divertido", compraUrl: "" }; // vitrine R$ 19,90/ano
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("voo_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
@@ -1175,6 +1191,77 @@ $("formLogin").addEventListener("submit", async (ev)=>{
   try{ await concluirLogin(email,senha); }catch(e){ $("proStatus").textContent="⚠️ Não consegui falar com o servidor agora. Tente de novo com internet."; }
   finally{ btn.disabled=false; btn.textContent="Entrar neste aparelho e liberar o completo"; }
 });
+
+// ---- compra interna Pix (sem sair do site) ----
+(function(){
+  const params=new URLSearchParams(location.search);
+  const pedidoCliente=params.get("o")||"";
+  const ehCliente=params.get("cliente")==="1"&&/^[0-9a-f-]{36}$/i.test(pedidoCliente);
+  if(ehCliente){ trocarTela("pro"); $("precoCliente").hidden=false; $("btnComprarPix").textContent="Comprar por R$ 14,90 no Pix"; }
+  let pollTimer=null;
+  $("btnCopiarPix").addEventListener("click",async()=>{
+    const campo=$("pixCopia");
+    try{ await navigator.clipboard.writeText(campo.value); }
+    catch(e){ campo.select(); campo.setSelectionRange(0,99999); document.execCommand("copy"); }
+    $("pixStatus").textContent="✅ Código copiado! Pague no app do banco e volte aqui — libera sozinho.";
+  });
+  let consultando=false;
+  async function verificarStatus(pagamentoId,email,senha){
+    if(consultando) return; consultando=true;
+    try{
+      const r=await apiVoo({acao:"comprar-status",pagamento_id:pagamentoId});
+      if(r.status===200&&r.dados.ativado){
+        clearInterval(pollTimer);
+        try{ sessionStorage.removeItem("vooPixPendente"); }catch(e){}
+        $("pixStatus").textContent="✅ Pagamento confirmado! Liberando o Completo neste aparelho…";
+        const entrou=senha?await concluirLogin(email,senha):false;
+        if(!entrou) $("pixStatus").textContent="✅ Pagamento confirmado e conta liberada! Entre na aba Conta com o e-mail e a senha que você criou.";
+      }
+    }catch(e){} finally{ consultando=false; }
+  }
+  function iniciarPolling(pagamentoId,email,senha){
+    const inicio=Date.now();
+    clearInterval(pollTimer);
+    pollTimer=setInterval(()=>{
+      if(Date.now()-inicio>35*60*1000){ clearInterval(pollTimer); $("pixStatus").textContent="⏰ Este Pix venceu. Toque em comprar de novo para gerar outro."; const b=$("btnComprarPix"); b.disabled=false; b.textContent=ehCliente?"Comprar por R$ 14,90 no Pix":"Comprar por R$ 19,90 no Pix"; return; }
+      verificarStatus(pagamentoId,email,senha);
+    },3000);
+    document.addEventListener("visibilitychange",()=>{ if(!document.hidden) verificarStatus(pagamentoId,email,senha); });
+  }
+  // Retoma checagem se a aba recarregou ao voltar do app do banco (iOS)
+  try{
+    const pend=JSON.parse(sessionStorage.getItem("vooPixPendente")||"null");
+    if(pend&&Date.now()-pend.inicio<35*60*1000){
+      $("pixBox").hidden=false; $("pixQr").hidden=true;
+      $("pixStatus").textContent="⏳ Conferindo seu Pix… se já pagou, a conta libera e é só entrar na aba Conta.";
+      iniciarPolling(pend.pagamentoId,pend.email,"");
+    }
+  }catch(e){}
+  $("formComprar").addEventListener("submit",async(ev)=>{
+    ev.preventDefault();
+    const email=$("compraEmail").value.trim().toLowerCase(), senha=$("compraSenha").value;
+    if(!navigator.onLine){ $("compraStatus").textContent="⚠️ Sem internet agora. Conecte-se para comprar — depois de baixar, funciona no modo avião."; return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||senha.length<6){ $("compraStatus").textContent="❌ Confira o e-mail e crie uma senha de pelo menos 6 caracteres."; return; }
+    const btn=$("btnComprarPix"); btn.disabled=true; btn.textContent="Gerando Pix…";
+    $("compraStatus").textContent="";
+    try{
+      const {status,dados}=await apiVoo({acao:"comprar-pix",email,senha,pedido_autorizacao:ehCliente?pedidoCliente:""});
+      if(status===409){ $("compraStatus").textContent="⚠️ Este e-mail já tem conta com outra senha. Use a mesma senha da conta para renovar, ou entre na aba Conta."; return; }
+      if(status===429){ $("compraStatus").textContent="⚠️ Muitas tentativas. Aguarde alguns minutos e tente de novo."; return; }
+      if(status!==200||!dados.copiaCola){ $("compraStatus").textContent="⚠️ Não consegui gerar o Pix agora. Tente de novo em instantes."; return; }
+      $("pixBox").hidden=false;
+      $("pixQr").hidden=!dados.qrBase64; if(dados.qrBase64) $("pixQr").src="data:image/png;base64,"+dados.qrBase64;
+      $("pixCopia").value=dados.copiaCola;
+      $("pixStatus").textContent="⏳ Aguardando pagamento de R$ "+Number(dados.preco).toFixed(2).replace(".",",")+"… pode deixar esta tela aberta, libera sozinho.";
+      $("pixBox").scrollIntoView({behavior:"smooth"});
+      btn.textContent="Pix gerado abaixo ⬇️";
+      try{ sessionStorage.setItem("vooPixPendente",JSON.stringify({pagamentoId:dados.pagamentoId,email,inicio:Date.now()})); }catch(e){}
+      iniciarPolling(dados.pagamentoId,email,senha);
+    }catch(e){ $("compraStatus").textContent="⚠️ Não consegui falar com o servidor agora. Tente de novo com internet."; }
+    finally{ if($("pixBox").hidden){ btn.disabled=false; btn.textContent=ehCliente?"Comprar por R$ 14,90 no Pix":"Comprar por R$ 19,90 no Pix"; } }
+  });
+})();
+
 $("btnOlhoSenha").addEventListener("click",()=>{
   const campo=$("loginSenha"), mostrar=campo.type==="password";
   campo.type=mostrar?"text":"password";
@@ -1219,7 +1306,7 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
       await Promise.race([navigator.serviceWorker.ready,
         new Promise(r=>setTimeout(r,3000))]);
     }
-    const cache=await caches.open("voo-divertido-v16"); // manter igual ao CACHE do sw.js
+    const cache=await caches.open("voo-divertido-v17"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{
@@ -2709,8 +2796,7 @@ const JOGOS_FAMILIA={
 
 /* ============ início ============ */
 aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
-(function(){ const b=$("btnKofi"); if(b){ if(CONFIG.compraUrl){b.href=CONFIG.compraUrl;} else {b.addEventListener("click",e=>{e.preventDefault();alert("A venda abre em breve por aqui: R$ 19,90 por 1 ano, até 2 aparelhos.");});} }
-  const c=store.get("conta",null); if(c&&c.acessoAte&&new Date(c.acessoAte).getTime()<=Date.now()){ PRO=false; store.set("pro",false); aplicarPro(); renderConta(); dizerPro("⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — progresso e histórico continuam guardados."); } })();
+(function(){ const c=store.get("conta",null); if(c&&c.acessoAte&&new Date(c.acessoAte).getTime()<=Date.now()){ PRO=false; store.set("pro",false); aplicarPro(); renderConta(); dizerPro("⏰ Seu ano de acesso venceu. Renove por R$ 19,90 para o próximo voo — progresso e histórico continuam guardados."); } })();
 </script>
 
 <script>
