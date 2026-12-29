@@ -1,11 +1,11 @@
-/* Voo Divertido — service worker v13: cache-first seguro do app shell.
+/* Voo Divertido — service worker v14: cache-first seguro do app shell.
    Painel admin e API nunca entram no cache (dado do painel é só da sessão).
    Anti cache-poisoning: NADA entra no cache sem validar ok + não-redirecionado
    + type "basic" + content-type esperado (captive portal/proxy que devolve
    HTML de login no lugar de ícone/manifest não envenena o offline).
    Ao publicar versão nova: subir o número do CACHE aqui E no btnBaixarTudo
    do index.html (mesmo nome), senão quem já baixou fica na versão antiga. */
-const CACHE = "voo-divertido-v13";
+const CACHE = "voo-divertido-v14";
 const ARQUIVOS = ["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.svg","./icon-512.svg","./icon-maskable-512.svg"];
 function tipoEsperado(pathname) {
   if (pathname.endsWith(".webmanifest")) return ["application/manifest+json", "application/json"];
