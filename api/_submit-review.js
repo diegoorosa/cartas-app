@@ -1,3 +1,8 @@
+// Helper (prefixo _ = nao vira Serverless Function na Vercel).
+// Era api/submit-review.js; consolidado em api/reviews.js (POST) em 28/12/2026
+// porque o plano Hobby limita 12 functions/deployment e o CartasApp ja tinha
+// 12 — api/voo-divertido.js seria a 13a (exceeded_serverless_functions_per_deployment).
+// A URL publica /api/submit-review segue existindo via rewrite no vercel.json.
 const { createClient } = require('@supabase/supabase-js');
 
 exports.handler = async (event) => {

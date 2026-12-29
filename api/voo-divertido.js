@@ -1,0 +1,504 @@
+// Voo Divertido — backend de produção (login, limite de 2 aparelhos, sync).
+// Reaproveita o Supabase JÁ existente do CartasApp (mesmas envs das outras
+// funções: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY, só no servidor/Vercel).
+// Tabelas novas e isoladas: voo_contas, voo_aparelhos, voo_progresso,
+// voo_pedidos — SQL em docs/voo-divertido-producao.md (rodar 1x no Supabase).
+// NENHUMA chave vai para o cliente: o PWA só fala com esta função.
+// Acesso: R$ 19,90 = 1 ano, até 2 aparelhos, renovação estende +1 ano.
+// Painel admin (public/voo-divertido/admin.html): ação "admin" nesta mesma
+// função, senha SOMENTE via env na Vercel (VOO_ADMIN_SENHA_HASH, preferencial,
+// ou VOO_ADMIN_SENHA) — nunca em código, chat ou GitHub. Sessão: token HMAC
+// curto (60 min), somente leitura. Roteiro em docs/voo-divertido-producao.md.
+'use strict';
+const crypto = require('crypto');
+const { createClient } = require('@supabase/supabase-js');
+const toVercel = require('./_adapter');
+
+const LIMITE = 2;
+const ANO_MS = 365 * 24 * 3600 * 1000;
+const PRECO = 19.90;
+const ADMIN_SESSAO_MS = 60 * 60 * 1000; // sessão do painel: 60 minutos
+const ADMIN_MAX_TENTATIVAS = 10; // por IP, janela de 15 min (best-effort serverless)
+const ADMIN_JANELA_MS = 15 * 60 * 1000;
+const tentativasAdmin = new Map();
+
+function sb() {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+}
+function resp(statusCode, obj) {
+  return { statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(obj) };
+}
+function hashSenha(senha, salt) {
+  // Assíncrono: scryptSync travaria o event loop da função serverless
+  // (e facilitaria DoS com logins em rajada).
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(String(senha), salt, 64, (err, chave) =>
+      err ? reject(err) : resolve(chave.toString('hex')));
+  });
+}
+async function novaSenhaHash(senha) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  return salt + ':' + await hashSenha(senha, salt);
+}
+async function confereSenha(senha, guardado) {
+  const [salt, hash] = String(guardado || '').split(':');
+  if (!salt || !hash) return false;
+  const calc = Buffer.from(await hashSenha(senha, salt), 'hex');
+  const ref = Buffer.from(hash, 'hex');
+  return calc.length === ref.length && crypto.timingSafeEqual(calc, ref);
+}
+// Rate limit best-effort em memória (por instância serverless): freia força
+// bruta em login/desvincular sem travar a família — só conta FALHAS.
+const tentativas = new Map();
+const TENT_MAX = 10, TENT_JANELA_MS = 15 * 60 * 1000;
+function ipDe(event) {
+  return String(cabecalho(event, 'x-forwarded-for') || 'desconhecido').split(',')[0].trim();
+}
+function chaveTentativa(event, acao, email) { return acao + '|' + ipDe(event) + '|' + email; }
+function tentativasBloqueadas(chave) {
+  const reg = tentativas.get(chave);
+  return !!(reg && reg.ate > Date.now() && reg.n >= TENT_MAX);
+}
+function registrarFalha(chave) {
+  if (tentativas.size > 1000) { // poda simples p/ não crescer sem fim
+    const agora = Date.now();
+    for (const [k, v] of tentativas) if (v.ate <= agora) tentativas.delete(k);
+  }
+  const reg = tentativas.get(chave);
+  const base = (reg && reg.ate > Date.now()) ? reg : { n: 0, ate: Date.now() + TENT_JANELA_MS };
+  base.n += 1;
+  tentativas.set(chave, base);
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+function segredoToken() {
+  return process.env.VOO_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+}
+function emitirToken(contaId, deviceId, acessoAte) {
+  const payload = Buffer.from(JSON.stringify({ c: contaId, d: deviceId, exp: new Date(acessoAte).getTime() })).toString('base64url');
+  const sig = crypto.createHmac('sha256', segredoToken()).update(payload).digest('base64url');
+  return payload + '.' + sig;
+}
+function lerToken(token, segredo) {
+  const [payload, sig] = String(token || '').split('.');
+  if (!payload || !sig) return null;
+  const esperado = crypto.createHmac('sha256', segredo || segredoToken()).update(payload).digest('base64url');
+  if (sig.length !== esperado.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(esperado))) return null;
+  try { return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); } catch { return null; }
+}
+
+// ---- painel admin: senha só via env, sessão curta, somente leitura ----
+function adminConfigurado() {
+  return !!(process.env.VOO_ADMIN_SENHA_HASH || process.env.VOO_ADMIN_SENHA);
+}
+function iguaisSeguro(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+async function confereSenhaAdmin(senha) {
+  const hash = String(process.env.VOO_ADMIN_SENHA_HASH || '').trim();
+  if (hash) {
+    if (hash.includes(':')) return await confereSenha(senha, hash); // scrypt "salt:hash" (preferencial)
+    if (/^[a-f0-9]{64}$/i.test(hash)) { // sha256 hex da senha
+      return iguaisSeguro(crypto.createHash('sha256').update(String(senha)).digest('hex'), hash.toLowerCase());
+    }
+    return false; // formato não reconhecido: não libera
+  }
+  const simples = process.env.VOO_ADMIN_SENHA || '';
+  return !!simples && iguaisSeguro(senha, simples);
+}
+function segredoAdmin() {
+  if (process.env.VOO_ADMIN_TOKEN_SECRET) return process.env.VOO_ADMIN_TOKEN_SECRET;
+  // Deriva da credencial configurada: trocar a senha na Vercel invalida
+  // sessões admin já emitidas, sem precisar de outra env.
+  const material = process.env.VOO_ADMIN_SENHA_HASH || process.env.VOO_ADMIN_SENHA || '';
+  if (material) return crypto.createHash('sha256').update('voo-admin:' + material).digest('hex');
+  return segredoToken();
+}
+function emitirTokenAdmin() {
+  const exp = Date.now() + ADMIN_SESSAO_MS;
+  const payload = Buffer.from(JSON.stringify({ adm: 1, exp })).toString('base64url');
+  const sig = crypto.createHmac('sha256', segredoAdmin()).update(payload).digest('base64url');
+  return { token: payload + '.' + sig, expiraEm: new Date(exp).toISOString() };
+}
+function lerTokenAdmin(token) {
+  const tok = lerToken(token, segredoAdmin());
+  return (tok && tok.adm === 1 && tok.exp > Date.now()) ? tok : null;
+}
+function cabecalho(event, nome) {
+  const h = event.headers || {};
+  return h[nome] || h[nome.toLowerCase()] || h[nome.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join('-')] || '';
+}
+function configAdmin() {
+  // Só presença/ausência — valor de env nunca sai daqui.
+  return {
+    supabaseUrl: !!process.env.SUPABASE_URL,
+    supabaseServiceKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
+    webhookSecret: !!process.env.VOO_WEBHOOK_SECRET,
+    tokenSecret: !!process.env.VOO_TOKEN_SECRET,
+    adminSenhaHash: !!process.env.VOO_ADMIN_SENHA_HASH,
+    adminSenha: !!process.env.VOO_ADMIN_SENHA,
+  };
+}
+async function dadosAdmin(db) {
+  const agora = Date.now();
+  const config = configAdmin();
+  const avisos = [];
+  if (!config.supabaseUrl || !config.supabaseServiceKey) {
+    avisos.push({ nivel: 'erro', titulo: 'Supabase não configurado', detalhe: 'Falta SUPABASE_URL e/ou SUPABASE_SERVICE_ROLE_KEY na Vercel — login pago e painel sem dados até configurar e redeployar.' });
+  }
+  if (!config.webhookSecret) {
+    avisos.push({ nivel: 'aviso', titulo: 'VOO_WEBHOOK_SECRET pendente', detalhe: 'Sem essa env a ponte da vitrine não consegue liberar compras (webhook-compra recusado).' });
+  }
+  if (!config.tokenSecret) {
+    avisos.push({ nivel: 'info', titulo: 'VOO_TOKEN_SECRET opcional ausente', detalhe: 'Os tokens dos aparelhos usam a service key como segredo HMAC (só servidor). Criar a env separa os segredos.' });
+  }
+  let contas = [], aparelhos = [], pedidos = [], progressos = [];
+  let totalContas = 0, totalAparelhos = 0, totalPedidos = 0;
+  if (db) {
+    const [rc, ra, rp, rg] = await Promise.all([
+      db.from('voo_contas').select('id,email,acesso_ate,ultimo_pagamento_em,criado_em', { count: 'exact' }).order('criado_em', { ascending: false }).limit(500),
+      db.from('voo_aparelhos').select('conta_id,device_id,nome,plataforma,vinculado_em,ultimo_acesso_em,revogado_em', { count: 'exact' }).order('vinculado_em', { ascending: false }).limit(1000),
+      db.from('voo_pedidos').select('pedido_id,email,origem,criado_em', { count: 'exact' }).order('criado_em', { ascending: false }).limit(500),
+      db.from('voo_progresso').select('conta_id,progresso,atualizado_em').order('atualizado_em', { ascending: false }).limit(1000),
+    ]);
+    const erro = [rc, ra, rp, rg].find(r => r && r.error);
+    if (erro) {
+      avisos.push({ nivel: 'erro', titulo: 'Tabelas voo_* inacessíveis (SQL pendente?)', detalhe: 'Rode o SQL de docs/voo-divertido-producao.md no Supabase. Erro: ' + String(erro.error.message || erro.error.code || 'desconhecido').slice(0, 160) });
+    }
+    contas = rc.data || []; totalContas = rc.count != null ? rc.count : contas.length;
+    aparelhos = ra.data || []; totalAparelhos = ra.count != null ? ra.count : aparelhos.length;
+    pedidos = rp.data || []; totalPedidos = rp.count != null ? rp.count : pedidos.length;
+    progressos = rg.data || [];
+  }
+  const emailPorConta = {};
+  contas.forEach(c => { emailPorConta[c.id] = c.email; });
+  const aparelhosPorConta = {};
+  aparelhos.forEach(a => {
+    if (!a.revogado_em) aparelhosPorConta[a.conta_id] = (aparelhosPorConta[a.conta_id] || 0) + 1;
+  });
+  const progressoPorConta = {};
+  const prog = { contasComProgresso: 0, xpTotal: 0, xpMedio: 0, estrelasTotal: 0, fasesConcluidasTotal: 0, historicoTotal: 0, ultimoSync: null };
+  progressos.forEach(p => {
+    const v = p.progresso || {};
+    const resumo = {
+      xp: Number(v.xp) || 0,
+      estrelas: Number(v.estrelas) || 0,
+      fases: Object.keys(v.concluidos || {}).length,
+      atualizadoEm: p.atualizado_em,
+    };
+    progressoPorConta[p.conta_id] = resumo;
+    prog.contasComProgresso += 1;
+    prog.xpTotal += resumo.xp;
+    prog.estrelasTotal += resumo.estrelas;
+    prog.fasesConcluidasTotal += resumo.fases;
+    prog.historicoTotal += Array.isArray(v.historico) ? v.historico.length : 0;
+    if (!prog.ultimoSync || String(p.atualizado_em) > String(prog.ultimoSync)) prog.ultimoSync = p.atualizado_em;
+  });
+  if (prog.contasComProgresso) prog.xpMedio = Math.round(prog.xpTotal / prog.contasComProgresso);
+  const DIA = 24 * 3600 * 1000;
+  let ativas = 0, vencidas = 0, vencendo7 = 0, vencendo30 = 0, noLimite = 0;
+  const contasOut = contas.map(c => {
+    const ate = new Date(c.acesso_ate).getTime();
+    const dias = Math.ceil((ate - agora) / DIA);
+    if (ate < agora) vencidas += 1;
+    else { ativas += 1; if (dias <= 7) vencendo7 += 1; if (dias <= 30) vencendo30 += 1; }
+    const nAp = aparelhosPorConta[c.id] || 0;
+    if (nAp >= LIMITE) noLimite += 1;
+    return {
+      email: c.email, acessoAte: c.acesso_ate, diasRestantes: dias,
+      ultimoPagamentoEm: c.ultimo_pagamento_em, criadoEm: c.criado_em,
+      aparelhosAtivos: nAp, progresso: progressoPorConta[c.id] || null,
+    };
+  });
+  if (vencidas) avisos.push({ nivel: 'aviso', titulo: vencidas + ' conta(s) vencida(s)', detalhe: 'Acesso expirado — app volta ao grátis, progresso preservado. Renovação estende +1 ano.' });
+  if (vencendo7) avisos.push({ nivel: 'aviso', titulo: vencendo7 + ' conta(s) vencem em até 7 dias', detalhe: 'Janela boa para lembrar da renovação de R$ 19,90.' });
+  else if (vencendo30) avisos.push({ nivel: 'info', titulo: vencendo30 + ' conta(s) vencem em até 30 dias', detalhe: 'Avisos automáticos 30/7 dias ainda são fase 2.' });
+  const emailsContas = new Set(contas.map(c => String(c.email || '').toLowerCase()));
+  const pedidosSemConta = pedidos.filter(p => !emailsContas.has(String(p.email || '').toLowerCase())).length;
+  if (pedidosSemConta) avisos.push({ nivel: 'aviso', titulo: pedidosSemConta + ' pedido(s) sem conta correspondente', detalhe: 'Confira a ponte da vitrine: pedido registrado sem conta criada/renovada.' });
+  if (db && !totalContas && !avisos.some(a => a.nivel === 'erro')) {
+    avisos.push({ nivel: 'info', titulo: 'Nenhuma conta ainda', detalhe: 'Assim que a primeira compra entrar pelo webhook, ela aparece aqui.' });
+  }
+  return {
+    ok: true,
+    geradoEm: new Date(agora).toISOString(),
+    config,
+    avisos,
+    resumo: {
+      contas: totalContas, contasAtivas: ativas, contasVencidas: vencidas,
+      vencendo7, vencendo30, contasNoLimiteAparelhos: noLimite,
+      aparelhos: totalAparelhos,
+      aparelhosAtivos: aparelhos.filter(a => !a.revogado_em).length,
+      aparelhosRevogados: aparelhos.filter(a => a.revogado_em).length,
+      pedidos: totalPedidos,
+      receitaEstimada: Math.round(totalPedidos * PRECO * 100) / 100,
+      progresso: prog,
+    },
+    contas: contasOut,
+    // device_id mascarado: painel não precisa do identificador completo.
+    aparelhos: aparelhos.map(a => ({
+      email: emailPorConta[a.conta_id] || '(conta removida)',
+      nome: a.nome, plataforma: a.plataforma,
+      aparelho: '…' + String(a.device_id || '').slice(-4),
+      vinculadoEm: a.vinculado_em, ultimoAcessoEm: a.ultimo_acesso_em,
+      revogadoEm: a.revogado_em,
+    })),
+    pedidos: pedidos.map(p => ({ pedidoId: p.pedido_id, email: p.email, origem: p.origem, criadoEm: p.criado_em })),
+  };
+}
+async function acaoAdmin(corpo, event, db) {
+  if (corpo.op === 'login') {
+    if (!adminConfigurado()) return resp(503, { erro: 'CONFIG_ADMIN_PENDENTE' });
+    const ip = String(cabecalho(event, 'x-forwarded-for') || 'desconhecido').split(',')[0].trim();
+    const reg = tentativasAdmin.get(ip);
+    if (reg && reg.ate > Date.now() && reg.n >= ADMIN_MAX_TENTATIVAS) return resp(429, { erro: 'TENTATIVAS' });
+    if (!corpo.senha || !(await confereSenhaAdmin(corpo.senha))) {
+      const base = (reg && reg.ate > Date.now()) ? reg : { n: 0, ate: Date.now() + ADMIN_JANELA_MS };
+      base.n += 1;
+      tentativasAdmin.set(ip, base);
+      await new Promise(r => setTimeout(r, 400)); // freia força bruta
+      return resp(401, { erro: 'CREDENCIAIS' });
+    }
+    tentativasAdmin.delete(ip);
+    const s = emitirTokenAdmin();
+    return resp(200, { ok: true, token: s.token, expiraEm: s.expiraEm });
+  }
+  if (corpo.op === 'dados') {
+    const tok = lerTokenAdmin(corpo.token);
+    if (!tok) return resp(401, { erro: 'TOKEN' });
+    const dados = await dadosAdmin(db);
+    dados.sessaoExpiraEm = new Date(tok.exp).toISOString();
+    return resp(200, dados);
+  }
+  return resp(400, { erro: 'ACAO' });
+}
+async function aparelhosAtivos(db, contaId) {
+  const { data, error } = await db.from('voo_aparelhos').select('device_id,nome,vinculado_em')
+    .eq('conta_id', contaId).is('revogado_em', null).order('vinculado_em');
+  if (error) throw error;
+  return (data || []).map(a => ({ id: a.device_id, nome: a.nome, desde: a.vinculado_em }));
+}
+// Validação do payload de sync: só o formato conhecido entra no banco —
+// objeto simples, historico array, sem chaves perigosas, com limites.
+function objetoSimples(v) {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+function sanitizarProgresso(p) {
+  if (!objetoSimples(p)) return null;
+  if (JSON.stringify(p).length > 200000) return null;
+  const out = { v: 2, xp: 0, concluidos: {}, nivelAtual: {}, historico: [] };
+  const xp = Number(p.xp);
+  if (Number.isFinite(xp)) out.xp = Math.max(0, Math.min(1000000, Math.floor(xp)));
+  if (p.concluidos != null) {
+    if (!objetoSimples(p.concluidos)) return null;
+    for (const [k, v] of Object.entries(p.concluidos)) {
+      if (!/^[a-z]+:\d{1,3}$/.test(k)) continue; // fora __proto__/constructor etc.
+      const n = Number(v);
+      if (Number.isFinite(n)) out.concluidos[k] = Math.max(1, Math.min(3, Math.floor(n)));
+      if (Object.keys(out.concluidos).length > 1000) return null;
+    }
+  }
+  if (p.nivelAtual != null) {
+    if (!objetoSimples(p.nivelAtual)) return null;
+    for (const [k, v] of Object.entries(p.nivelAtual)) {
+      if (!/^[a-z]+$/.test(k)) continue;
+      const n = Number(v);
+      if (Number.isFinite(n)) out.nivelAtual[k] = Math.max(0, Math.min(1000, Math.floor(n)));
+    }
+  }
+  if (p.historico != null) {
+    if (!Array.isArray(p.historico)) return null;
+    out.historico = p.historico.slice(-500)
+      .filter(h => objetoSimples(h) && h.id)
+      .map(h => ({
+        id: String(h.id).slice(0, 64),
+        tipo: String(h.tipo || 'fase').slice(0, 20),
+        detalhe: String(h.detalhe || '').slice(0, 200),
+        em: String(h.em || '').slice(0, 40),
+        aparelhoId: String(h.aparelhoId || '').slice(0, 64),
+      }));
+  }
+  return out;
+}
+function mesclarProgresso(a, b) {
+  const out = { v: 2, xp: Math.max(a.xp || 0, b.xp || 0), concluidos: {}, nivelAtual: {} };
+  [a, b].forEach(p => {
+    Object.entries(objetoSimples(p.concluidos) ? p.concluidos : {}).forEach(([k, v]) => {
+      if (/^[a-z]+:\d{1,3}$/.test(k)) out.concluidos[k] = Math.max(out.concluidos[k] || 0, Math.min(3, v || 1));
+    });
+    Object.entries(objetoSimples(p.nivelAtual) ? p.nivelAtual : {}).forEach(([k, v]) => {
+      if (/^[a-z]+$/.test(k)) out.nivelAtual[k] = Math.max(out.nivelAtual[k] || 0, v || 0);
+    });
+  });
+  out.estrelas = Object.values(out.concluidos).reduce((s, v) => s + v, 0);
+  const hist = {};
+  [a, b].forEach(p => (Array.isArray(p.historico) ? p.historico : []).forEach(h => { if (h && h.id) hist[h.id] = h; }));
+  out.historico = Object.values(hist).sort((x, y) => String(x.em).localeCompare(String(y.em))).slice(-500);
+  return out;
+}
+
+async function handler(event) {
+  if (event.httpMethod !== 'POST') return resp(405, { erro: 'METODO' });
+  let corpo = {};
+  try { corpo = JSON.parse(event.body || '{}'); } catch { return resp(400, { erro: 'JSON' }); }
+  const email = String(corpo.email || '').trim().toLowerCase();
+  const db = sb();
+
+  try {
+    // ---- painel admin (antes do bloqueio de config: ele mostra o que falta) ----
+    if (corpo.acao === 'admin') return await acaoAdmin(corpo, event, db);
+    if (!db) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+    // ---- webhook da vitrine (Hotmart/Kiwify/Greenn via ponte com segredo) ----
+    // Idempotente e sem travar o comprador, SEM SQL novo:
+    // 1) insere voo_pedidos PRIMEIRO — a PK pedido_id é a trava atômica:
+    //    duplicado (23505) = já processado, responde duplicado SEM reenviar
+    //    senha (segurança: senha temporária só sai na 1ª resposta; a PONTE
+    //    deve guardar essa 1ª resposta e reenviar o e-mail a partir dela —
+    //    ver docs/voo-divertido-producao.md) e sem estender de novo.
+    // 2) se criar/renovar a conta falhar depois do pedido, COMPENSA apagando
+    //    o pedido e devolve erro: a ponte reenvia o mesmo pedido_id e o
+    //    fluxo recomeça limpo (comprador nunca fica "pago sem conta").
+    if (corpo.acao === 'webhook-compra') {
+      const seg = process.env.VOO_WEBHOOK_SECRET || '';
+      const recebido = cabecalho(event, 'x-voo-webhook-secret');
+      if (!seg || !iguaisSeguro(recebido, seg)) return resp(401, { erro: 'SEGREDO' });
+      const pedidoId = String(corpo.pedido_id || '').slice(0, 200);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !pedidoId) return resp(400, { erro: 'DADOS' });
+      const { error: erroPedido } = await db.from('voo_pedidos')
+        .insert({ pedido_id: pedidoId, email, origem: String(corpo.origem || 'vitrine').slice(0, 60) });
+      if (erroPedido) {
+        if (erroPedido.code === '23505') {
+          console.log('[voo-divertido] webhook duplicado, pedido já processado:', pedidoId);
+          return resp(200, { ok: true, duplicado: true, contaNova: false, senhaTemporaria: null });
+        }
+        throw erroPedido;
+      }
+      try {
+        const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+        if (erroBusca) throw erroBusca;
+        const agora = Date.now();
+        let senhaTemporaria = null, contaNova = false;
+        if (!conta) {
+          senhaTemporaria = crypto.randomBytes(6).toString('base64url'); // 8 chars, enviada por e-mail pela ponte/vitrine
+          const { error } = await db.from('voo_contas').insert({
+            email, senha_hash: await novaSenhaHash(senhaTemporaria),
+            acesso_ate: new Date(agora + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString(),
+          });
+          if (error && error.code === '23505') {
+            // Corrida: outra compra do mesmo e-mail criou a conta agora há
+            // pouco (a senha sai na resposta daquela). Aqui só estende.
+            senhaTemporaria = null;
+            const { data: existente, error: erroRebusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+            if (erroRebusca || !existente) throw erroRebusca || error;
+            const base = Math.max(agora, new Date(existente.acesso_ate).getTime());
+            const { data: upd, error: erroUpd } = await db.from('voo_contas')
+              .update({ acesso_ate: new Date(base + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString() })
+              .eq('id', existente.id).select('id');
+            if (erroUpd) throw erroUpd;
+            if (!upd || !upd.length) throw new Error('conta não atualizada');
+          } else if (error) throw error;
+          else contaNova = true;
+        } else {
+          const base = Math.max(agora, new Date(conta.acesso_ate).getTime());
+          const { data: upd, error } = await db.from('voo_contas')
+            .update({ acesso_ate: new Date(base + ANO_MS).toISOString(), ultimo_pagamento_em: new Date(agora).toISOString() })
+            .eq('id', conta.id).select('id');
+          if (error) throw error;
+          if (!upd || !upd.length) throw new Error('conta não atualizada');
+        }
+        // senhaTemporaria só volta para quem chamou com o segredo (ponte que envia o e-mail ao comprador)
+        return resp(200, { ok: true, contaNova, senhaTemporaria });
+      } catch (err) {
+        // Compensação/rollback: sem apagar o pedido, o reenvio da ponte
+        // cairia em "duplicado" e o comprador ficaria sem conta/senha.
+        const { error: erroRollback } = await db.from('voo_pedidos').delete().eq('pedido_id', pedidoId);
+        if (erroRollback) console.error('[voo-divertido] rollback do pedido falhou:', pedidoId, erroRollback.message);
+        throw err;
+      }
+    }
+
+    // ---- login (vincula aparelho se houver vaga; 409 se for o 3º) ----
+    if (corpo.acao === 'login') {
+      if (!email || !corpo.senha || !corpo.device_id) return resp(400, { erro: 'DADOS' });
+      const chave = chaveTentativa(event, 'login', email);
+      if (tentativasBloqueadas(chave)) return resp(429, { erro: 'TENTATIVAS' });
+      const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      if (erroBusca) throw erroBusca;
+      if (!conta || !(await confereSenha(corpo.senha, conta.senha_hash))) {
+        registrarFalha(chave);
+        await espera(400); // freia força bruta
+        return resp(401, { erro: 'CREDENCIAIS' });
+      }
+      tentativas.delete(chave);
+      if (new Date(conta.acesso_ate).getTime() < Date.now()) return resp(403, { erro: 'ACESSO_EXPIRADO', acessoAte: conta.acesso_ate });
+      // RPC atômica: conta aparelhos ativos e insere na mesma transação (limite 2)
+      const { data: vinculo, error } = await db.rpc('voo_vincular_aparelho', {
+        p_conta: conta.id, p_device: String(corpo.device_id).slice(0, 128),
+        p_nome: String(corpo.device_nome || 'Aparelho').slice(0, 60),
+        p_plataforma: String(corpo.plataforma || '').slice(0, 40), p_limite: LIMITE,
+      });
+      if (error) throw error;
+      const aparelhos = await aparelhosAtivos(db, conta.id);
+      if (!vinculo) return resp(409, { erro: 'LIMITE_APARELHOS', aparelhos });
+      return resp(200, { token: emitirToken(conta.id, String(corpo.device_id).slice(0, 128), conta.acesso_ate), acessoAte: conta.acesso_ate, aparelhos });
+    }
+
+    // ---- desvincular (outro aparelho exige senha) ----
+    // Erro ÚNICO (CREDENCIAIS) p/ conta inexistente, senha errada e token
+    // inválido: não vaza qual parte falhou nem se o e-mail tem conta.
+    if (corpo.acao === 'desvincular') {
+      const chave = chaveTentativa(event, 'desvincular', email);
+      if (tentativasBloqueadas(chave)) return resp(429, { erro: 'TENTATIVAS' });
+      const { data: conta, error: erroBusca } = await db.from('voo_contas').select('*').eq('email', email).maybeSingle();
+      if (erroBusca) throw erroBusca;
+      const tok = lerToken(corpo.token);
+      const ehEste = !!corpo.aparelhoId && corpo.aparelhoId === corpo.esteAparelhoId;
+      const tokenOk = !!(conta && ehEste && tok && tok.c === conta.id && tok.d === corpo.aparelhoId);
+      const senhaOk = !!(conta && corpo.senha && await confereSenha(corpo.senha, conta.senha_hash));
+      if (!conta || !(tokenOk || senhaOk)) {
+        registrarFalha(chave);
+        await espera(400);
+        return resp(401, { erro: 'CREDENCIAIS' });
+      }
+      tentativas.delete(chave);
+      const { error } = await db.from('voo_aparelhos').update({ revogado_em: new Date().toISOString() })
+        .eq('conta_id', conta.id).eq('device_id', String(corpo.aparelhoId || '')).is('revogado_em', null);
+      if (error) throw error;
+      return resp(200, { ok: true, aparelhos: await aparelhosAtivos(db, conta.id) });
+    }
+
+    // ---- sync de progresso (token do aparelho; mescla nunca regride) ----
+    if (corpo.acao === 'sync') {
+      const tok = lerToken(corpo.token);
+      if (!tok || tok.exp < Date.now()) return resp(401, { erro: 'TOKEN' });
+      const limpo = sanitizarProgresso(corpo.progresso);
+      if (!limpo) return resp(400, { erro: 'PAYLOAD' });
+      const { data: ap, error: erroAp } = await db.from('voo_aparelhos').select('id')
+        .eq('conta_id', tok.c).eq('device_id', tok.d).is('revogado_em', null).maybeSingle();
+      if (erroAp) throw erroAp;
+      if (!ap) return resp(401, { erro: 'APARELHO_REVOGADO' });
+      const { data: atual, error: erroAtual } = await db.from('voo_progresso').select('progresso').eq('conta_id', tok.c).maybeSingle();
+      if (erroAtual) throw erroAtual;
+      const mesclado = mesclarProgresso(atual ? atual.progresso : {}, limpo);
+      const { error: erroUpsert } = await db.from('voo_progresso')
+        .upsert({ conta_id: tok.c, progresso: mesclado, atualizado_em: new Date().toISOString() },
+          { onConflict: 'conta_id' });
+      if (erroUpsert) throw erroUpsert;
+      const { error: erroAcesso } = await db.from('voo_aparelhos')
+        .update({ ultimo_acesso_em: new Date().toISOString() }).eq('id', ap.id);
+      if (erroAcesso) throw erroAcesso;
+      return resp(200, { progresso: mesclado });
+    }
+
+    return resp(400, { erro: 'ACAO' });
+  } catch (err) {
+    // tabelas ainda não criadas / RPC ausente: erro honesto, sem quebrar o grátis
+    console.error('[voo-divertido]', err && err.message);
+    return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+  }
+}
+
+module.exports = toVercel(handler);
+module.exports.handler = handler;

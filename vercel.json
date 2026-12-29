@@ -176,6 +176,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/submit-review",
+      "destination": "/api/reviews"
+    },
+    {
       "source": "/doc/:slug",
       "destination": "/doc/:slug.html"
     },
