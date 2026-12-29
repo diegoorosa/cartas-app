@@ -483,6 +483,36 @@ body[data-tela="inicio"] header.hero{display:block}
 .passoVoar.feito{border-color:var(--verde);background:#e9f7f2}
 @media(max-width:700px){.contaGrade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-color-scheme:dark){.homeStatus{background:#0e2c47;color:#e6f2fa}.passoVoar.feito{background:#0c3527}}
+
+/* ===== TOP 28/12 noite: i18n PT/EN/ES + layout dinâmico + novos jogos/ferramenta ===== */
+.topoIdioma{max-width:1180px;margin:10px auto 0;padding:0 12px;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.topoIdioma .rotuloIdioma{font-weight:900;font-size:13px;color:#39566e;letter-spacing:.02em}
+.seletorIdioma{display:inline-flex;background:rgba(255,255,255,.92);border:1px solid var(--borda);border-radius:999px;padding:4px;gap:2px;box-shadow:0 6px 16px rgba(7,59,110,.12)}
+.seletorIdioma button{appearance:none;border:0;background:transparent;font:inherit;font-weight:900;font-size:14px;color:#39566e;border-radius:999px;padding:9px 16px;min-height:42px;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.seletorIdioma button[aria-pressed="true"]{background:linear-gradient(120deg,var(--navy),#0d8f9e);color:#fff;box-shadow:0 4px 10px rgba(7,59,110,.28)}
+.seletorIdioma button:active{transform:scale(.96)}
+.seletorIdioma button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+@media(prefers-color-scheme:dark){.topoIdioma .rotuloIdioma{color:#b9d4e8}.seletorIdioma{background:rgba(16,47,73,.94)}.seletorIdioma button{color:#bfe2f7}}
+/* hero vivo: brilho que atravessa + avião flutuando (respeita reduced-motion) */
+.heroCard::before{content:"✈️";position:absolute;right:18px;top:64px;font-size:44px;opacity:.9;pointer-events:none;animation:vooFlutua 4.5s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.30))}
+@keyframes vooFlutua{0%,100%{transform:translate(0,0) rotate(8deg)}50%{transform:translate(-14px,-12px) rotate(2deg)}}
+@media(max-width:560px){.heroCard::before{font-size:32px;top:56px;right:12px}}
+.caminho{transition:transform .16s,box-shadow .16s}
+@media(hover:hover){.caminho:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(7,59,110,.28)}}
+.caminho:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+section.tela.ativa{animation:telaEntra .28s ease both}
+@keyframes telaEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* novos jogos/ferramenta */
+.reflexoArea{display:grid;place-items:center;width:100%;min-height:190px;border:0;border-radius:24px;cursor:pointer;font:inherit;font-weight:900;font-size:clamp(20px,5vw,28px);text-align:center;padding:24px;color:#fff;background:linear-gradient(140deg,#39566e,#17324a);box-shadow:0 10px 24px rgba(7,59,110,.22);transition:background .12s,transform .12s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.reflexoArea.esperando{background:linear-gradient(140deg,#b4233a,#ef476f)}
+.reflexoArea.agora{background:linear-gradient(140deg,#0a6b4f,#10b3a3)}
+.reflexoArea:active{transform:scale(.985)}
+.reflexoArea:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+.placarMini{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.placarMini span{background:var(--ceu);color:var(--navy);font-weight:900;font-size:13.5px;padding:8px 12px;border-radius:999px}
+@media(prefers-color-scheme:dark){.placarMini span{color:#eaf6ff}}
+.numPalpite{display:flex;gap:10px}.numPalpite input{flex:1}.numPalpite .btn{flex:none}
+@media(max-width:420px){.numPalpite{flex-direction:column}.numPalpite .btn{width:100%}}
 </style>
 </head>
 <body data-tela="inicio">
@@ -525,6 +555,13 @@ body[data-tela="inicio"] header.hero{display:block}
 </header>
 <div class="bannerRede" id="bannerRede" hidden role="status" aria-live="polite"><div class="inner"><span id="bannerRedeTexto"></span></div></div>
 
+
+<div class="topoIdioma">
+<span class="rotuloIdioma" id="rotuloIdioma">🌐 Idioma</span>
+<div class="seletorIdioma" role="group" aria-label="Idioma / Language">
+<button type="button" data-lang="pt" lang="pt-BR" aria-label="Português" aria-pressed="true">PT</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+</div>
+</div>
 <nav class="appNav" aria-label="Menu principal do Voo Divertido">
   <div class="appBrand" aria-hidden="true"><img src="icon.svg" alt=""><span>Voo Divertido<small>um produto CartasApp</small></span></div>
   <div class="appTabs">
@@ -629,8 +666,26 @@ body[data-tela="inicio"] header.hero{display:block}
     <button class="btn" id="quizNovo">Começar o quiz</button>
     <div id="quizArea"></div>
   </div>
-</section>
 
+<div class="cartao">
+<h2>🎯 Desafio dos Reflexos <span class="tag">novo · grátis</span></h2>
+<p>Toque para começar, espere ficar <b>verde</b> e toque o mais rápido que conseguir. Quem da família tem o reflexo mais rápido?</p>
+<button class="reflexoArea" id="reflexoArea" type="button">Toque para começar</button>
+<div class="placarMini"><span id="reflexoUltimo">Último: —</span><span id="reflexoRecorde">Recorde neste aparelho: —</span></div>
+<p class="status" id="reflexoStatus" aria-live="polite"></p>
+</div>
+<div class="cartao">
+<h2>🔢 Adivinhe o Número <span class="tag">novo · grátis</span></h2>
+<p>Pensei num número de <b>1 a 100</b>. Tente adivinhar — eu digo se é maior ou menor. Em quantas tentativas você acerta?</p>
+<div class="numPalpite">
+<input type="number" inputmode="numeric" id="numPalpite" min="1" max="100" placeholder="Seu palpite (1 a 100)">
+<button class="btn" id="numTentar" type="button">Tentar</button>
+</div>
+<button class="btn claro" id="numNovo" type="button">Novo número</button>
+<div class="placarMini"><span id="numTentativas">Tentativas: 0</span><span id="numRecorde">Recorde: —</span></div>
+<p class="status" id="numStatus" aria-live="polite"></p>
+</div>
+</section>
 <!-- ================= FERRAMENTAS ================= -->
 <section class="tela" id="tela-ferramentas">
   <div class="cabecalhoTela"><h2>🧰 Ferramentas da viagem</h2><p>Toque numa ferramenta para abrir. Tudo funciona sem internet.</p></div>
@@ -703,8 +758,22 @@ body[data-tela="inicio"] header.hero{display:block}
     <p class="status" id="diarioStatus"></p>
     <div id="diarioLista"></div>
   </div>
-</section>
 
+<div class="cartao">
+<h2>🧮 Gorjeta e Rateio <span class="tag">novo · grátis</span></h2>
+<p>No restaurante do destino: informe a conta, a gorjeta e quantas pessoas dividem. Calcula na hora, sem internet.</p>
+<label for="gorjValor">Valor da conta</label>
+<input type="number" inputmode="decimal" id="gorjValor" step="0.01" min="0" placeholder="ex.: 120">
+<div class="linha">
+<div><label for="gorjPct">Gorjeta (%)</label>
+<select id="gorjPct"><option value="0">0%</option><option value="10">10%</option><option value="15" selected>15%</option><option value="18">18%</option><option value="20">20%</option><option value="25">25%</option></select></div>
+<div><label for="gorjPessoas">Pessoas</label>
+<input type="number" inputmode="numeric" id="gorjPessoas" step="1" min="1" max="50" value="2"></div>
+</div>
+<p class="resultado" id="gorjResultado">—</p>
+<p class="status" id="gorjDetalhe" aria-live="polite"></p>
+</div>
+</section>
 <!-- ================= PRO ================= -->
 <section class="tela" id="tela-pro">
   <div class="cartao">
@@ -1150,7 +1219,7 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
       await Promise.race([navigator.serviceWorker.ready,
         new Promise(r=>setTimeout(r,3000))]);
     }
-    const cache=await caches.open("voo-divertido-v15"); // manter igual ao CACHE do sw.js
+    const cache=await caches.open("voo-divertido-v16"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{
@@ -2786,5 +2855,358 @@ aplicarPro(); aplicarConta(); atualizarSelo(); badgeRede();
   renderDashboard();
 })();
 </script>
+<script>
+/* ===== TOP 28/12 noite: i18n PT/EN/ES (UI principal) + novos jogos/ferramenta =====
+   Tradução por nó de texto exato: guarda o original PT de cada nó e restaura ao
+   voltar para PT. MutationObserver traduz textos dinâmicos (badges, status,
+   tiles gerados) sem tocar na lógica existente. Idioma persiste em
+   localStorage (voo_idioma) e funciona offline. Conteúdo longo de jogos
+   (perguntas, histórias) segue em PT nesta fase. */
+(function vooTop(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var D={
+"Pular para o conteúdo":["Skip to content","Saltar al contenido"],
+"Um produto CartasApp":["A CartasApp product","Un producto CartasApp"],
+"um produto CartasApp":["a CartasApp product","un producto CartasApp"],
+"O entretenimento de bordo da":["In-flight entertainment for the","El entretenimiento a bordo de la"],
+"família brasileira":["Brazilian family","familia brasileña"],
+"— sem depender da tela do avião.":["— no seatback screen needed.","— sin depender de la pantalla del avión."],
+"Mais de":["Over","Más de"],
+"100 horas":["100 hours","100 horas"],
+"de jogos e histórias para a família toda,":["of games and stories for the whole family,","de juegos e historias para toda la familia,"],
+"100% offline":["100% offline","100% sin conexión"],
+"no modo avião — mesmo em voo sem telinha. Escolha por onde começar:":["in airplane mode — even on flights with no screen. Choose where to start:","en modo avión — incluso en vuelos sin pantalla. Elige por dónde empezar:"],
+"✈️ 100% offline no modo avião":["✈️ 100% offline in airplane mode","✈️ 100% sin conexión en modo avión"],
+"🚫 Sem anúncios para a criança":["🚫 No ads for kids","🚫 Sin anuncios para los niños"],
+"📱 2 aparelhos no total — PC, celular ou tablet":["📱 2 devices total — PC, phone or tablet","📱 2 dispositivos en total — PC, celular o tablet"],
+"verificando conexão…":["checking connection…","comprobando conexión…"],
+"versão grátis":["free version","versión gratuita"],
+"⭐ versão completa":["⭐ full version","⭐ versión completa"],
+"✅ pronto pra voar (baixado)":["✅ ready to fly (downloaded)","✅ listo para volar (descargado)"],
+"✈️ modo avião — tudo funcionando":["✈️ airplane mode — everything works","✈️ modo avión — todo funciona"],
+"🌐 com internet — baixe tudo antes do voo":["🌐 online — download everything before the flight","🌐 con internet — descarga todo antes del vuelo"],
+"✈️ sem internet (ainda não baixado)":["✈️ offline (not downloaded yet)","✈️ sin internet (aún no descargado)"],
+"Início":["Home","Inicio"],"Jogos":["Games","Juegos"],"Ferramentas":["Tools","Herramientas"],
+"Completo":["Full version","Completo"],"Conta":["Account","Cuenta"],
+"🌐 Idioma":["🌐 Language","🌐 Idioma"],
+"Jogar grátis":["Play for free","Jugar gratis"],
+"Comece agora, sem conta e sem pagar nada":["Start now, no account and nothing to pay","Empieza ahora, sin cuenta y sin pagar nada"],
+"Comprar o Completo":["Buy the Full version","Comprar el Completo"],
+"R$ 19,90 por 1 ano · todas as 374 fases · 2 aparelhos":["R$ 19.90 for 1 year · all 374 levels · 2 devices","R$ 19,90 por 1 año · los 374 niveles · 2 dispositivos"],
+"Já comprei — Entrar":["I already bought it — Sign in","Ya lo compré — Entrar"],
+"Login com o e-mail e a senha da compra":["Sign in with the e-mail and password from your purchase","Entra con el e-mail y la contraseña de la compra"],
+"Minha conta":["My account","Mi cuenta"],
+"Aparelhos vinculados, progresso e sessão":["Linked devices, progress and session","Dispositivos vinculados, progreso y sesión"],
+"Pronto pra voar":["Ready to fly","Listo para volar"],
+"Instalar, baixar tudo e testar no modo avião":["Install, download everything and test in airplane mode","Instalar, descargar todo y probar en modo avión"],
+"Comprou? Entre na conta, depois toque em “Pronto pra voar” em cada aparelho que vai viajar.":["Bought it? Sign in, then tap “Ready to fly” on each device that will travel.","¿Lo compraste? Entra en tu cuenta y luego toca “Listo para volar” en cada dispositivo que va a viajar."],
+"✅ Completo ativo · Pronto pra voar neste aparelho":["✅ Full version active · Ready to fly on this device","✅ Completo activo · Listo para volar en este dispositivo"],
+"⭐ Completo ativo · ⚠️ falta baixar tudo em “Pronto pra voar”":["⭐ Full version active · ⚠️ still need to download everything in “Ready to fly”","⭐ Completo activo · ⚠️ falta descargar todo en “Listo para volar”"],
+"🎮 Jogos":["🎮 Games","🎮 Juegos"],
+"Toque num jogo para abrir. O progresso fica salvo neste aparelho.":["Tap a game to open it. Progress is saved on this device.","Toca un juego para abrirlo. El progreso se guarda en este dispositivo."],
+"⬅️ Todos os jogos":["⬅️ All games","⬅️ Todos los juegos"],
+"⬅️ Todas as ferramentas":["⬅️ All tools","⬅️ Todas las herramientas"],
+"Jogo da Memória":["Memory Game","Juego de Memoria"],
+"Colorir":["Coloring","Colorear"],
+"Caça-Palavras":["Word Search","Sopa de Letras"],
+"Quebra-Cabeça":["Sliding Puzzle","Rompecabezas"],
+"Quiz da Viagem":["Travel Quiz","Quiz del Viaje"],
+"Mapa da Aventura":["Adventure Map","Mapa de la Aventura"],
+"Labirinto das Nuvens":["Cloud Maze","Laberinto de las Nubes"],
+"Histórias para o Voo":["Stories for the Flight","Historias para el Vuelo"],
+"Acompanhador de Voo (offline)":["Flight Companion (offline)","Acompañante de Vuelo (sin conexión)"],
+"Jogo do Milhão em Família":["Family Million Game","Juego del Millón en Familia"],
+"Jogos para a Família Toda":["Games for the Whole Family","Juegos para Toda la Familia"],
+"Desafio dos Reflexos":["Reflex Challenge","Desafío de Reflejos"],
+"Adivinhe o Número":["Guess the Number","Adivina el Número"],
+"grátis: níveis 1–5":["free: levels 1–5","gratis: niveles 1–5"],
+"grátis: 5 desenhos":["free: 5 drawings","gratis: 5 dibujos"],
+"grátis: 5 perguntas":["free: 5 questions","gratis: 5 preguntas"],
+"100 fases":["100 levels","100 niveles"],
+"12 histórias":["12 stories","12 historias"],
+"todas as idades":["all ages","todas las edades"],
+"individual ou em grupo":["solo or in a group","individual o en grupo"],
+"novo · grátis":["new · free","nuevo · gratis"],
+"Novo jogo":["New game","Nuevo juego"],"Limpar":["Clear","Limpiar"],
+"Embaralhar":["Shuffle","Mezclar"],"Começar o quiz":["Start the quiz","Empezar el quiz"],
+"Ache os pares iguais. Toque em duas cartas.":["Find the matching pairs. Tap two cards.","Encuentra las parejas iguales. Toca dos cartas."],
+"Escolha uma cor e toque nas partes do desenho para pintar.":["Pick a color and tap parts of the drawing to paint.","Elige un color y toca las partes del dibujo para pintar."],
+"Toque nas letras da palavra, na ordem, da esquerda para a direita ou de cima para baixo.":["Tap the letters of the word, in order, left to right or top to bottom.","Toca las letras de la palabra, en orden, de izquierda a derecha o de arriba abajo."],
+"Toque numa peça vizinha do espaço vazio para deslizar. Monte de 1 até o fim!":["Tap a tile next to the empty space to slide it. Build from 1 to the end!","Toca una pieza vecina del espacio vacío para deslizarla. ¡Arma del 1 hasta el final!"],
+"Perguntas de geografia, animais e viagem para a família toda.":["Geography, animals and travel questions for the whole family.","Preguntas de geografía, animales y viajes para toda la familia."],
+"🧰 Ferramentas da viagem":["🧰 Travel tools","🧰 Herramientas del viaje"],
+"Toque numa ferramenta para abrir. Tudo funciona sem internet.":["Tap a tool to open it. Everything works without internet.","Toca una herramienta para abrirla. Todo funciona sin internet."],
+"Checklist da Viagem":["Trip Checklist","Lista del Viaje"],
+"Frases em Inglês e Espanhol":["Phrases in English and Spanish","Frases en Inglés y Español"],
+"Conversor Manual":["Manual Converter","Conversor Manual"],
+"Fuso Horário":["Time Zone","Zona Horaria"],
+"Diário de Viagem":["Travel Diary","Diario de Viaje"],
+"Gorjeta e Rateio":["Tip & Split","Propina y División"],
+"grátis: 8 frases":["free: 8 phrases","gratis: 8 frases"],
+"grátis: 3 registros":["free: 3 entries","gratis: 3 registros"],
+"Marque o que já está na mala. Fica salvo no aparelho, sem internet.":["Check off what's already packed. Saved on the device, no internet needed.","Marca lo que ya está en la maleta. Se guarda en el dispositivo, sin internet."],
+"Adicionar":["Add","Agregar"],"Desmarcar tudo":["Uncheck all","Desmarcar todo"],
+"Adicionar item…":["Add item…","Agregar ítem…"],
+"Buscar frase… ex.: banheiro, conta, ajuda":["Search a phrase… e.g. bathroom, bill, help","Buscar frase… ej.: baño, cuenta, ayuda"],
+"Moeda":["Currency","Moneda"],"Valor na moeda":["Amount in the currency","Valor en la moneda"],
+"Converter medidas":["Convert measurements","Convertir medidas"],"Valor":["Value","Valor"],
+"Cidade de destino":["Destination city","Ciudad de destino"],
+"Que horas são no destino agora — calculado no aparelho, sem internet.":["What time it is at your destination now — calculated on the device, no internet.","Qué hora es en el destino ahora — calculado en el dispositivo, sin internet."],
+"Salvar registro":["Save entry","Guardar registro"],
+"Hoje no voo…":["Today on the flight…","Hoy en el vuelo…"],
+"⭐ Voo Divertido Completo":["⭐ Voo Divertido Full Version","⭐ Voo Divertido Completo"],
+"acesso por 1 ano · 2 aparelhos · sem mensalidade":["1-year access · 2 devices · no monthly fee","acceso por 1 año · 2 dispositivos · sin mensualidad"],
+"Comprar por R$ 19,90":["Buy for R$ 19.90","Comprar por R$ 19,90"],
+"👤 Já comprou? Entrar na conta":["👤 Already bought it? Sign in","👤 ¿Ya lo compraste? Entrar en la cuenta"],
+"✈️ Já entrei — deixar pronto pra voar":["✈️ I'm signed in — get ready to fly","✈️ Ya entré — dejar listo para volar"],
+"Você está sem internet. Conecte-se para comprar ou entrar na conta — depois de baixar, funciona no modo avião.":["You're offline. Connect to buy or sign in — after downloading, it works in airplane mode.","Estás sin internet. Conéctate para comprar o entrar — después de descargar, funciona en modo avión."],
+"fases de jogos":["game levels","niveles de juegos"],
+"de entretenimento":["of entertainment","de entretenimiento"],
+"histórias para o voo":["flight stories","historias para el vuelo"],
+"aeroportos no acompanhador de voo":["airports in the flight companion","aeropuertos en el acompañante de vuelo"],
+"Como funciona":["How it works","Cómo funciona"],
+"Jogue grátis ou libere o Completo":["Play free or unlock the Full version","Juega gratis o libera el Completo"],
+"Baixe tudo em casa":["Download everything at home","Descarga todo en casa"],
+"Modo avião e diversão":["Airplane mode and fun","Modo avión y diversión"],
+"Perguntas frequentes":["Frequently asked questions","Preguntas frecuentes"],
+"O essencial antes de embarcar.":["The essentials before boarding.","Lo esencial antes de embarcar."],
+"Funciona mesmo sem internet, no modo avião?":["Does it really work offline, in airplane mode?","¿Funciona de verdad sin internet, en modo avión?"],
+"Quantos aparelhos posso usar?":["How many devices can I use?","¿Cuántos dispositivos puedo usar?"],
+"Para que idade é?":["What ages is it for?","¿Para qué edad es?"],
+"Como funciona a renovação?":["How does renewal work?","¿Cómo funciona la renovación?"],
+"E se eu me arrepender da compra?":["What if I regret the purchase?","¿Y si me arrepiento de la compra?"],
+"Preciso baixar da loja de aplicativos?":["Do I need to download it from an app store?","¿Necesito descargarlo de la tienda de aplicaciones?"],
+"✈️ Pronto pra voar":["✈️ Ready to fly","✈️ Listo para volar"],
+"Faça em casa, com internet, em cada aparelho que vai viajar. Depois é só abrir no modo avião.":["Do this at home, with internet, on each device that will travel. Then just open it in airplane mode.","Hazlo en casa, con internet, en cada dispositivo que va a viajar. Después solo ábrelo en modo avión."],
+"Entre na conta":["Sign in","Entra en tu cuenta"],
+"neste aparelho (se comprou o Completo).":["on this device (if you bought the Full version).","en este dispositivo (si compraste el Completo)."],
+"Entrar":["Sign in","Entrar"],
+"Instale na tela inicial":["Install on the home screen","Instala en la pantalla de inicio"],
+"— passo a passo logo abaixo.":["— step by step below.","— paso a paso abajo."],
+"Baixe tudo":["Download everything","Descarga todo"],
+"e teste: modo avião ligado, feche e reabra o app.":["and test: airplane mode on, close and reopen the app.","y prueba: modo avión activado, cierra y reabre la app."],
+"📲 Passo a passo: colocar na tela inicial":["📲 Step by step: add to home screen","📲 Paso a paso: agregar a la pantalla de inicio"],
+"⬇️ Baixar tudo e deixar pronto pra voar":["⬇️ Download everything and get ready to fly","⬇️ Descargar todo y dejar listo para volar"],
+"⬇️ Baixar tudo agora":["⬇️ Download everything now","⬇️ Descargar todo ahora"],
+"📲 Instalar agora — 1 toque":["📲 Install now — 1 tap","📲 Instalar ahora — 1 toque"],
+"🔐 Entrar na conta":["🔐 Sign in to your account","🔐 Entrar en tu cuenta"],
+"E-mail da compra":["Purchase e-mail","E-mail de la compra"],
+"Senha":["Password","Contraseña"],"Sua senha":["Your password","Tu contraseña"],
+"Entrar neste aparelho e liberar o completo":["Sign in on this device and unlock the full version","Entrar en este dispositivo y liberar el completo"],
+"⚠️ Limite de 2 aparelhos atingido":["⚠️ 2-device limit reached","⚠️ Límite de 2 dispositivos alcanzado"],
+"Visitante":["Visitor","Visitante"],
+"Você está usando a versão grátis neste aparelho.":["You're using the free version on this device.","Estás usando la versión gratuita en este dispositivo."],
+"Conta da família":["Family account","Cuenta de la familia"],
+"🎮 Plano grátis":["🎮 Free plan","🎮 Plan gratuito"],
+"Grátis":["Free","Gratis"],
+"374 fases no Completo":["374 levels in the Full version","374 niveles en el Completo"],
+"acesso até":["access until","acceso hasta"],
+"0 de 2":["0 of 2","0 de 2"],
+"aparelhos vinculados":["linked devices","dispositivos vinculados"],
+"Não baixado":["Not downloaded","No descargado"],
+"baixe antes do voo":["download before the flight","descarga antes del vuelo"],
+"📱 Aparelhos vinculados":["📱 Linked devices","📱 Dispositivos vinculados"],
+"🧭 Seu progresso":["🧭 Your progress","🧭 Tu progreso"],
+"verificando…":["checking…","comprobando…"],
+"estrelas":["stars","estrellas"],
+"pontos de aventura":["adventure points","puntos de aventura"],
+"fases concluídas":["levels completed","niveles completados"],
+"toque em Completo para liberar tudo":["tap Full version to unlock everything","toca Completo para liberar todo"],
+"Comece por qualquer jogo na aba Jogos — o progresso fica salvo neste aparelho.":["Start with any game in the Games tab — progress is saved on this device.","Empieza con cualquier juego en la pestaña Juegos — el progreso se guarda en este dispositivo."],
+"✈️ Pronto pra voar":["✈️ Ready to fly","✈️ Listo para volar"],
+"☁️ Sincronizar histórico":["☁️ Sync history","☁️ Sincronizar historial"],
+"✅ Pronto pra voar (baixado)":["✅ Ready to fly (downloaded)","✅ Listo para volar (descargado)"],
+"✈️ Modo avião — tudo funcionando":["✈️ Airplane mode — everything works","✈️ Modo avión — todo funciona"],
+"⬇️ Baixe tudo antes do voo":["⬇️ Download everything before the flight","⬇️ Descarga todo antes del vuelo"],
+"✈️ Sem internet (ainda não baixado)":["✈️ Offline (not downloaded yet)","✈️ Sin internet (aún no descargado)"],
+"⚙️ Sessão neste aparelho":["⚙️ Session on this device","⚙️ Sesión en este dispositivo"],
+"Sair desta conta neste aparelho":["Sign out of this account on this device","Salir de esta cuenta en este dispositivo"],
+"✈️ Nova versão do Voo Divertido pronta.":["✈️ A new version of Voo Divertido is ready.","✈️ Nueva versión de Voo Divertido lista."],
+"Atualizar agora":["Update now","Actualizar ahora"],"Depois":["Later","Después"],
+"Toque para começar":["Tap to start","Toca para empezar"],
+"Último: —":["Last: —","Último: —"],
+"Recorde neste aparelho: —":["Record on this device: —","Récord en este dispositivo: —"],
+"Tentar":["Try","Intentar"],"Novo número":["New number","Nuevo número"],
+"Tentativas: 0":["Attempts: 0","Intentos: 0"],"Recorde: —":["Record: —","Récord: —"],
+"Seu palpite (1 a 100)":["Your guess (1 to 100)","Tu intento (1 a 100)"],
+"Valor da conta":["Bill amount","Valor de la cuenta"],
+"Gorjeta (%)":["Tip (%)","Propina (%)"],"Pessoas":["People","Personas"],
+"ex.: 120":["e.g. 120","ej.: 120"],
+"Todas as 374 fases liberadas neste aparelho":["All 374 levels unlocked on this device","Los 374 niveles liberados en este dispositivo"],
+"🎯 Desafio dos Reflexos":["🎯 Reflex Challenge","🎯 Desafío de Reflejos"],
+"🔢 Adivinhe o Número":["🔢 Guess the Number","🔢 Adivina el Número"],
+"🧮 Gorjeta e Rateio":["🧮 Tip & Split","🧮 Propina y División"],
+"1 de 2":["1 of 2","1 de 2"],"2 de 2":["2 of 2","2 de 2"],
+"Toque para começar, espere ficar":["Tap to start, wait for it to turn","Toca para empezar, espera a que se ponga"],
+"verde":["green","verde"],
+"e toque o mais rápido que conseguir. Quem da família tem o reflexo mais rápido?":["and tap as fast as you can. Who in the family has the fastest reflexes?","y toca lo más rápido que puedas. ¿Quién de la familia tiene los reflejos más rápidos?"],
+"Pensei num número de":["I'm thinking of a number from","Pensé un número del"],
+". Tente adivinhar — eu digo se é maior ou menor. Em quantas tentativas você acerta?":[". Try to guess it — I'll tell you if it's higher or lower. How many attempts will you need?",". Intenta adivinarlo — te digo si es mayor o menor. ¿En cuántos intentos aciertas?"],
+"No restaurante do destino: informe a conta, a gorjeta e quantas pessoas dividem. Calcula na hora, sem internet.":["At a restaurant at your destination: enter the bill, the tip and how many people split it. Instant math, no internet.","En el restaurante del destino: ingresa la cuenta, la propina y cuántas personas dividen. Calcula al instante, sin internet."]
+};
+var TITULOS={pt:"Voo Divertido — Jogos e Ferramentas Offline",en:"Voo Divertido — Offline Games and Tools",es:"Voo Divertido — Juegos y Herramientas sin Conexión"};
+var idioma="pt";
+try{var salvo=localStorage.getItem("voo_idioma");if(salvo==="en"||salvo==="es"||salvo==="pt")idioma=salvo;}catch(e){}
+var originais=new WeakMap(), atributos=new WeakMap();
+function traduzirTexto(no){
+  var bruto=no.nodeValue, chave=bruto.trim(); if(!chave)return;
+  var pai=no.parentNode; if(!pai)return;
+  var tag=pai.nodeName; if(tag==="SCRIPT"||tag==="STYLE")return;
+  if(pai.closest&&pai.closest(".seletorIdioma"))return;
+  var espacoIni=bruto.match(/^\s*/)[0], espacoFim=bruto.match(/\s*$/)[0];
+  if(idioma==="pt"){
+    var orig=originais.get(no);
+    if(orig&&D[orig]&&(chave===D[orig][0]||chave===D[orig][1]))no.nodeValue=espacoIni+orig+espacoFim;
+    return;
+  }
+  var idx=idioma==="en"?0:1;
+  if(D[chave]){originais.set(no,chave);var novo=espacoIni+D[chave][idx]+espacoFim;if(no.nodeValue!==novo)no.nodeValue=novo;return;}
+  var o=originais.get(no);
+  if(o&&D[o]&&(chave===D[o][0]||chave===D[o][1])){
+    var novo2=espacoIni+D[o][idx]+espacoFim;if(no.nodeValue!==novo2)no.nodeValue=novo2;
+  }
+}
+function traduzirAtributos(el){
+  ["placeholder","aria-label","title"].forEach(function(attr){
+    var v=el.getAttribute&&el.getAttribute(attr); if(!v)return;
+    var chave=v.trim(); if(!chave)return;
+    var mapa=atributos.get(el)||{};
+    if(idioma==="pt"){
+      var orig=mapa[attr];
+      if(orig&&D[orig]&&(chave===D[orig][0]||chave===D[orig][1]))el.setAttribute(attr,orig);
+      return;
+    }
+    var idx=idioma==="en"?0:1;
+    if(D[chave]){mapa[attr]=chave;atributos.set(el,mapa);el.setAttribute(attr,D[chave][idx]);return;}
+    var o=mapa[attr];
+    if(o&&D[o]&&(chave===D[o][0]||chave===D[o][1]))el.setAttribute(attr,D[o][idx]);
+  });
+}
+var observador=null, aplicando=false;
+function aplicar(){
+  if(aplicando)return; aplicando=true;
+  if(observador)observador.disconnect();
+  try{
+    document.documentElement.lang=idioma==="pt"?"pt-BR":idioma;
+    document.title=TITULOS[idioma];
+    var rot=$("rotuloIdioma"); if(rot)rot.textContent=idioma==="en"?"🌐 Language":"🌐 Idioma";
+    document.querySelectorAll(".seletorIdioma button").forEach(function(b){
+      b.setAttribute("aria-pressed",b.dataset.lang===idioma?"true":"false");
+    });
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    var nos=[]; while(walker.nextNode())nos.push(walker.currentNode);
+    nos.forEach(traduzirTexto);
+    document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(traduzirAtributos);
+  }finally{
+    aplicando=false;
+    if(observador&&idioma!=="pt")observador.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+}
+var timerObs=null;
+observador=new MutationObserver(function(){
+  if(aplicando)return;
+  clearTimeout(timerObs); timerObs=setTimeout(aplicar,60);
+});
+document.querySelectorAll(".seletorIdioma button").forEach(function(b){
+  b.addEventListener("click",function(){
+    idioma=b.dataset.lang;
+    try{localStorage.setItem("voo_idioma",idioma);}catch(e){}
+    aplicar(); renderNovos();
+  });
+});
+function t(pt,en,es){return idioma==="en"?en:(idioma==="es"?es:pt);}
+
+/* ===== Desafio dos Reflexos ===== */
+var reflexo={estado:"parado",timer:null,inicio:0,ultimo:null,
+  recorde:(function(){try{return JSON.parse(localStorage.getItem("voo_reflexoRecorde")||"null");}catch(e){return null;}})()};
+function reflexoRender(){
+  var area=$("reflexoArea"); if(!area)return;
+  area.className="reflexoArea"+(reflexo.estado==="esperando"?" esperando":reflexo.estado==="agora"?" agora":"");
+  area.textContent=reflexo.estado==="esperando"?t("Espere ficar verde…","Wait for green…","Espera a que se ponga verde…")
+    :reflexo.estado==="agora"?t("TOQUE!","TAP!","¡TOCA!")
+    :t("Toque para começar","Tap to start","Toca para empezar");
+  $("reflexoUltimo").textContent=t("Último: ","Last: ","Último: ")+(reflexo.ultimo==null?"—":reflexo.ultimo+" ms");
+  $("reflexoRecorde").textContent=t("Recorde neste aparelho: ","Record on this device: ","Récord en este dispositivo: ")+(reflexo.recorde==null?"—":reflexo.recorde+" ms");
+}
+function reflexoReset(){clearTimeout(reflexo.timer);reflexo.timer=null;if(reflexo.estado!=="parado"){reflexo.estado="parado";reflexoRender();}}
+document.addEventListener("visibilitychange",function(){if(document.hidden)reflexoReset();});
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("nav button,.btnVoltar"))reflexoReset();});
+if($("reflexoArea"))$("reflexoArea").addEventListener("click",function(){
+  var st=$("reflexoStatus");
+  if(reflexo.estado==="parado"){
+    reflexo.estado="esperando"; st.textContent=""; reflexoRender();
+    reflexo.timer=setTimeout(function(){
+      reflexo.estado="agora"; reflexo.inicio=performance.now(); reflexoRender();
+    },1200+Math.random()*2800);
+  }else if(reflexo.estado==="esperando"){
+    clearTimeout(reflexo.timer); reflexo.estado="parado";
+    st.textContent=t("😅 Cedo demais! Espere ficar verde e tente de novo.","😅 Too soon! Wait for green and try again.","😅 ¡Demasiado pronto! Espera el verde e inténtalo otra vez.");
+    reflexoRender();
+  }else{
+    var ms=Math.round(performance.now()-reflexo.inicio);
+    if(ms>10000){reflexo.estado="parado";st.textContent=t("⏱️ Demorou demais — toque para tentar de novo.","⏱️ Too slow — tap to try again.","⏱️ Tardó demasiado — toca para intentarlo otra vez.");reflexoRender();return;}
+    reflexo.ultimo=ms; reflexo.estado="parado";
+    var novoRecorde=reflexo.recorde==null||ms<reflexo.recorde;
+    if(novoRecorde){reflexo.recorde=ms;try{localStorage.setItem("voo_reflexoRecorde",JSON.stringify(ms));}catch(e){}}
+    st.textContent=(novoRecorde?"🏆 ":"⚡ ")+ms+" ms — "+(ms<250?t("reflexo de piloto!","pilot reflexes!","¡reflejos de piloto!")
+      :ms<400?t("muito rápido!","very fast!","¡muy rápido!"):t("boa! Tente bater o recorde.","nice! Try to beat the record.","¡bien! Intenta batir el récord."));
+    reflexoRender();
+  }
+});
+
+/* ===== Adivinhe o Número ===== */
+var num={alvo:1+Math.floor(Math.random()*100),tentativas:0,acertou:false,
+  recorde:(function(){try{return JSON.parse(localStorage.getItem("voo_numRecorde")||"null");}catch(e){return null;}})()};
+function numRender(){
+  if(!$("numTentativas"))return;
+  $("numTentativas").textContent=t("Tentativas: ","Attempts: ","Intentos: ")+num.tentativas;
+  $("numRecorde").textContent=t("Recorde: ","Record: ","Récord: ")+(num.recorde==null?"—":num.recorde);
+}
+function numTentar(){
+  var inp=$("numPalpite"), st=$("numStatus"); if(!inp)return;
+  var v=parseInt(inp.value,10);
+  if(num.acertou){st.textContent=t("Você já acertou! Toque em Novo número.","You already got it! Tap New number.","¡Ya acertaste! Toca Nuevo número.");return;}
+  if(!v||v<1||v>100){st.textContent=t("Digite um número de 1 a 100.","Type a number from 1 to 100.","Escribe un número del 1 al 100.");return;}
+  num.tentativas++;
+  if(v===num.alvo){
+    num.acertou=true;
+    if(num.recorde==null||num.tentativas<num.recorde){num.recorde=num.tentativas;try{localStorage.setItem("voo_numRecorde",JSON.stringify(num.recorde));}catch(e){}}
+    st.textContent="🎉 "+t("Acertou em ","Got it in ","Acertaste en ")+num.tentativas+t(" tentativa(s)! O número era "," attempt(s)! The number was "," intento(s). El número era ")+num.alvo+".";
+  }else if(v<num.alvo){
+    st.textContent="⬆️ "+t("Maior que ","Higher than ","Mayor que ")+v+".";
+  }else{
+    st.textContent="⬇️ "+t("Menor que ","Lower than ","Menor que ")+v+".";
+  }
+  inp.value=""; numRender();
+}
+if($("numTentar"))$("numTentar").addEventListener("click",numTentar);
+if($("numPalpite"))$("numPalpite").addEventListener("keydown",function(e){if(e.key==="Enter")numTentar();});
+if($("numNovo"))$("numNovo").addEventListener("click",function(){
+  num.alvo=1+Math.floor(Math.random()*100); num.tentativas=0; num.acertou=false;
+  $("numStatus").textContent=t("Novo número pensado, de 1 a 100. Boa sorte!","New number picked, from 1 to 100. Good luck!","Nuevo número pensado, del 1 al 100. ¡Suerte!");
+  numRender();
+});
+
+/* ===== Gorjeta e Rateio ===== */
+function moeda(v){return v.toLocaleString(idioma==="en"?"en-US":idioma==="es"?"es-ES":"pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function gorjRender(){
+  var res=$("gorjResultado"), det=$("gorjDetalhe"); if(!res)return;
+  var valor=parseFloat(($("gorjValor").value||"").replace(",","."));
+  var pct=parseFloat($("gorjPct").value)||0;
+  var pessoas=Math.max(1,Math.min(50,parseInt($("gorjPessoas").value,10)||1));
+  if(!valor||valor<=0){res.textContent="—";det.textContent=t("Informe o valor da conta para calcular.","Enter the bill amount to calculate.","Ingresa el valor de la cuenta para calcular.");return;}
+  var gorjeta=valor*pct/100, total=valor+gorjeta, porPessoa=total/pessoas;
+  res.textContent=moeda(porPessoa)+" "+t("por pessoa","per person","por persona");
+  det.textContent=t("Conta ","Bill ","Cuenta ")+moeda(valor)+" + "+t("gorjeta ","tip ","propina ")+moeda(gorjeta)+" ("+pct+"%) = "+t("total ","total ","total ")+moeda(total)+" ÷ "+pessoas+" "+t("pessoa(s)","person/people","persona(s)")+".";
+}
+["gorjValor","gorjPct","gorjPessoas"].forEach(function(id){
+  var el=$(id); if(el){el.addEventListener("input",gorjRender);el.addEventListener("change",gorjRender);}
+});
+function renderNovos(){reflexoRender();numRender();gorjRender();}
+aplicar(); renderNovos();
+})();
+</script>
+
 </body>
 </html>
