@@ -513,6 +513,22 @@ section.tela.ativa{animation:telaEntra .28s ease both}
 @media(prefers-color-scheme:dark){.placarMini span{color:#eaf6ff}}
 .numPalpite{display:flex;gap:10px}.numPalpite input{flex:1}.numPalpite .btn{flex:none}
 @media(max-width:420px){.numPalpite{flex-direction:column}.numPalpite .btn{width:100%}}
+
+/* ===== CHECKOUT Pix ou Cartão via Mercado Pago (mesmo estilo do viagem) ===== */
+.pagTabs{display:flex;gap:8px;margin:14px 0 10px}
+.pagTabs button{flex:1;min-height:52px;border:2px solid var(--borda);border-radius:14px;background:var(--cartao);
+ color:var(--texto);font:inherit;font-size:16px;font-weight:900;cursor:pointer;padding:10px 6px}
+.pagTabs button[aria-selected="true"]{border-color:var(--azul);background:var(--ceu);color:var(--azul);
+ box-shadow:0 5px 14px rgba(7,59,110,.14)}
+.pagTabs button:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+.pagSeguro{text-align:center;font-size:12.5px;color:#39566e;margin:8px 0 0}
+.mpBadge{display:inline-flex;align-items:center;gap:8px;margin:10px auto 0;padding:8px 14px;background:#fff;
+ border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#14213D;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.garantiaLinha{text-align:center;font-weight:800;font-size:13.5px;margin:10px 0 0}
+#cardBrick_container{min-height:120px;margin-top:6px}
+.pagCentro{text-align:center}
+@media(prefers-color-scheme:dark){.pagTabs button[aria-selected="true"]{background:#143a59;color:#bfe2f7}
+ .pagSeguro{color:#9ec0d9}}
 </style>
 </head>
 <body data-tela="inicio">
@@ -780,14 +796,18 @@ section.tela.ativa{animation:telaEntra .28s ease both}
     <h2>⭐ Voo Divertido Completo</h2>
     <p class="preco">R$ 19,90 <span class="tag">acesso por 1 ano · 2 aparelhos · sem mensalidade</span></p>
     <p><b>Mais de 100 horas de voo de entretenimento</b> para as crianças, com <b>jogos sempre atualizados</b> durante 1 ano inteiro, sem mensalidade. Venceu? Renove por R$ 19,90 no próximo voo.</p>
-    <form id="formComprar" autocomplete="on">
+    <div id="formComprar">
       <p id="precoCliente" class="aviso" hidden>🎁 <b>Desconto de cliente aplicado:</b> de <s>R$ 19,90</s> por <b>R$ 14,90</b> — obrigado por comprar a autorização!</p>
       <label for="compraEmail">Seu e-mail (será o login da família)</label>
       <input type="email" id="compraEmail" autocomplete="email" inputmode="email" placeholder="voce@email.com" required>
       <label for="compraSenha">Crie a senha da conta (mínimo 6 caracteres)</label>
       <input type="password" id="compraSenha" autocomplete="new-password" minlength="6" placeholder="senha para mãe e pai entrarem" required>
-      <button class="btn sol btnComprarGrande" id="btnComprarPix" type="submit" style="width:100%">Comprar por R$ 19,90 no Pix</button>
-      <p class="contaNota">Pagamento aqui mesmo, sem sair do site: Pix com QR Code ou copia e cola. Assim que pagar, o Completo libera neste aparelho na hora. Garantia de 7 dias.</p>
+      <div class="pagTabs" role="tablist" aria-label="Forma de pagamento">
+        <button type="button" role="tab" id="tabPix" aria-selected="true" aria-controls="painelPix" tabindex="0"><span aria-hidden="true">⚡</span> Pix</button>
+        <button type="button" role="tab" id="tabCartao" aria-selected="false" aria-controls="painelCartao" tabindex="-1"><span aria-hidden="true">💳</span> Cartão</button>
+      </div>
+      <div id="painelPix" role="tabpanel" aria-labelledby="tabPix">
+      <button class="btn sol btnComprarGrande" id="btnComprarPix" type="button" style="width:100%">Comprar por R$ 19,90 no Pix</button>
       <div id="pixBox" hidden style="text-align:center">
         <p><b>Escaneie o QR Code ou copie o código Pix:</b></p>
         <img id="pixQr" alt="QR Code Pix" width="220" height="220" style="max-width:70vw;height:auto;border-radius:12px">
@@ -795,8 +815,18 @@ section.tela.ativa{animation:telaEntra .28s ease both}
         <button class="btn verde" type="button" id="btnCopiarPix" style="width:100%;justify-content:center">Copiar código Pix</button>
         <p class="status" id="pixStatus" aria-live="polite">⏳ Aguardando pagamento… pode deixar esta tela aberta, libera sozinho.</p>
       </div>
+      </div>
+      <div id="painelCartao" role="tabpanel" aria-labelledby="tabCartao" hidden>
+        <p class="contaNota">Cartão de crédito com parcelamento escolhido por você — preencha e-mail e senha acima, depois os dados do cartão aqui embaixo.</p>
+        <div id="cardBrick_container"></div>
+        <p class="status" id="cartaoStatus" aria-live="polite"></p>
+      </div>
+      <p class="contaNota">Pagamento aqui mesmo, sem sair do site: Pix ou Cartão via Mercado Pago. Assim que pagar, o Completo libera neste aparelho na hora.</p>
+      <p class="garantiaLinha">🛡️ Garantia Incondicional — 7 dias para devolver 100% se não gostar ou mudar de ideia</p>
+      <p class="pagSeguro">Pix ou Cartão · Ambiente seguro processado pelo Mercado Pago</p>
+      <p class="pagCentro"><span class="mpBadge"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2ZM12 20C7.589 20 4 16.411 4 12C4 7.589 7.589 4 12 4C16.411 4 20 7.589 20 12C20 16.411 16.411 20 12 20Z" fill="#009EE3"/><path d="M7.5 11.5H10.5V14.5H7.5V11.5Z" fill="white"/><path d="M13.5 11.5H16.5V14.5H13.5V11.5Z" fill="white"/><path d="M7.5 7.5H16.5V10.5H7.5V7.5Z" fill="white"/></svg><b>Compra Protegida</b><span style="color:#64748b;font-size:11px">Mercado Pago</span></span></p>
       <p class="status" id="compraStatus" aria-live="polite"></p>
-    </form>
+    </div>
     <p class="aviso" id="avisoCompraOffline" hidden>Você está sem internet. Conecte-se para comprar ou entrar na conta — depois de baixar, funciona no modo avião.</p>
     <button class="btn claro" type="button" data-ir="conta">👤 Já comprou? Entrar na conta</button>
     <button class="btn verde" type="button" data-ir="voar">✈️ Já entrei — deixar pronto pra voar</button>
@@ -856,7 +886,7 @@ section.tela.ativa{animation:telaEntra .28s ease both}
     <details><summary>Como funciona a renovação?</summary>
       <p>O Completo custa R$ 19,90 por 1 ano de acesso, sem mensalidade e sem cobrança automática escondida: quando vencer, você renova por R$ 19,90 no próximo voo, se quiser. Seu progresso e histórico continuam guardados.</p></details>
     <details><summary>E se eu me arrepender da compra?</summary>
-      <p>Você tem 7 dias corridos após a compra para pedir o reembolso pela plataforma de pagamento (Greenn), conforme o direito de arrependimento. E dá para conhecer antes: a versão grátis já traz jogos e ferramentas para testar.</p></details>
+      <p>Você tem 7 dias corridos após a compra para pedir o reembolso pelo Mercado Pago ou pelo suporte do CartasApp, conforme o direito de arrependimento. E dá para conhecer antes: a versão grátis já traz jogos e ferramentas para testar.</p></details>
     <details><summary>Preciso baixar da loja de aplicativos?</summary>
       <p>Não. O Voo Divertido abre no navegador e você adiciona à tela inicial (passo a passo na tela Pronto pra voar). Ele vira um ícone como qualquer app e funciona offline do mesmo jeito.</p></details>
   </div>
@@ -1209,13 +1239,17 @@ $("formLogin").addEventListener("submit", async (ev)=>{
   async function verificarStatus(pagamentoId,email,senha){
     if(consultando) return; consultando=true;
     try{
-      const r=await apiVoo({acao:"comprar-status",pagamento_id:pagamentoId});
+      const r=await apiVoo({acao:"comprar-status",pagamento_id:pagamentoId,email});
       if(r.status===200&&r.dados.ativado){
         clearInterval(pollTimer);
         try{ sessionStorage.removeItem("vooPixPendente"); }catch(e){}
         $("pixStatus").textContent="✅ Pagamento confirmado! Liberando o Completo neste aparelho…";
         const entrou=senha?await concluirLogin(email,senha):false;
         if(!entrou) $("pixStatus").textContent="✅ Pagamento confirmado e conta liberada! Entre na aba Conta com o e-mail e a senha que você criou.";
+      } else if(r.status===200&&(r.dados.status==="rejected"||r.dados.status==="cancelled")){
+        clearInterval(pollTimer);
+        const msg=(typeof MOTIVOS_CARTAO!=="undefined"&&MOTIVOS_CARTAO[r.dados.statusDetail])||"❌ Pagamento não aprovado. Tente de novo ou pague no Pix.";
+        $("cartaoStatus").textContent=msg; $("pixStatus").textContent=msg;
       }
     }catch(e){} finally{ consultando=false; }
   }
@@ -1237,8 +1271,7 @@ $("formLogin").addEventListener("submit", async (ev)=>{
       iniciarPolling(pend.pagamentoId,pend.email,"");
     }
   }catch(e){}
-  $("formComprar").addEventListener("submit",async(ev)=>{
-    ev.preventDefault();
+  $("btnComprarPix").addEventListener("click",async()=>{
     const email=$("compraEmail").value.trim().toLowerCase(), senha=$("compraSenha").value;
     if(!navigator.onLine){ $("compraStatus").textContent="⚠️ Sem internet agora. Conecte-se para comprar — depois de baixar, funciona no modo avião."; return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||senha.length<6){ $("compraStatus").textContent="❌ Confira o e-mail e crie uma senha de pelo menos 6 caracteres."; return; }
@@ -1260,6 +1293,138 @@ $("formLogin").addEventListener("submit", async (ev)=>{
     }catch(e){ $("compraStatus").textContent="⚠️ Não consegui falar com o servidor agora. Tente de novo com internet."; }
     finally{ if($("pixBox").hidden){ btn.disabled=false; btn.textContent=ehCliente?"Comprar por R$ 14,90 no Pix":"Comprar por R$ 19,90 no Pix"; } }
   });
+
+  // ---- compra interna cartão (Card Payment Brick MP, parcelamento do cliente) ----
+  let brickCartao=null, montandoBrick=false, precoMontado=null;
+  function mostrarAbaPagamento(cartao){
+    $("tabPix").setAttribute("aria-selected",String(!cartao));
+    $("tabCartao").setAttribute("aria-selected",String(!!cartao));
+    $("painelPix").hidden=!!cartao;
+    $("painelCartao").hidden=!cartao;
+    $("tabPix").tabIndex=cartao?-1:0;
+    $("tabCartao").tabIndex=cartao?0:-1;
+    if(cartao) montarBrickCartao();
+  }
+  $("tabPix").addEventListener("click",()=>mostrarAbaPagamento(false));
+  $("tabCartao").addEventListener("click",()=>mostrarAbaPagamento(true));
+  [$("tabPix"),$("tabCartao")].forEach((aba,i,abas)=>{
+    aba.addEventListener("keydown",(ev)=>{
+      if(!["ArrowLeft","ArrowRight","Home","End"].includes(ev.key)) return;
+      ev.preventDefault();
+      const destino=ev.key==="Home"?0:ev.key==="End"?abas.length-1:(i+(ev.key==="ArrowRight"?1:-1)+abas.length)%abas.length;
+      mostrarAbaPagamento(destino===1); abas[destino].focus();
+    });
+  });
+  ["compraEmail","compraSenha"].forEach((id)=>{
+    $(id).addEventListener("keydown",(ev)=>{
+      if(ev.key==="Enter"&&!$("painelPix").hidden){ ev.preventDefault(); $("btnComprarPix").click(); }
+    });
+  });
+  function carregarSdkMP(){
+    if(window.MercadoPago) return Promise.resolve();
+    return new Promise((resolve,reject)=>{
+      const sc=document.createElement("script");
+      sc.src="https://sdk.mercadopago.com/js/v2"; sc.async=true;
+      sc.onload=resolve; sc.onerror=()=>{ sc.remove(); reject(new Error("sdk")); };
+      document.head.appendChild(sc);
+    });
+  }
+  const MOTIVOS_CARTAO={
+    cc_rejected_insufficient_amount:"❌ Saldo/limite insuficiente neste cartão. Tente outro cartão ou pague no Pix.",
+    cc_rejected_bad_filled_card_number:"❌ Confira o número do cartão e tente de novo.",
+    cc_rejected_bad_filled_date:"❌ Confira a data de validade do cartão.",
+    cc_rejected_bad_filled_security_code:"❌ Confira o código de segurança (CVV) do cartão.",
+    cc_rejected_bad_filled_other:"❌ Confira os dados do cartão e tente de novo.",
+    cc_rejected_call_for_authorize:"❌ O banco pediu autorização: ligue para o banco liberando a compra e tente de novo, ou pague no Pix.",
+    cc_rejected_card_disabled:"❌ Este cartão está desabilitado para compras online. Tente outro cartão ou pague no Pix.",
+    cc_rejected_duplicated_payment:"⚠️ Pagamento duplicado detectado pelo Mercado Pago. Se já pagou, entre na aba Conta.",
+    cc_rejected_high_risk:"❌ O Mercado Pago não aprovou por segurança. Tente outro cartão ou pague no Pix.",
+    cc_rejected_max_attempts:"❌ Muitas tentativas neste cartão. Aguarde um pouco ou pague no Pix.",
+    cc_rejected_other_reason:"❌ O banco não aprovou este cartão. Tente outro cartão ou pague no Pix."
+  };
+  async function montarBrickCartao(){
+    if(brickCartao||montandoBrick) return;
+    if(!navigator.onLine){ $("cartaoStatus").textContent="⚠️ Sem internet agora. Conecte-se para pagar no cartão — depois de baixar, funciona no modo avião."; return; }
+    montandoBrick=true;
+    $("cartaoStatus").textContent="⏳ Carregando pagamento seguro do Mercado Pago…";
+    try{
+      const [cfgResp,precoResp]=await Promise.all([
+        fetch("/api/get-mp-config").then(r=>r.json()),
+        apiVoo({acao:"preco-compra",pedido_autorizacao:ehCliente?pedidoCliente:""})
+      ]);
+      if(!cfgResp||!cfgResp.public_key) throw new Error("config");
+      if(precoResp.status!==200||![19.90,14.90].includes(Number(precoResp.dados&&precoResp.dados.preco))) throw new Error("preco");
+      const preco=Number(precoResp.dados.preco); precoMontado=preco;
+      await carregarSdkMP();
+      const idiomaSalvo=(function(){try{return localStorage.getItem("voo_idioma")||"pt";}catch(e){return "pt";}})();
+      const mp=new window.MercadoPago(cfgResp.public_key,{locale:idiomaSalvo==="en"?"en-US":idiomaSalvo==="es"?"es-ES":"pt-BR"});
+      const bricks=mp.bricks();
+      $("cardBrick_container").innerHTML="";
+      brickCartao=await bricks.create("cardPayment","cardBrick_container",{
+        initialization:{amount:preco,payer:{email:$("compraEmail").value.trim().toLowerCase()||undefined}},
+        customization:{
+          paymentMethods:{maxInstallments:12,types:{excluded:["debit_card"]}},
+          visual:{style:{theme:window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"default"}}
+        },
+        callbacks:{
+          onReady:()=>{ $("cartaoStatus").textContent=""; },
+          onSubmit:(formData)=>new Promise(async(resolve,reject)=>{
+            const email=$("compraEmail").value.trim().toLowerCase(), senha=$("compraSenha").value;
+            if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||senha.length<6){
+              $("cartaoStatus").textContent=""; $("compraStatus").textContent="❌ Antes do cartão: confira o e-mail e crie uma senha de pelo menos 6 caracteres, lá em cima.";
+              $("compraEmail").scrollIntoView({behavior:"smooth",block:"center"});
+              reject(); return;
+            }
+            clearInterval(pollTimer);
+            $("cartaoStatus").textContent="⏳ Processando pagamento no Mercado Pago…";
+            try{
+              const {status,dados}=await apiVoo({acao:"comprar-cartao",email,senha,
+                pedido_autorizacao:ehCliente?pedidoCliente:"",
+                token:formData.token,payment_method_id:formData.payment_method_id,
+                issuer_id:formData.issuer_id||"",installments:formData.installments,
+                valor_exibido:precoMontado,device_id:window.MP_DEVICE_SESSION_ID||"",
+                payer:formData.payer||{}});
+              if(status===409&&dados.erro==="PRECO_MUDOU"){
+                $("cartaoStatus").textContent="⚠️ O preço mudou para R$ "+Number(dados.preco).toFixed(2).replace(".",",")+" (desconto já usado). Confira e pague de novo pelo valor certo.";
+                try{ if(brickCartao&&brickCartao.unmount) await brickCartao.unmount(); }catch(e){}
+                brickCartao=null; precoMontado=null; montarBrickCartao();
+                reject(); return;
+              }
+              if(status===409){ $("cartaoStatus").textContent=""; $("compraStatus").textContent="⚠️ Este e-mail já tem conta com outra senha. Use a mesma senha da conta para renovar, ou entre na aba Conta."; $("compraEmail").scrollIntoView({behavior:"smooth",block:"center"}); reject(); return; }
+              if(status===429){ $("cartaoStatus").textContent="⚠️ Muitas tentativas. Aguarde alguns minutos e tente de novo."; reject(); return; }
+              if(status!==200||!dados.pagamentoId){ $("cartaoStatus").textContent="⚠️ Não consegui processar o cartão agora. Tente de novo ou pague no Pix."; reject(); return; }
+              if(dados.ativado){
+                try{ if(brickCartao&&brickCartao.unmount) await brickCartao.unmount(); }catch(e){}
+                brickCartao=null;
+                $("cartaoStatus").textContent="✅ Pagamento aprovado! Liberando o Completo neste aparelho…";
+                const entrou=await concluirLogin(email,senha);
+                if(!entrou) $("cartaoStatus").textContent="✅ Pagamento aprovado e conta liberada! Entre na aba Conta com o e-mail e a senha que você criou.";
+                resolve(); return;
+              }
+              if(dados.status==="in_process"||dados.status==="pending"||dados.status==="approved"){
+                try{ if(brickCartao&&brickCartao.unmount) await brickCartao.unmount(); }catch(e){}
+                brickCartao=null;
+                $("cartaoStatus").textContent="⏳ Pagamento em análise pelo Mercado Pago… pode deixar esta tela aberta, libera sozinho.";
+                iniciarPolling(dados.pagamentoId,email,senha);
+                resolve(); return;
+              }
+              $("cartaoStatus").textContent=MOTIVOS_CARTAO[dados.statusDetail]||"❌ Pagamento não aprovado. Confira os dados, tente outro cartão ou pague no Pix.";
+              reject();
+            }catch(e){
+              $("cartaoStatus").textContent="⚠️ Não consegui falar com o servidor agora. Tente de novo com internet.";
+              reject();
+            }
+          }),
+          onError:(erro)=>{
+            console.warn("[voo] brick cartão",erro);
+            if(!$("cartaoStatus").textContent) $("cartaoStatus").textContent="⚠️ Confira os dados do cartão destacados acima.";
+          }
+        }
+      });
+    }catch(e){
+      $("cartaoStatus").textContent="⚠️ Não consegui carregar o pagamento no cartão agora. Tente de novo em instantes ou pague no Pix.";
+    }finally{ montandoBrick=false; }
+  }
 })();
 
 $("btnOlhoSenha").addEventListener("click",()=>{
@@ -1306,7 +1471,7 @@ $("btnBaixarTudo").addEventListener("click", async ()=>{
       await Promise.race([navigator.serviceWorker.ready,
         new Promise(r=>setTimeout(r,3000))]);
     }
-    const cache=await caches.open("voo-divertido-v17"); // manter igual ao CACHE do sw.js
+    const cache=await caches.open("voo-divertido-v18"); // manter igual ao CACHE do sw.js
     let ok=0;
     for(const arq of ARQUIVOS_APP){
       try{
@@ -3044,6 +3209,13 @@ var D={
 "⭐ Voo Divertido Completo":["⭐ Voo Divertido Full Version","⭐ Voo Divertido Completo"],
 "acesso por 1 ano · 2 aparelhos · sem mensalidade":["1-year access · 2 devices · no monthly fee","acceso por 1 año · 2 dispositivos · sin mensualidad"],
 "Comprar por R$ 19,90":["Buy for R$ 19.90","Comprar por R$ 19,90"],
+"Pix":["Pix","Pix"],"Cartão":["Card","Tarjeta"],
+"Cartão de crédito com parcelamento escolhido por você — preencha e-mail e senha acima, depois os dados do cartão aqui embaixo.":["Credit card with installments chosen by you — fill in e-mail and password above, then the card details below.","Tarjeta de crédito con cuotas elegidas por ti — completa e-mail y contraseña arriba y luego los datos de la tarjeta."],
+"Pagamento aqui mesmo, sem sair do site: Pix ou Cartão via Mercado Pago. Assim que pagar, o Completo libera neste aparelho na hora.":["Pay right here, without leaving the site: Pix or Card via Mercado Pago. As soon as you pay, the Full version unlocks on this device.","Paga aquí mismo, sin salir del sitio: Pix o Tarjeta vía Mercado Pago. Al pagar, el Completo se libera en este dispositivo."],
+"🛡️ Garantia Incondicional — 7 dias para devolver 100% se não gostar ou mudar de ideia":["🛡️ Unconditional guarantee — 7 days for a 100% refund if you don't like it or change your mind","🛡️ Garantía incondicional — 7 días para devolver el 100% si no te gusta o cambias de idea"],
+"Pix ou Cartão · Ambiente seguro processado pelo Mercado Pago":["Pix or Card · Secure environment processed by Mercado Pago","Pix o Tarjeta · Ambiente seguro procesado por Mercado Pago"],
+"Compra Protegida":["Protected Purchase","Compra Protegida"],
+
 "👤 Já comprou? Entrar na conta":["👤 Already bought it? Sign in","👤 ¿Ya lo compraste? Entrar en la cuenta"],
 "✈️ Já entrei — deixar pronto pra voar":["✈️ I'm signed in — get ready to fly","✈️ Ya entré — dejar listo para volar"],
 "Você está sem internet. Conecte-se para comprar ou entrar na conta — depois de baixar, funciona no modo avião.":["You're offline. Connect to buy or sign in — after downloading, it works in airplane mode.","Estás sin internet. Conéctate para comprar o entrar — después de descargar, funciona en modo avión."],
@@ -3139,7 +3311,7 @@ function traduzirTexto(no){
   var bruto=no.nodeValue, chave=bruto.trim(); if(!chave)return;
   var pai=no.parentNode; if(!pai)return;
   var tag=pai.nodeName; if(tag==="SCRIPT"||tag==="STYLE")return;
-  if(pai.closest&&pai.closest(".seletorIdioma"))return;
+  if(pai.closest&&(pai.closest(".seletorIdioma")||pai.closest("#cardBrick_container")))return;
   var espacoIni=bruto.match(/^\s*/)[0], espacoFim=bruto.match(/\s*$/)[0];
   if(idioma==="pt"){
     var orig=originais.get(no);
@@ -3154,6 +3326,7 @@ function traduzirTexto(no){
   }
 }
 function traduzirAtributos(el){
+  if(el.closest&&el.closest("#cardBrick_container"))return;
   ["placeholder","aria-label","title"].forEach(function(attr){
     var v=el.getAttribute&&el.getAttribute(attr); if(!v)return;
     var chave=v.trim(); if(!chave)return;
