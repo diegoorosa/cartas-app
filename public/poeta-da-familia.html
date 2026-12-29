@@ -1,9 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poeta da Família — Cartão de carinho por R$ 9,90</title>
-<link rel="canonical" href="https://www.cartasapp.com.br/poeta-da-familia.html">
-<meta property="og:title" content="Poeta da Família — Cartão de carinho por R$ 9,90">
-<meta property="og:description" content="Cartão emoldurado com nome de quem você ama, pronto no WhatsApp. Simples, sem complicação.">
-<meta property="og:type" content="website">
 <meta name="description" content="Cartão emoldurado com nome do neto, filho ou pessoa querida. Simples: preencha, pague no Pix e receba no WhatsApp.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#fff8ee;color:#3b2f2f;font-size:22px;line-height:1.5}
@@ -17,24 +13,21 @@ button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;b
 .passos{background:#fff;border-radius:18px;padding:10px 28px}.aviso{font-size:18px;color:#666;text-align:center}
 </style></head><body><main>
 <h1>💌 Poeta da Família</h1>
-<p class="sub">Um cartão bonito, com o nome de quem você ama,<br>pronto para enviar pelo WhatsApp.</p>
+<p class="sub">Tem alguém que você ama e não sabe como dizer?<br>A gente escreve por você, num cartão lindo.</p>
 <p class="preco">Só R$ 9,90 no Pix</p>
-<div class="passos"><p><b>1.</b> Preencha aqui embaixo (é rapidinho)</p><p><b>2.</b> Veja como fica o cartão</p><p><b>3.</b> Toque no botão verde e receba no WhatsApp</p></div>
+<p class="sub"><b>Só 3 coisinhas:</b> o nome, o tipo de frase e sua assinatura.</p>
 
 <label for="nome">Nome da criança ou pessoa querida</label>
 <input id="nome" placeholder="Ex.: Alice" maxlength="40">
 <label for="tipo">Tipo de frase</label>
 <select id="tipo"><option value="aniversario">🎂 Aniversário</option><option value="carinho">💗 Carinho / saudade</option><option value="bencao">🙏 Bênção / oração</option><option value="orgulho">🌟 Orgulho / parabéns</option></select>
-<label for="lembranca">Uma lembrança ou momento especial (se quiser)</label>
-<textarea id="lembranca" rows="3" maxlength="180" placeholder="Ex.: quando a gente fazia bolo juntos no domingo"></textarea>
-<label for="parentesco">Você é o quê dela?</label>
-<select id="parentesco"><option>Vovó</option><option>Vovô</option><option>Mamãe</option><option>Papai</option><option>Titia</option><option>Titio</option><option>Madrinha</option><option>Padrinho</option></select>
-<label for="assinatura">Seu nome (para assinar)</label>
-<input id="assinatura" placeholder="Ex.: Maria" maxlength="40">
+<details style="margin-top:26px"><summary style="font-weight:bold;cursor:pointer">Quer contar uma lembrança? (só se quiser)</summary><textarea id="lembranca" rows="3" maxlength="180" placeholder="Ex.: quando a gente fazia bolo juntos no domingo" style="margin-top:10px"></textarea></details>
+<label for="assinatura">Como você quer assinar?</label>
+<input id="assinatura" placeholder="Ex.: Vovó Maria" maxlength="40">
 
 <div class="card" aria-live="polite"><h2 id="cTitulo">Feliz aniversário, Alice!</h2><p id="cTexto"></p><p class="assina" id="cAssina"></p><p style="font-size:18px;color:#92400e">Poeta da Família</p></div>
 
-<button id="pedir">💬 Quero meu cartão — R$ 9,90 no Pix</button>
+<button id="pedir">💬 Quero esse cartão — R$ 9,90 no Pix</button>
 <p class="aviso">Produto digital. Você recebe a imagem pronta no WhatsApp para salvar e enviar. Confira os nomes antes de pedir. 1 ajuste de nome/texto incluso.</p>
 
 <h2 style="text-align:center;color:#92400e">Veja exemplos</h2>
@@ -57,10 +50,10 @@ function montar(){
  let texto=m.x; const lem=$('lembranca').value.trim();
  if(lem) texto+=` Nunca esqueço ${lem}.`;
  $('cTitulo').textContent=m.t; $('cTexto').textContent=texto;
- $('cAssina').textContent=`Com todo meu amor, ${$('parentesco').value}${$('assinatura').value.trim()?' '+$('assinatura').value.trim():''}`;
+ $('cAssina').textContent='Com todo meu amor, '+($('assinatura').value.trim()||'Vovó Maria');
  return {nome,texto,titulo:m.t};
 }
-['nome','tipo','lembranca','parentesco','assinatura'].forEach(id=>$(id).addEventListener('input',montar)); montar();
+['nome','tipo','lembranca','assinatura'].forEach(id=>$(id).addEventListener('input',montar)); montar();
 $('pedir').onclick=()=>{const c=montar();
  const msg=`Olá! Quero um cartão do Poeta da Família (R$ 9,90 no Pix).\n\nPara: ${c.nome}\nTipo: ${$('tipo').selectedOptions[0].text}\nLembrança: ${$('lembranca').value.trim()||'—'}\nAssinatura: ${$('cAssina').textContent}\n\nTexto sugerido:\n${c.titulo}\n${c.texto}`;
  window.open('https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg),'_blank');};
