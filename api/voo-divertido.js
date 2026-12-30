@@ -552,7 +552,7 @@ async function acaoPoeta(corpo, event, email) {
       console.error('[poeta] Pix MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
       return resp(502, { erro: 'PAGAMENTO' });
     }
-    return resp(200, { ok: true, preco: PRECO_POETA, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code });
+    return resp(200, { ok: true, preco: PRECO_POETA, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code, expiraEm: Date.now() + 30 * 60 * 1000 });
   }
   if (corpo.acao === 'poeta-status') {
     const id = String(corpo.pagamento_id || '');
@@ -565,7 +565,7 @@ async function acaoPoeta(corpo, event, email) {
       || Math.round(Number(r.dados.transaction_amount) * 100) !== Math.round(PRECO_POETA * 100)) {
       return resp(404, { erro: 'PAGAMENTO' });
     }
-    if (r.dados.status !== 'approved') return resp(200, { ok: true, status: r.dados.status });
+    if (r.dados.status !== 'approved') { const exp = r.dados.date_of_expiration ? Date.parse(r.dados.date_of_expiration) : 0; return resp(200, { ok: true, status: r.dados.status, expirado: !!(exp && exp < Date.now() && r.dados.status === 'pending'), expiraEm: exp || null }); }
     // Pago: gera o texto final (limite por pagamento p/ não virar gerador grátis).
     if (poetaLimite(chaveTentativa(event, 'poeta-texto', id), 6)) return resp(429, { erro: 'TENTATIVAS' });
     const d = {
