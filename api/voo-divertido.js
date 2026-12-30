@@ -445,6 +445,141 @@ async function descontoClienteValido(db, corpo) {
   return !(usados || []).some(p => String(p.pedido_id).startsWith('mp-'));
 }
 
+// ---- Poeta da Família (cartão R$ 9,90, automático, sem atendimento manual) ----
+// Piggyback nesta função: o plano tem teto de 12 Serverless Functions e já
+// estamos nele — NÃO criar api/ nova. Sem tabela nova: os dados do cartão
+// viajam no metadata do pagamento MP e o texto final SÓ é gerado depois do
+// Pix aprovado (anti-spam: ninguém gera texto de graça; 1 pagamento = 1
+// cartão). Página: public/poeta-da-familia.html (download na própria página).
+const PRECO_POETA = 9.90;
+const POETA_TIPOS = { aniversario: 'aniversário', carinho: 'carinho/saudade', bencao: 'bênção/oração', orgulho: 'orgulho/parabéns' };
+function poetaLimpar(v, max) {
+  return String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+function poetaLimite(chave, max) {
+  const reg = tentativas.get(chave);
+  if (reg && reg.ate > Date.now() && reg.n >= max) return true;
+  registrarFalha(chave);
+  return false;
+}
+function poetaTextoModelo(d) {
+  const modelos = {
+    aniversario: { t: 'Feliz aniversário, ' + d.nome + '!', a: 'Que seu novo ano venha com saúde, alegria e muitos abraços apertados.', f: 'Você é um presente na nossa família.' },
+    carinho: { t: 'Para você, ' + d.nome, a: 'Mesmo de longe, meu coração está sempre pertinho do seu.', f: 'Penso em você com muito carinho, todos os dias.' },
+    bencao: { t: 'Uma bênção para você, ' + d.nome, a: 'Que Deus guarde seus passos, ilumine seus dias e encha sua casa de paz e saúde.', f: 'Você está sempre nas minhas orações.' },
+    orgulho: { t: 'Tenho orgulho de você, ' + d.nome + '!', a: 'Ver você crescer e conquistar suas coisas enche meu coração de alegria.', f: 'Continue assim, você vai longe!' },
+  };
+  const m = modelos[d.tipo] || modelos.carinho;
+  let meio = '';
+  const lem = d.lembranca.replace(/[.\s]+$/, '');
+  if (lem) {
+    if (/^quando\b/i.test(lem)) meio = 'Nunca esqueço de ' + lem.charAt(0).toLowerCase() + lem.slice(1) + '.';
+    else if (/^(de|do|da|dos|das)\b/i.test(lem)) meio = 'Nunca esqueço ' + lem + '.';
+    else meio = 'Guardo com carinho esta lembrança: ' + lem.charAt(0).toLowerCase() + lem.slice(1) + '.';
+  }
+  return { titulo: m.t, texto: [m.a, meio, m.f].filter(Boolean).join(' ') };
+}
+async function poetaTextoFinal(d) {
+  const chave = process.env.GEMINI_API_KEY || '';
+  if (chave) {
+    try {
+      const modelo = String(process.env.GEMINI_MODELS || 'gemini-2.0-flash').split(',')[0].trim() || 'gemini-2.0-flash';
+      const prompt = 'Escreva o texto de um cartão de família em português brasileiro, simples e emocionante, na voz de quem assina ("' + d.assinatura + '") para "' + d.nome + '". Ocasião: ' + POETA_TIPOS[d.tipo] + '.'
+        + (d.lembranca ? ' A pessoa contou este momento especial: "' + d.lembranca + '". Teça essa lembrança NO MEIO do texto, com naturalidade, sem inventar detalhes novos.' : '')
+        + ' Regras: no máximo 55 palavras no texto; linguagem simples, como uma avó ou um avô falando com carinho; não use a palavra "IA" nem fale de tecnologia; não inclua a assinatura no texto. Responda SOMENTE um JSON válido: {"titulo":"...","texto":"..."} — título curto com o nome da pessoa.';
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelo) + ':generateContent', {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 300, responseMimeType: 'application/json' },
+        }),
+      });
+      clearTimeout(timer);
+      if (r.ok) {
+        const dados = await r.json().catch(() => null);
+        const bruto = dados && dados.candidates && dados.candidates[0] && dados.candidates[0].content
+          && dados.candidates[0].content.parts && dados.candidates[0].content.parts.map(p => p.text || '').join('');
+        const obj = JSON.parse(String(bruto || '').replace(/^```(?:json)?|```$/g, '').trim());
+        const titulo = poetaLimpar(obj.titulo, 70);
+        const texto = poetaLimpar(obj.texto, 420);
+        if (titulo && texto && texto.length >= 30) return { titulo, texto };
+      } else {
+        console.error('[poeta] geração de texto falhou:', r.status);
+      }
+    } catch (err) {
+      console.error('[poeta] geração de texto falhou:', err && err.message);
+    }
+  }
+  return poetaTextoModelo(d); // reserva: cartão sai mesmo se a geração falhar
+}
+async function acaoPoeta(corpo, event, email) {
+  // Webhook MP do Poeta cai no ack genérico do handler (ref poeta-); a página consulta o status.
+  if (corpo.acao === 'poeta-pix') {
+    // Anti-spam: campo-armadilha invisível + tempo mínimo de preenchimento +
+    // limite de cobranças por IP/e-mail. Captcha visual espantaria o público.
+    if (poetaLimpar(corpo.site, 50)) return resp(400, { erro: 'DADOS' });
+    if (!(Number(corpo.tempo_ms) >= 2500)) return resp(400, { erro: 'DADOS' });
+    const d = {
+      nome: poetaLimpar(corpo.nome, 40),
+      tipo: POETA_TIPOS[corpo.tipo] ? corpo.tipo : '',
+      lembranca: poetaLimpar(corpo.lembranca, 180),
+      assinatura: poetaLimpar(corpo.assinatura, 40),
+    };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !d.nome || !d.tipo || !d.assinatura) return resp(400, { erro: 'DADOS' });
+    if (poetaLimite(chaveTentativa(event, 'poeta-pix', email), 5)) return resp(429, { erro: 'TENTATIVAS' });
+    if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+    const ref = 'poeta-' + crypto.randomUUID();
+    const r = await mpFetch('/v1/payments', {
+      method: 'POST',
+      headers: { 'X-Idempotency-Key': ref },
+      body: JSON.stringify({
+        transaction_amount: PRECO_POETA,
+        description: 'Poeta da Família — cartão de carinho',
+        payment_method_id: 'pix',
+        payer: { email },
+        external_reference: ref,
+        notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+        metadata: { poeta_email: email, poeta_nome: d.nome, poeta_tipo: d.tipo, poeta_lembranca: d.lembranca, poeta_assinatura: d.assinatura },
+        date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
+      }),
+    });
+    const tx = r && r.dados && r.dados.point_of_interaction && r.dados.point_of_interaction.transaction_data;
+    if (!r || !r.ok || !tx || !tx.qr_code) {
+      console.error('[poeta] Pix MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+      return resp(502, { erro: 'PAGAMENTO' });
+    }
+    return resp(200, { ok: true, preco: PRECO_POETA, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code });
+  }
+  if (corpo.acao === 'poeta-status') {
+    const id = String(corpo.pagamento_id || '');
+    if (!/^\d+$/.test(id) || !email) return resp(400, { erro: 'DADOS' });
+    if (poetaLimite(chaveTentativa(event, 'poeta-status', email), 60)) return resp(429, { erro: 'TENTATIVAS' });
+    const r = await mpFetch('/v1/payments/' + id, { method: 'GET' });
+    const md = (r && r.dados && r.dados.metadata) || {};
+    if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('poeta-')
+      || String(md.poeta_email || '').toLowerCase() !== email
+      || Math.round(Number(r.dados.transaction_amount) * 100) !== Math.round(PRECO_POETA * 100)) {
+      return resp(404, { erro: 'PAGAMENTO' });
+    }
+    if (r.dados.status !== 'approved') return resp(200, { ok: true, status: r.dados.status });
+    // Pago: gera o texto final (limite por pagamento p/ não virar gerador grátis).
+    if (poetaLimite(chaveTentativa(event, 'poeta-texto', id), 6)) return resp(429, { erro: 'TENTATIVAS' });
+    const d = {
+      nome: poetaLimpar(md.poeta_nome, 40) || 'você',
+      tipo: POETA_TIPOS[md.poeta_tipo] ? md.poeta_tipo : 'carinho',
+      lembranca: poetaLimpar(md.poeta_lembranca, 180),
+      assinatura: poetaLimpar(md.poeta_assinatura, 40),
+    };
+    const cartao = await poetaTextoFinal(d);
+    return resp(200, { ok: true, status: 'approved', cartao: { titulo: cartao.titulo, texto: cartao.texto, assinatura: d.assinatura } });
+  }
+  return null;
+}
+
 async function handler(event) {
   if (event.httpMethod !== 'POST') return resp(405, { erro: 'METODO' });
   let corpo = {};
@@ -455,6 +590,8 @@ async function handler(event) {
   try {
     // ---- painel admin (antes do bloqueio de config: ele mostra o que falta) ----
     if (corpo.acao === 'admin') return await acaoAdmin(corpo, event, db);
+    // Poeta da Família: automático e sem banco (antes do bloqueio de config).
+    if (corpo.acao === 'poeta-pix' || corpo.acao === 'poeta-status') return await acaoPoeta(corpo, event, email);
     if (!db) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     // ---- webhook da vitrine (Hotmart/Kiwify/Greenn via ponte com segredo) ----
     // Idempotente e sem travar o comprador, SEM SQL novo:

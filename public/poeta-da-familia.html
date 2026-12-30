@@ -1,50 +1,81 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poeta da Família — Cartão de carinho por R$ 9,90</title>
-<meta name="description" content="Cartão emoldurado com nome do neto, filho ou pessoa querida. Simples: preencha, pague no Pix e receba no WhatsApp.">
+<meta name="description" content="Cartão emoldurado com o nome do neto, filho ou pessoa querida. Preencha, pague no Pix e o cartão aparece aqui na hora, pronto pra salvar e enviar.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#fff8ee;color:#3b2f2f;font-size:22px;line-height:1.5}
 main{max-width:760px;margin:auto;padding:24px 18px 60px}h1{font-size:42px;line-height:1.15;color:#92400e;text-align:center}
 .sub{text-align:center;font-size:25px}.preco{text-align:center;font-size:34px;font-weight:bold;color:#166534}
 label{display:block;font-weight:bold;margin:26px 0 8px}input,select,textarea{width:100%;font-size:24px;padding:16px;border:2px solid #b45309;border-radius:14px;background:#fff}
 button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;border:0;border-radius:16px;background:#16a34a;color:#fff;cursor:pointer}
-.card{position:relative;overflow:hidden;margin:34px auto 0;max-width:560px;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:6px double #92400e;border-radius:24px;padding:36px 34px;text-align:center}
+button:disabled{background:#9ca3af;cursor:wait}
+button.secundario{background:#92400e}
+.card{position:relative;overflow:hidden;margin:34px auto 0;max-width:560px;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:6px double #92400e;border-radius:24px;padding:64px 34px 36px;text-align:center}
 .card h2{color:#92400e;font-size:36px;margin:0 0 10px}.card p{font-size:25px;margin:8px 0}.assina{color:#92400e;font-style:italic}
 .marca{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:64px;font-weight:bold;letter-spacing:6px;color:rgba(146,64,14,.14);transform:rotate(-24deg)}
-.passos ol{margin:8px 0;padding-left:26px}.passos li{margin:8px 0}
+.passos{background:#fff;border-radius:18px;padding:10px 28px}.passos ol{margin:8px 0;padding-left:26px}.passos li{margin:8px 0}
 .exemplos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
 .mini{position:relative;overflow:hidden;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:5px double #92400e;border-radius:20px;padding:58px 18px 22px;text-align:center}
 .mini h3{color:#92400e;font-size:23px;margin:0 0 8px}.mini p{font-size:17px;margin:5px 0}
 .exemplo-titulo{text-align:center;font-size:30px;font-weight:bold;color:#92400e;margin:36px 0 0}
 .selo-exemplo{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#92400e;color:#fff;font-family:Arial,sans-serif;font-size:20px;font-weight:bold;letter-spacing:3px;padding:7px 22px;border-radius:999px;z-index:2;white-space:nowrap}
-.card{padding-top:64px}
-.passos{background:#fff;border-radius:18px;padding:10px 28px}.aviso{font-size:18px;color:#666;text-align:center}
+.aviso{font-size:18px;color:#666;text-align:center}
+.painel{background:#fff;border:3px solid #166534;border-radius:18px;padding:24px;margin-top:34px;text-align:center}
+.painel h2{color:#166534;margin:0 0 8px;font-size:32px}
+.painel img.qr{width:min(300px,80vw);height:auto;margin:10px auto;display:block}
+.copia{width:100%;font-size:16px;padding:14px;border:2px dashed #166534;border-radius:12px;background:#f0fdf4;word-break:break-all}
+.aguardando{font-size:24px;font-weight:bold;color:#92400e}
+canvas#cartaoFinal{width:min(560px,100%);height:auto;border-radius:24px;box-shadow:0 8px 30px rgba(146,64,14,.25);margin:10px auto;display:block}
+.oculto{display:none}
+.armadilha{position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden}
 </style></head><body><main>
 <h1>💌 Poeta da Família</h1>
 <p class="sub">Tem alguém que você ama e não sabe como dizer?<br>A gente escreve por você, num cartão lindo.</p>
 <p class="preco">Só R$ 9,90 no Pix</p>
-<p class="sub"><b>Só 3 coisinhas:</b> o nome, o tipo de frase e sua assinatura.</p>
+<p class="sub"><b>Só 3 coisinhas:</b> o nome, o tipo de frase e sua assinatura.<br>Pagou, o cartão aparece aqui na hora. 💌</p>
 
+<div id="formulario">
 <label for="nome">Nome da criança ou pessoa querida</label>
-<input id="nome" placeholder="Ex.: Alice" maxlength="40">
+<input id="nome" placeholder="Ex.: Alice" maxlength="40" autocomplete="off">
 <label for="tipo">Tipo de frase</label>
 <select id="tipo"><option value="aniversario">🎂 Aniversário</option><option value="carinho">💗 Carinho / saudade</option><option value="bencao">🙏 Bênção / oração</option><option value="orgulho">🌟 Orgulho / parabéns</option></select>
 <details style="margin-top:26px"><summary style="font-weight:bold;cursor:pointer">💭 Tem um momento especial que você nunca esquece? (só se quiser)</summary><textarea id="lembranca" rows="3" maxlength="180" placeholder="Ex.: quando a gente fazia bolo juntas no domingo" style="margin-top:10px"></textarea><p style="font-size:19px;color:#666;margin:6px 0 0">A gente coloca essa lembrança dentro do texto do cartão, com carinho — é o que deixa o cartão só de vocês.</p></details>
 <label for="assinatura">Como você quer assinar?</label>
-<input id="assinatura" placeholder="Ex.: Vovó Maria" maxlength="40">
+<input id="assinatura" placeholder="Ex.: Vovó Maria" maxlength="40" autocomplete="off">
+<label for="email">Seu e-mail (só para o recibo do Pix)</label>
+<input id="email" type="email" placeholder="Ex.: maria@email.com" maxlength="80" autocomplete="email">
+<div class="armadilha" aria-hidden="true"><label>Não preencha este campo<input id="site" tabindex="-1" autocomplete="off"></label></div>
 
 <p class="exemplo-titulo">👀 EXEMPLO — veja como fica</p>
 <div class="card" aria-live="polite"><div class="selo-exemplo">★ EXEMPLO ★</div><div class="marca">EXEMPLO</div><h2 id="cTitulo">Feliz aniversário, Alice!</h2><p id="cTexto"></p><p class="assina" id="cAssina"></p><p style="font-size:18px;color:#92400e">Poeta da Família</p></div>
-<p class="aviso"><b>Este cartão aqui em cima é só um EXEMPLO</b> pra você ver como fica: quadradinho, emoldurado, pronto pra enviar no WhatsApp. Ele muda conforme você digita, mas <b>ainda não é o seu cartão de verdade</b> — a palavra EXEMPLO some no cartão final.</p>
+<p class="aviso"><b>Este cartão aqui em cima é só um EXEMPLO</b> pra você ver como fica: quadradinho, emoldurado, pronto pra enviar. A palavra EXEMPLO some no seu cartão de verdade.</p>
 
 <div class="passos"><p style="text-align:center;font-weight:bold;color:#92400e;margin:14px 0 4px">Como funciona — bem simples</p><ol>
-<li><b>Você pede</b> no botão verde aqui embaixo (abre o WhatsApp com tudo preenchido).</li>
-<li><b>Só depois do pedido no WhatsApp</b> a gente escreve o texto de verdade, com a sua lembrança, e manda <b>1 prévia</b> pra você ver. Só paga se gostar.</li>
-<li>Se quiser mudar alguma coisinha, tem <b>1 ajuste incluso</b>. Depois, <b>Pix de R$ 9,90</b> e o cartão final, sem marca, chega no seu WhatsApp pra salvar e enviar. 💌</li>
-</ol>
-<p style="font-size:19px;color:#555;margin:10px 0 16px">✋ <b>Digitando aqui na página, nada é gerado de verdade</b> — é só o exemplo mudando na sua tela. O cartão de verdade só é feito <b>1 vez, depois que você pede no WhatsApp</b> (com 1 ajuste se precisar). É assim pra ninguém ficar pedindo cartão sem parar e travar o atendimento de quem quer de verdade.</p></div>
+<li><b>Preencha</b> as 3 coisinhas aqui em cima.</li>
+<li><b>Pague R$ 9,90 no Pix</b> aqui mesmo, sem sair da página.</li>
+<li><b>Seu cartão aparece aqui na hora</b>, prontinho pra salvar no celular e enviar pra quem você ama. 💌</li>
+</ol></div>
 
-<button id="pedir">💬 Quero ver a prévia do meu cartão</button>
-<p class="aviso">Produto digital, R$ 9,90 no Pix depois da prévia aprovada. Confira os nomes antes de pedir. 1 ajuste de nome/texto incluso.</p>
+<button id="pagar">💚 Pagar R$ 9,90 no Pix e receber meu cartão</button>
+<p class="aviso" id="erro" role="alert"></p>
+<p class="aviso">Produto digital, entregue aqui na página logo após o Pix. Confira os nomes antes de pagar.</p>
+</div>
+
+<div id="painelPix" class="painel oculto">
+<h2>Pague com Pix 💚</h2>
+<p>Aponte a câmera do celular para o código<br>ou copie o código aqui embaixo e cole no aplicativo do seu banco.</p>
+<img class="qr oculto" id="qrImg" alt="Código Pix para pagar R$ 9,90">
+<div class="copia" id="copiaCola"></div>
+<button id="copiar" class="secundario">📋 Copiar código Pix</button>
+<p class="aguardando" id="aguardando">⏳ Esperando o pagamento…<br><span style="font-size:19px;font-weight:normal">Assim que o Pix cair, seu cartão aparece aqui sozinho. Não feche esta página.</span></p>
+</div>
+
+<div id="painelCartao" class="painel oculto">
+<h2>🎉 Seu cartão está pronto!</h2>
+<canvas id="cartaoFinal" width="1080" height="1080"></canvas>
+<button id="salvar">⬇️ Salvar o cartão no celular</button>
+<button id="enviar" class="secundario">💬 Enviar para quem eu amo</button>
+<p class="aviso">Salve a imagem e envie pelo WhatsApp, ou toque em “Enviar” e escolha a pessoa.</p>
+</div>
 
 <h2 style="text-align:center;color:#92400e">Mais exemplos</h2>
 <div class="exemplos">
@@ -54,10 +85,8 @@ button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;b
 </div>
 <p class="aviso">Exemplos com nomes fictícios. O seu cartão sai quadradinho e emoldurado assim, com a sua lembrança dentro do texto.</p>
 </main><script>
-const WHATS='5547988616874'; // WhatsApp de atendimento — trocar se quiser número separado do Poeta
 const $=id=>document.getElementById(id);
-// abertura + fecho: a lembrança entra NO MEIO, tecida no texto (não colada no fim).
-// Na prévia do WhatsApp o texto final é lapidado sob medida a partir do momento contado.
+const inicioPagina=Date.now();
 const modelos={
  aniversario:n=>({t:`Feliz aniversário, ${n}!`,a:`Que seu novo ano venha com saúde, alegria e muitos abraços apertados.`,f:`Você é um presente na nossa família.`}),
  carinho:n=>({t:`Para você, ${n}`,a:`Mesmo de longe, meu coração está sempre pertinho do seu.`,f:`Penso em você com muito carinho, todos os dias.`}),
@@ -70,17 +99,135 @@ function fraseLembranca(lem){
  if(/^(de|do|da|dos|das)\b/i.test(lem)) return `Nunca esqueço ${lem}.`;
  return `Guardo com carinho esta lembrança: ${lem.charAt(0).toLowerCase()+lem.slice(1)}.`;
 }
-function montar(){
+function montarExemplo(){
  const nome=$('nome').value.trim()||'Alice', m=modelos[$('tipo').value](nome);
  const meio=fraseLembranca($('lembranca').value.trim());
- const texto=[m.a,meio,m.f].filter(Boolean).join(' ');
- $('cTitulo').textContent=m.t; $('cTexto').textContent=texto;
+ $('cTitulo').textContent=m.t;
+ $('cTexto').textContent=[m.a,meio,m.f].filter(Boolean).join(' ');
  $('cAssina').textContent='Com todo meu amor, '+($('assinatura').value.trim()||'Vovó Maria');
- return {nome,texto,titulo:m.t};
 }
-['nome','tipo','lembranca','assinatura'].forEach(id=>$(id).addEventListener('input',montar)); montar();
-$('pedir').onclick=()=>{const c=montar();
- const lem=$('lembranca').value.trim();
- const msg=`Olá! Quero um cartão do Poeta da Família (R$ 9,90 no Pix, depois da prévia).\n\nPara: ${c.nome}\nTipo: ${$('tipo').selectedOptions[0].text}\n${lem?`Momento especial (colocar dentro do texto, com carinho): ${lem}\n`:''}Assinatura: ${$('cAssina').textContent}\n\nPode me mandar a prévia com marca d'água pra eu ver antes de pagar?`;
- window.open('https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg),'_blank');};
+['nome','tipo','lembranca','assinatura'].forEach(id=>$(id).addEventListener('input',montarExemplo)); montarExemplo();
+async function chamar(corpo){
+ const r=await fetch('/api/voo-divertido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+ const dados=await r.json().catch(()=>({}));
+ return {status:r.status,dados};
+}
+let pagamentoId=null, emailPago='', timerStatus=null;
+$('pagar').onclick=async()=>{
+ const nome=$('nome').value.trim(), assinatura=$('assinatura').value.trim(), email=$('email').value.trim();
+ $('erro').textContent='';
+ if(!nome){$('erro').textContent='Falta o nome da pessoa querida. 💌';$('nome').focus();return;}
+ if(!assinatura){$('erro').textContent='Falta como você quer assinar. Ex.: Vovó Maria';$('assinatura').focus();return;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('erro').textContent='Confira seu e-mail, é só para o recibo do Pix.';$('email').focus();return;}
+ $('pagar').disabled=true; $('pagar').textContent='⏳ Gerando seu Pix…';
+ try{
+  const {status,dados}=await chamar({acao:'poeta-pix',nome,tipo:$('tipo').value,lembranca:$('lembranca').value.trim(),assinatura,email,site:$('site').value,tempo_ms:Date.now()-inicioPagina});
+  if(status!==200||!dados.ok) throw new Error(dados.erro||'PAGAMENTO');
+  pagamentoId=dados.pagamentoId; emailPago=email;
+  try{localStorage.setItem('poeta-pagamento',JSON.stringify({pagamentoId,email}));}catch(e){}
+  $('copiaCola').textContent=dados.copiaCola;
+  if(dados.qrBase64){$('qrImg').src='data:image/png;base64,'+dados.qrBase64;$('qrImg').classList.remove('oculto');}
+  $('formulario').classList.add('oculto');
+  $('painelPix').classList.remove('oculto');
+  $('painelPix').scrollIntoView({behavior:'smooth'});
+  acompanhar();
+ }catch(e){
+  $('pagar').disabled=false; $('pagar').textContent='💚 Pagar R$ 9,90 no Pix e receber meu cartão';
+  $('erro').textContent='Não consegui gerar o Pix agora. Espere um pouquinho e toque de novo. 💌';
+ }
+};
+$('copiar').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('copiaCola').textContent);$('copiar').textContent='✅ Código copiado! Cole no aplicativo do banco.';}
+ catch(e){const r=document.createRange();r.selectNodeContents($('copiaCola'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copiar').textContent='Toque e segure no código para copiar.';}
+};
+function acompanhar(){
+ clearInterval(timerStatus);
+ const consultar=async()=>{
+  try{
+   const {dados}=await chamar({acao:'poeta-status',pagamento_id:pagamentoId,email:emailPago});
+   if(dados.status==='approved'&&dados.cartao){clearInterval(timerStatus);mostrarCartao(dados.cartao);}
+   else if(['rejected','cancelled','refunded','charged_back'].includes(dados.status)){
+    clearInterval(timerStatus);
+    $('aguardando').innerHTML='Este Pix não foi concluído. Recarregue a página para tentar de novo. 💌';
+    try{localStorage.removeItem('poeta-pagamento');}catch(e){}
+   }
+  }catch(e){}
+ };
+ consultar();
+ timerStatus=setInterval(consultar,4000);
+}
+try{
+ const salvo=JSON.parse(localStorage.getItem('poeta-pagamento')||'null');
+ if(salvo&&salvo.pagamentoId&&salvo.email){
+  pagamentoId=salvo.pagamentoId; emailPago=salvo.email;
+  $('formulario').classList.add('oculto');
+  $('painelPix').classList.remove('oculto');
+  $('aguardando').innerHTML='⏳ Conferindo seu pagamento…<br><span style="font-size:19px;font-weight:normal">Se você já pagou, seu cartão aparece aqui sozinho.</span>';
+  acompanhar();
+ }
+}catch(e){}
+function quebrarTexto(ctx,texto,larguraMax){
+ const palavras=texto.split(/\s+/), linhas=[]; let linha='';
+ for(const p of palavras){
+  const teste=linha?linha+' '+p:p;
+  if(ctx.measureText(teste).width>larguraMax&&linha){linhas.push(linha);linha=p;}else linha=teste;
+ }
+ if(linha) linhas.push(linha);
+ return linhas;
+}
+function desenharCartao(cartao){
+ const c=$('cartaoFinal'), ctx=c.getContext('2d'), W=1080, H=1080;
+ const fundo=ctx.createLinearGradient(0,0,0,H);
+ fundo.addColorStop(0,'#fff8ee'); fundo.addColorStop(1,'#ffeee0');
+ ctx.fillStyle=fundo; ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#92400e'; ctx.lineWidth=10; ctx.strokeRect(36,36,W-72,H-72);
+ ctx.lineWidth=3; ctx.strokeRect(58,58,W-116,H-116);
+ ctx.fillStyle='#92400e'; ctx.textAlign='center';
+ let tamTitulo=64; ctx.font='bold '+tamTitulo+'px Georgia,serif';
+ while(ctx.measureText(cartao.titulo).width>W-220&&tamTitulo>36){tamTitulo-=4;ctx.font='bold '+tamTitulo+'px Georgia,serif';}
+ const linhasTitulo=quebrarTexto(ctx,cartao.titulo,W-220);
+ ctx.font='44px Georgia,serif';
+ const linhas=quebrarTexto(ctx,cartao.texto,W-240);
+ // bloco centrado na vertical: coração + título + texto + assinatura
+ const alturaBloco=90+linhasTitulo.length*tamTitulo*1.18+26+linhas.length*62+44+46;
+ let y=Math.max(170,(H-alturaBloco)/2+70);
+ ctx.fillStyle='#92400e'; ctx.font='54px Georgia,serif'; ctx.fillText('💌',W/2,y); y+=90;
+ ctx.font='bold '+tamTitulo+'px Georgia,serif';
+ for(const l of linhasTitulo){ctx.fillText(l,W/2,y);y+=tamTitulo*1.18;}
+ y+=26;
+ ctx.fillStyle='#3b2f2f'; ctx.font='44px Georgia,serif';
+ for(const l of linhas){ctx.fillText(l,W/2,y);y+=62;}
+ y+=44;
+ ctx.fillStyle='#92400e'; ctx.font='italic 46px Georgia,serif';
+ const assina='Com todo meu amor, '+cartao.assinatura;
+ let tamAssina=46;
+ while(ctx.measureText(assina).width>W-220&&tamAssina>30){tamAssina-=2;ctx.font='italic '+tamAssina+'px Georgia,serif';}
+ ctx.fillText(assina,W/2,y);
+ ctx.font='30px Georgia,serif'; ctx.fillStyle='#b45309';
+ ctx.fillText('Poeta da Família',W/2,H-104);
+}
+function mostrarCartao(cartao){
+ desenharCartao(cartao);
+ $('painelPix').classList.add('oculto');
+ $('formulario').classList.add('oculto');
+ $('painelCartao').classList.remove('oculto');
+ $('painelCartao').scrollIntoView({behavior:'smooth'});
+}
+function baixarCartao(){
+ const a=document.createElement('a');
+ a.download='poeta-da-familia-cartao.png';
+ a.href=$('cartaoFinal').toDataURL('image/png');
+ a.click();
+}
+$('salvar').onclick=baixarCartao;
+$('enviar').onclick=()=>{
+ $('cartaoFinal').toBlob(async blob=>{
+  const arquivo=new File([blob],'poeta-da-familia-cartao.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+   try{await navigator.share({files:[arquivo],title:'Poeta da Família'});return;}catch(e){if(e.name==='AbortError')return;}
+  }
+  baixarCartao();
+  alert('Cartão salvo! Agora abra o WhatsApp, escolha a pessoa e envie a imagem da galeria. 💌');
+ },'image/png');
+};
 </script></body></html>
