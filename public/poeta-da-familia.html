@@ -12,8 +12,11 @@ button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;b
 .marca{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:64px;font-weight:bold;letter-spacing:6px;color:rgba(146,64,14,.14);transform:rotate(-24deg)}
 .passos ol{margin:8px 0;padding-left:26px}.passos li{margin:8px 0}
 .exemplos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-.mini{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:5px double #92400e;border-radius:20px;padding:22px 18px;text-align:center}
+.mini{position:relative;overflow:hidden;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:5px double #92400e;border-radius:20px;padding:58px 18px 22px;text-align:center}
 .mini h3{color:#92400e;font-size:23px;margin:0 0 8px}.mini p{font-size:17px;margin:5px 0}
+.exemplo-titulo{text-align:center;font-size:30px;font-weight:bold;color:#92400e;margin:36px 0 0}
+.selo-exemplo{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#92400e;color:#fff;font-family:Arial,sans-serif;font-size:20px;font-weight:bold;letter-spacing:3px;padding:7px 22px;border-radius:999px;z-index:2;white-space:nowrap}
+.card{padding-top:64px}
 .passos{background:#fff;border-radius:18px;padding:10px 28px}.aviso{font-size:18px;color:#666;text-align:center}
 </style></head><body><main>
 <h1>💌 Poeta da Família</h1>
@@ -29,23 +32,25 @@ button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;b
 <label for="assinatura">Como você quer assinar?</label>
 <input id="assinatura" placeholder="Ex.: Vovó Maria" maxlength="40">
 
-<div class="card" aria-live="polite"><div class="marca">PRÉVIA</div><h2 id="cTitulo">Feliz aniversário, Alice!</h2><p id="cTexto"></p><p class="assina" id="cAssina"></p><p style="font-size:18px;color:#92400e">Poeta da Família</p></div>
-<p class="aviso">Assim fica o cartão: quadradinho, emoldurado, pronto pra enviar no WhatsApp. A palavra PRÉVIA some no cartão final.</p>
+<p class="exemplo-titulo">👀 EXEMPLO — veja como fica</p>
+<div class="card" aria-live="polite"><div class="selo-exemplo">★ EXEMPLO ★</div><div class="marca">EXEMPLO</div><h2 id="cTitulo">Feliz aniversário, Alice!</h2><p id="cTexto"></p><p class="assina" id="cAssina"></p><p style="font-size:18px;color:#92400e">Poeta da Família</p></div>
+<p class="aviso"><b>Este cartão aqui em cima é só um EXEMPLO</b> pra você ver como fica: quadradinho, emoldurado, pronto pra enviar no WhatsApp. Ele muda conforme você digita, mas <b>ainda não é o seu cartão de verdade</b> — a palavra EXEMPLO some no cartão final.</p>
 
-<div class="passos"><ol>
+<div class="passos"><p style="text-align:center;font-weight:bold;color:#92400e;margin:14px 0 4px">Como funciona — bem simples</p><ol>
 <li><b>Você pede</b> no botão verde aqui embaixo (abre o WhatsApp com tudo preenchido).</li>
-<li><b>A gente escreve</b> o texto com a sua lembrança e manda a <b>prévia</b> pra você ver. Só paga se gostar.</li>
-<li><b>Pix de R$ 9,90</b> e o cartão final, sem marca, chega no seu WhatsApp pra salvar e enviar. 💌</li>
-</ol></div>
+<li><b>Só depois do pedido no WhatsApp</b> a gente escreve o texto de verdade (com ajuda do Gemini), com a sua lembrança, e manda <b>1 prévia</b> pra você ver. Só paga se gostar.</li>
+<li>Se quiser mudar alguma coisinha, tem <b>1 ajuste incluso</b>. Depois, <b>Pix de R$ 9,90</b> e o cartão final, sem marca, chega no seu WhatsApp pra salvar e enviar. 💌</li>
+</ol>
+<p style="font-size:19px;color:#555;margin:10px 0 16px">✋ <b>Digitando aqui na página, nada é gerado de verdade</b> — é só o exemplo mudando na sua tela. O cartão de verdade só é feito <b>1 vez, depois que você pede no WhatsApp</b> (com 1 ajuste se precisar). É assim pra ninguém ficar pedindo cartão sem parar e travar o atendimento de quem quer de verdade.</p></div>
 
 <button id="pedir">💬 Quero ver a prévia do meu cartão</button>
 <p class="aviso">Produto digital, R$ 9,90 no Pix depois da prévia aprovada. Confira os nomes antes de pedir. 1 ajuste de nome/texto incluso.</p>
 
-<h2 style="text-align:center;color:#92400e">Veja exemplos</h2>
+<h2 style="text-align:center;color:#92400e">Mais exemplos</h2>
 <div class="exemplos">
-<div class="mini"><h3>🎂 Feliz aniversário, Alice!</h3><p>Que seu novo ano venha com saúde e alegria. Nunca esqueço nossos domingos fazendo bolo juntas, com sua risada enchendo a cozinha. Você é um presente na nossa família.</p><p class="assina">Com todo meu amor, Vovó Maria</p></div>
-<div class="mini"><h3>💗 Para você, Miguel</h3><p>Mesmo de longe, meu coração está pertinho do seu. Nunca esqueço de você dormindo no meu colo depois do almoço de domingo. Penso em você todos os dias.</p><p class="assina">Com todo meu amor, Vovô José</p></div>
-<div class="mini"><h3>🙏 Uma bênção para você, Ana</h3><p>Que Deus guarde seus passos e encha sua casa de paz. Nunca esqueço da sua mãozinha segurando a minha no caminho da escola. Você está nas minhas orações.</p><p class="assina">Com todo meu amor, Mamãe Rosa</p></div>
+<div class="mini"><div class="selo-exemplo">★ EXEMPLO ★</div><h3>🎂 Feliz aniversário, Alice!</h3><p>Que seu novo ano venha com saúde e alegria. Nunca esqueço nossos domingos fazendo bolo juntas, com sua risada enchendo a cozinha. Você é um presente na nossa família.</p><p class="assina">Com todo meu amor, Vovó Maria</p></div>
+<div class="mini"><div class="selo-exemplo">★ EXEMPLO ★</div><h3>💗 Para você, Miguel</h3><p>Mesmo de longe, meu coração está pertinho do seu. Nunca esqueço de você dormindo no meu colo depois do almoço de domingo. Penso em você todos os dias.</p><p class="assina">Com todo meu amor, Vovô José</p></div>
+<div class="mini"><div class="selo-exemplo">★ EXEMPLO ★</div><h3>🙏 Uma bênção para você, Ana</h3><p>Que Deus guarde seus passos e encha sua casa de paz. Nunca esqueço da sua mãozinha segurando a minha no caminho da escola. Você está nas minhas orações.</p><p class="assina">Com todo meu amor, Mamãe Rosa</p></div>
 </div>
 <p class="aviso">Exemplos com nomes fictícios. O seu cartão sai quadradinho e emoldurado assim, com a sua lembrança dentro do texto.</p>
 </main><script>
