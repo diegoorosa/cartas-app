@@ -9,12 +9,13 @@ label{display:block;font-weight:bold;margin:26px 0 8px}input,select,textarea{wid
 button{width:100%;margin-top:28px;font-size:27px;font-weight:bold;padding:20px;border:0;border-radius:16px;background:#16a34a;color:#fff;cursor:pointer}
 button:disabled{background:#9ca3af;cursor:wait}
 button.secundario{background:#92400e}
-.card{position:relative;overflow:hidden;margin:34px auto 0;max-width:560px;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:6px double #92400e;border-radius:24px;padding:64px 34px 36px;text-align:center}
-.card h2{color:#92400e;font-size:36px;margin:0 0 10px}.card p{font-size:25px;margin:8px 0}.assina{color:#92400e;font-style:italic}
+button.cancelar{background:#fff;color:#92400e;border:3px solid #92400e;font-size:23px}
+.card{position:relative;overflow:hidden;margin:34px auto 0;max-width:560px;min-height:min(560px,92vw);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:6px double #92400e;border-radius:24px;padding:70px 26px 30px;text-align:center}
+.card h2{color:#92400e;font-size:clamp(27px,7vw,36px);line-height:1.2;margin:0 0 10px;overflow-wrap:break-word}.card p{font-size:clamp(19px,5vw,25px);line-height:1.45;margin:8px 0;overflow-wrap:break-word}.assina{color:#92400e;font-style:italic}
 .marca{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:64px;font-weight:bold;letter-spacing:6px;color:rgba(146,64,14,.14);transform:rotate(-24deg)}
 .passos{background:#fff;border-radius:18px;padding:10px 28px}.passos ol{margin:8px 0;padding-left:26px}.passos li{margin:8px 0}
 .exemplos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-.mini{position:relative;overflow:hidden;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:5px double #92400e;border-radius:20px;padding:58px 18px 22px;text-align:center}
+.mini{position:relative;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff8ee,#ffeee0);border:5px double #92400e;border-radius:20px;padding:62px 18px 22px;text-align:center}
 .mini h3{color:#92400e;font-size:23px;margin:0 0 8px}.mini p{font-size:17px;margin:5px 0}
 .exemplo-titulo{text-align:center;font-size:30px;font-weight:bold;color:#92400e;margin:36px 0 0}
 .selo-exemplo{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#92400e;color:#fff;font-family:Arial,sans-serif;font-size:20px;font-weight:bold;letter-spacing:3px;padding:7px 22px;border-radius:999px;z-index:2;white-space:nowrap}
@@ -66,6 +67,8 @@ canvas#cartaoFinal{width:min(560px,100%);height:auto;border-radius:24px;box-shad
 <img class="qr oculto" id="qrImg" alt="Código Pix para pagar R$ 9,90">
 <div class="copia" id="copiaCola"></div>
 <button id="copiar" class="secundario">📋 Copiar código Pix</button>
+<p class="aviso" id="validade"></p>
+<button id="cancelar" class="cancelar">↩️ Cancelar e fazer de novo</button>
 <p class="aguardando" id="aguardando">⏳ Esperando o pagamento…<br><span style="font-size:19px;font-weight:normal">Assim que o Pix cair, seu cartão aparece aqui sozinho. Não feche esta página.</span></p>
 </div>
 
@@ -124,9 +127,8 @@ $('pagar').onclick=async()=>{
   const {status,dados}=await chamar({acao:'poeta-pix',nome,tipo:$('tipo').value,lembranca:$('lembranca').value.trim(),assinatura,email,site:$('site').value,tempo_ms:Date.now()-inicioPagina});
   if(status!==200||!dados.ok) throw new Error(dados.erro||'PAGAMENTO');
   pagamentoId=dados.pagamentoId; emailPago=email;
-  try{localStorage.setItem('poeta-pagamento',JSON.stringify({pagamentoId,email}));}catch(e){}
-  $('copiaCola').textContent=dados.copiaCola;
-  if(dados.qrBase64){$('qrImg').src='data:image/png;base64,'+dados.qrBase64;$('qrImg').classList.remove('oculto');}
+  salvarPix({pagamentoId,email,copiaCola:dados.copiaCola,qrBase64:dados.qrBase64||null,expiraEm:dados.expiraEm||(Date.now()+30*60*1000)});
+  mostrarPix(dados.copiaCola,dados.qrBase64,dados.expiraEm);
   $('formulario').classList.add('oculto');
   $('painelPix').classList.remove('oculto');
   $('painelPix').scrollIntoView({behavior:'smooth'});
@@ -140,15 +142,31 @@ $('copiar').onclick=async()=>{
  try{await navigator.clipboard.writeText($('copiaCola').textContent);$('copiar').textContent='✅ Código copiado! Cole no aplicativo do banco.';}
  catch(e){const r=document.createRange();r.selectNodeContents($('copiaCola'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copiar').textContent='Toque e segure no código para copiar.';}
 };
+function salvarPix(d){try{localStorage.setItem('poeta-pagamento',JSON.stringify(d));}catch(e){}}
+function mostrarPix(copia,qr,expiraEm){
+ $('copiaCola').textContent=copia||'';
+ if(qr){$('qrImg').src='data:image/png;base64,'+qr;$('qrImg').classList.remove('oculto');}else{$('qrImg').removeAttribute('src');$('qrImg').classList.add('oculto');}
+ if(expiraEm){const min=Math.max(0,Math.round((expiraEm-Date.now())/60000));$('validade').textContent='Este código Pix vale por mais '+min+' min. Depois disso, toque em “Cancelar e fazer de novo”.';}
+}
+function resetar(){
+ clearInterval(timerStatus);pagamentoId=null;emailPago='';
+ try{localStorage.removeItem('poeta-pagamento');}catch(e){}
+ $('painelPix').classList.add('oculto');$('painelCartao').classList.add('oculto');$('formulario').classList.remove('oculto');
+ $('copiaCola').textContent='';$('qrImg').removeAttribute('src');$('qrImg').classList.add('oculto');$('validade').textContent='';
+ $('pagar').disabled=false;$('pagar').textContent='💚 Pagar R$ 9,90 no Pix e receber meu cartão';
+ $('aguardando').innerHTML='⏳ Esperando o pagamento…<br><span style="font-size:19px;font-weight:normal">Assim que o Pix cair, seu cartão aparece aqui sozinho. Não feche esta página.</span>';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('cancelar').onclick=resetar;
 function acompanhar(){
  clearInterval(timerStatus);
  const consultar=async()=>{
   try{
    const {dados}=await chamar({acao:'poeta-status',pagamento_id:pagamentoId,email:emailPago});
-   if(dados.status==='approved'&&dados.cartao){clearInterval(timerStatus);mostrarCartao(dados.cartao);}
-   else if(['rejected','cancelled','refunded','charged_back'].includes(dados.status)){
+   if(dados.status==='approved'&&dados.cartao){clearInterval(timerStatus);try{localStorage.removeItem('poeta-pagamento');}catch(e){}mostrarCartao(dados.cartao);}
+   else if(['rejected','cancelled','refunded','charged_back'].includes(dados.status)||dados.expirado){
     clearInterval(timerStatus);
-    $('aguardando').innerHTML='Este Pix não foi concluído. Recarregue a página para tentar de novo. 💌';
+    $('aguardando').innerHTML='Este Pix expirou ou não foi concluído. Toque em “Cancelar e fazer de novo” para gerar outro. 💌';
     try{localStorage.removeItem('poeta-pagamento');}catch(e){}
    }
   }catch(e){}
@@ -158,14 +176,15 @@ function acompanhar(){
 }
 try{
  const salvo=JSON.parse(localStorage.getItem('poeta-pagamento')||'null');
- if(salvo&&salvo.pagamentoId&&salvo.email){
+ if(salvo&&salvo.pagamentoId&&salvo.email&&salvo.copiaCola&&(!salvo.expiraEm||salvo.expiraEm>Date.now())){
   pagamentoId=salvo.pagamentoId; emailPago=salvo.email;
+  mostrarPix(salvo.copiaCola,salvo.qrBase64,salvo.expiraEm);
   $('formulario').classList.add('oculto');
   $('painelPix').classList.remove('oculto');
-  $('aguardando').innerHTML='⏳ Conferindo seu pagamento…<br><span style="font-size:19px;font-weight:normal">Se você já pagou, seu cartão aparece aqui sozinho.</span>';
+  $('aguardando').innerHTML='⏳ Conferindo seu pagamento…<br><span style="font-size:19px;font-weight:normal">Se você já pagou, seu cartão aparece aqui sozinho. Se não pagou, o código continua aqui em cima.</span>';
   acompanhar();
- }
-}catch(e){}
+ }else if(salvo){try{localStorage.removeItem('poeta-pagamento');}catch(e){}}
+}catch(e){try{localStorage.removeItem('poeta-pagamento');}catch(_){}}
 function quebrarTexto(ctx,texto,larguraMax){
  const palavras=texto.split(/\s+/), linhas=[]; let linha='';
  for(const p of palavras){
