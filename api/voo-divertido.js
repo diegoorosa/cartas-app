@@ -749,6 +749,249 @@ async function acaoMercosul(corpo, event, email) {
   return null;
 }
 
+
+// ---- Kit Arrependimento Multipropriedade/cota resort (7 dias) ----
+// Piggyback nesta função (teto de 12 Serverless Functions, sem api/ nova).
+// Sem tabela nova: dados viajam no metadata do pagamento MP e o kit final
+// SÓ é gerado depois do Pix aprovado. Triagem no servidor barra venda
+// errada: fora dos 7 dias, assinatura na sede/loja permanente, cota já
+// usada, escritura registrada ou cancelamento já notificado — nesses
+// casos o caminho é distrato/Procon/advogado, não este modelo.
+// Fundamentos (revalidados nas fontes primárias em 31/12/2026):
+// CDC art. 49 (fora do estabelecimento) e, quando aplicável à
+// incorporação, Lei 4.591/1964 art. 67-A, §§ 10 e 11 (estande/fora da
+// sede, carta registrada com AR). Multipropriedade: CC arts. 1.358-B a
+// 1.358-U (Lei 13.777/2018), com aplicação supletiva da Lei 4.591/1964 e
+// do CDC (art. 1.358-B). Sem promessa de cancelamento ou reembolso.
+// Página: public/kit-arrependimento-multipropriedade.html
+// Guia: public/guias/cancelar-multipropriedade-7-dias.html
+const PRECO_MULTI = 59.90;
+const MULTI_TIPOS = { multi: 'multipropriedade (fração imobiliária)', clube: 'clube de férias/timeshare sem escritura', naosei: 'cota de resort (tipo a confirmar no contrato)' };
+const MULTI_ONDE = { stand: 'estande/sala de vendas fora da sede da empresa', fora: 'fora do estabelecimento (casa, online, telefone ou WhatsApp)' };
+const MULTI_FORMAS = { cartao: 'cartão de crédito', pix: 'Pix', boleto: 'boleto', transferencia: 'transferência/TED', debito: 'débito em conta', nenhum: 'ainda não paguei nada', outro: 'outra forma' };
+function multiHojeBR() {
+  // Data de hoje em America/Sao_Paulo no formato AAAA-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function multiDias(assinatura, referencia) {
+  const a = mercData(assinatura), b = mercData(referencia);
+  if (!a || !b) return null;
+  return Math.round((b - a) / 86400000);
+}
+function multiValor(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  let s = String(v || '').trim().replace(/[R$\s]/g, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = Number(s);
+  return isFinite(n) ? n : null;
+}
+function multiFmtValor(n) {
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ');
+}
+function multiValidar(corpo, referencia) {
+  const onde = String(corpo.onde || '');
+  if (onde === 'sede' || onde === 'outro') return { erro: 'TRIAGEM', caso: onde };
+  if (!MULTI_ONDE[onde]) return { erro: 'DADOS' };
+  const tipo = String(corpo.tipo || '');
+  if (!MULTI_TIPOS[tipo]) return { erro: 'DADOS' };
+  if (corpo.usou !== false) return { erro: 'TRIAGEM', caso: 'ja-usou' };
+  if (corpo.escritura !== false) return { erro: 'TRIAGEM', caso: 'escritura' };
+  if (corpo.ja_notificou !== false) return { erro: 'TRIAGEM', caso: 'ja-notificou' };
+  const assinatura = String(corpo.assinatura || '');
+  const dias = multiDias(assinatura, referencia || multiHojeBR());
+  if (dias === null) return { erro: 'DADOS' };
+  if (dias < 0) return { erro: 'TRIAGEM', caso: 'data-futura' };
+  if (dias > 7) return { erro: 'TRIAGEM', caso: 'fora-prazo', dias };
+  const forma = String(corpo.forma || '');
+  if (!MULTI_FORMAS[forma]) return { erro: 'DADOS' };
+  const valor = forma === 'nenhum' ? 0 : multiValor(corpo.valor_pago);
+  if (valor === null || valor < 0 || valor > 500000) return { erro: 'DADOS' };
+  const d = {
+    tipo, onde, assinatura, dias, forma, valor,
+    ondeTexto: poetaLimpar(corpo.onde_texto, 70),
+    nome: poetaLimpar(corpo.nome, 70), cpf: poetaLimpar(corpo.cpf, 20),
+    nome2: poetaLimpar(corpo.nome2, 70),
+    endereco: poetaLimpar(corpo.endereco, 120), cidade: poetaLimpar(corpo.cidade, 50),
+    empresa: poetaLimpar(corpo.empresa, 70), empresaDoc: poetaLimpar(corpo.empresa_doc, 25),
+    empresaEndereco: poetaLimpar(corpo.empresa_endereco, 120),
+    empresaEmail: poetaLimpar(corpo.empresa_email, 80),
+    contrato: poetaLimpar(corpo.contrato, 40),
+    empreendimento: poetaLimpar(corpo.empreendimento, 70),
+    cota: poetaLimpar(corpo.cota, 40),
+    reembolso: poetaLimpar(corpo.reembolso, 80),
+  };
+  if (!d.nome || !d.cpf || !d.endereco || !d.cidade || !d.empresa || !d.empresaEndereco || !d.empreendimento) return { erro: 'DADOS' };
+  return { d };
+}
+function multiKitTexto(d) {
+  const hoje = mercData(multiHojeBR());
+  const ass = mercData(d.assinatura);
+  const limite = new Date(ass.getTime() + 7 * 86400000);
+  const compradores = d.nome2 ? d.nome + ' e ' + d.nome2 : d.nome;
+  const fundamentoStand = d.onde === 'stand'
+    ? 'A contratação ocorreu em estande/sala de vendas fora da sede da empresa' + (d.ondeTexto ? ' (' + d.ondeTexto + ')' : '') + ', após abordagem e apresentação comercial. Invoco o art. 49 do Código de Defesa do Consumidor e, quando aplicável à estrutura do empreendimento/incorporação, o art. 67-A, §§ 10 e 11, da Lei nº 4.591/1964, que assegura o arrependimento em 7 (sete) dias para contratos firmados em estandes de vendas e fora da sede do incorporador, com a devolução de todos os valores eventualmente antecipados, inclusive a comissão de corretagem.'
+    : 'A contratação ocorreu fora do estabelecimento comercial' + (d.ondeTexto ? ' (' + d.ondeTexto + ')' : '') + '. Invoco o art. 49 do Código de Defesa do Consumidor, que permite desistir do contrato no prazo de 7 (sete) dias a contar da assinatura, sempre que a contratação ocorrer fora do estabelecimento comercial, especialmente por telefone ou a domicílio.';
+  const valorTexto = d.forma === 'nenhum' || d.valor === 0
+    ? 'Até o momento, não houve pagamento de entrada/sinal. Requeiro, ainda assim, o cancelamento integral do contrato e a abstenção de qualquer cobrança futura dele decorrente.'
+    : 'Já paguei ' + multiFmtValor(d.valor) + ' por meio de ' + MULTI_FORMAS[d.forma] + ' (valor total antecipado, incluindo corretagem, taxa de adesão e demais encargos eventualmente cobrados). Requeiro a devolução integral e imediata desse valor, monetariamente atualizado, nos termos do parágrafo único do art. 49 do CDC' + (d.onde === 'stand' ? ' e do art. 67-A, § 10, da Lei nº 4.591/1964, quando aplicável' : '') + (d.reembolso ? ', mediante crédito em: ' + d.reembolso : ', pelos mesmos meios de pagamento ou em conta a ser indicada por mim') + '.';
+  const linhas = [
+    'KIT ARREPENDIMENTO — MULTIPROPRIEDADE / COTA DE RESORT (7 DIAS)',
+    'Gerado pelo CartasApp a partir dos dados informados. Confira cada dado com o contrato antes de assinar e enviar. Envie HOJE: o prazo é curto e a prova da data é o que protege você.',
+    'Assinatura do contrato: ' + mercFmtData(ass) + ' · 7º dia (limite calculado): ' + mercFmtData(limite) + ' · Hoje: ' + mercFmtData(hoje) + '.',
+    '',
+    '============================================================',
+    'PARTE 1 — NOTIFICAÇÃO EXTRAJUDICIAL / CARTA DE ARREPENDIMENTO',
+    '(imprima, assine e envie pelos canais da Parte 2; guarde cópia)',
+    '============================================================',
+    '',
+    d.cidade + ', ' + mercFmtData(hoje) + '.',
+    '',
+    'À ' + d.empresa + (d.empresaDoc ? ', CNPJ/CPF ' + d.empresaDoc : ''),
+    d.empresaEndereco,
+    d.empresaEmail ? 'E-mail: ' + d.empresaEmail : '',
+    '',
+    'Assunto: Exercício do direito de arrependimento em 7 dias — cancelamento do contrato' + (d.contrato ? ' nº ' + d.contrato : '') + ' (' + d.empreendimento + (d.cota ? ', ' + d.cota : '') + ')',
+    '',
+    'Prezados senhores,',
+    '',
+    'Eu, ' + d.nome + ', CPF ' + d.cpf + ', residente em ' + d.endereco + (d.nome2 ? ', em conjunto com ' + d.nome2 + ', coadquirente no mesmo contrato,' : '') + ' venho, por esta notificação, exercer tempestivamente o meu direito de arrependimento e desistir do contrato acima identificado, assinado em ' + mercFmtData(ass) + ', referente a ' + MULTI_TIPOS[d.tipo] + ' no empreendimento ' + d.empreendimento + (d.cota ? ' (' + d.cota + ')' : '') + '.',
+    '',
+    fundamentoStand,
+    '',
+    'O arrependimento não depende de justificativa. Não utilizei a cota, o clube ou qualquer benefício do contrato após a assinatura.',
+    '',
+    valorTexto,
+    '',
+    'Requeiro, ainda:',
+    '1) o cancelamento integral do contrato e de todos os contratos acessórios a ele vinculados (financiamento, corretagem, clube de férias, administração ou assemelhados), sem multa, retenção ou penalidade;',
+    '2) o cancelamento de boletos, débitos automáticos, cobranças em cartão e quaisquer valores futuros decorrentes do contrato, com a abstenção de negativação do meu nome por valores dele oriundos;',
+    '3) a confirmação do cancelamento por escrito, com número de protocolo e o prazo da devolução dos valores pagos;',
+    '4) caso entendam de forma diversa, a resposta fundamentada por escrito, indicando a cláusula e o dispositivo legal que sustentariam a negativa.',
+    '',
+    'Esta notificação é enviada dentro do prazo de 7 (sete) dias, por e-mail e por carta registrada com aviso de recebimento, para fins de comprovação da tempestividade.',
+    '',
+    'Atenciosamente,',
+    '',
+    '________________________________________',
+    compradores,
+    'CPF: ' + d.cpf,
+    '',
+    'Anexos sugeridos (cópias, nunca os originais): contrato e quadro-resumo; proposta/termo de adesão; comprovantes de pagamento; documentos pessoais.',
+    '',
+    '============================================================',
+    'PARTE 2 — ROTEIRO DE ENVIO E PROVA (faça tudo hoje)',
+    '============================================================',
+    '1) E-MAIL IMEDIATO: envie o texto da Parte 1 para o e-mail da empresa que consta no contrato' + (d.empresaEmail ? ' (' + d.empresaEmail + ')' : '') + ' e para o SAC/central de relacionamento, com o assunto "Arrependimento em 7 dias — contrato' + (d.contrato ? ' ' + d.contrato : '') + ' — ' + d.nome + '". Anexe a carta assinada em PDF/foto legível e os comprovantes. Peça número de protocolo. Guarde o e-mail enviado, a confirmação de leitura (se houver) e prints com data e hora.',
+    '2) CARTA REGISTRADA COM AR (a prova mais forte): imprima e assine a Parte 1, leve aos Correios e poste como carta registrada com aviso de recebimento (AR) para o endereço da empresa no contrato: ' + d.empresaEndereco + '. Guarde o comprovante de postagem com a data — na hipótese do art. 67-A, § 11, da Lei 4.591/1964, é o adquirente quem demonstra o exercício tempestivo por carta registrada com AR, considerada a data da postagem. Não deixe para o último dia: se o 7º dia cair em fim de semana/feriado, poste antes.',
+    '3) CANAIS DA EMPRESA (complemento, nunca substituto): registre também no portal/área do cliente, WhatsApp oficial ou central telefônica, anotando protocolo, data, hora e nome do atendente. Print de conversa sozinho é prova frágil — ele reforça o e-mail e o AR, não os troca.',
+    '4) CONSUMIDOR.GOV.BR: se a empresa estiver cadastrada na plataforma oficial (www.consumidor.gov.br), abra a reclamação anexando a carta e as provas de envio. A empresa tem até 10 dias para responder e você tem até 20 dias para avaliar. Atenção: abrir reclamação NÃO prorroga o prazo de 7 dias do arrependimento — envie a carta antes, reclame depois. A plataforma não substitui o Procon.',
+    '5) PROCON: se a empresa negar, enrolar ou não devolver, leve contrato, carta, comprovante de postagem/AR e protocolos ao Procon da sua cidade ou do seu estado (atendimento gratuito). Guarde o número da reclamação.',
+    d.forma === 'cartao'
+      ? '6) CARTÃO DE CRÉDITO (chargeback/contestação): ligue para o emissor do cartão, informe o exercício do arrependimento dentro dos 7 dias e peça a contestação/estorno da cobrança, enviando a carta e a prova de envio tempestivo. Anote o protocolo e o prazo do emissor. A contestação não é automática nem garantida: quem decide é o emissor/bandeira, e a empresa pode apresentar defesa. Peça também o bloqueio de cobranças recorrentes futuras e fique atento à fatura durante a disputa, para não gerar juros/negativação. Não cancele o cartão sem orientação do emissor.'
+      : '6) PAGAMENTO JÁ FEITO: guarde todos os comprovantes (' + MULTI_FORMAS[d.forma] + '). Para Pix, transferência ou boleto, a devolução depende da empresa (o banco não estorna Pix comum a pedido do pagador, e o MED — Mecanismo Especial de Devolução do Pix — é para fraude/golpe, não para arrependimento comercial); por isso a carta com AR e o protocolo são essenciais. Se houver débito automático autorizado, revogue a autorização no seu banco e guarde o comprovante.',
+    '7) TODOS OS ASSINANTES: se outra pessoa assinou o contrato junto com você, todos devem assinar a carta — manifestação de um só pode ser recusada pela empresa.',
+    '8) NÃO ASSINE distrato, termo de cancelamento com retenção de valores ou "acordo" na pressa, sem ler tudo e comparar com o que a carta pede. Se a empresa apresentar um documento para assinar, peça cópia, leve para casa e, havendo retenção, procure o Procon ou um advogado antes de assinar.',
+    '',
+    '============================================================',
+    'PARTE 3 — CHECKLIST DE DOCUMENTOS E PRAZOS',
+    '============================================================',
+    '[ ] Contrato completo + quadro-resumo (se houver) + proposta/termo de adesão',
+    '[ ] Comprovantes de tudo que foi pago (entrada, corretagem, taxa de adesão, parcelas)',
+    '[ ] Convite, brinde, mensagens e prints da abordagem/apresentação (ajudam a mostrar onde e como a venda aconteceu)',
+    '[ ] Nome dos vendedores/atendentes e local exato da assinatura',
+    '[ ] Carta de arrependimento assinada (Parte 1) + cópia guardada',
+    '[ ] E-mail enviado com protocolo + carta registrada com AR postada (comprovante com data)',
+    '[ ] Reclamação no Consumidor.gov.br (se a empresa for cadastrada) e/ou Procon, se negarem',
+    '[ ] Prazo limite calculado: ' + mercFmtData(limite) + ' (7 dias da assinatura em ' + mercFmtData(ass) + '). Envie antes; não espere o último dia.',
+    '[ ] Anote aqui: protocolo e-mail ______ · código de rastreio AR ______ · protocolo Consumidor.gov/Procon ______',
+    '',
+    '============================================================',
+    'PARTE 4 — SE A EMPRESA NEGAR OU O PRAZO JÁ PASSOU',
+    '============================================================',
+    '- Arrependimento (7 dias) é diferente de distrato (depois dos 7 dias). No distrato de incorporação imobiliária, quando aplicável o art. 67-A da Lei 4.591/1964, a empresa pode deduzir a comissão de corretagem integral e pena convencional de até 25% da quantia paga (até 50% se o empreendimento tiver patrimônio de afetação), além de impostos, condomínio e fruição do período em que a unidade esteve disponível, com prazos próprios de devolução. Em clube de férias/timeshare sem escritura, as retenções dependem do contrato e do CDC, e cláusula de perda total do que foi pago é nula (CDC, art. 53). Percentual e prazo variam conforme o contrato e a estrutura do empreendimento — não aceite número de boca.',
+    '- Se você recebeu o contrato completo só depois da assinatura, ou se houve promessa diferente do que está no papel, atraso de obra ou outra falha da empresa, o caso pode ter outro fundamento (em promessa submetida ao CDC, restituição imediata: integral se a culpa for só do vendedor, parcial se o comprador deu causa — Súmula 543 do STJ): junte as provas e procure o Procon, a Defensoria Pública ou um advogado. Sem acordo, causas de até 20 salários mínimos podem ir ao Juizado Especial Cível sem advogado na primeira instância, em regra.',
+    '- Enquanto houver disputa, cobranças podem continuar sendo emitidas e há risco de negativação: guarde protocolos, conteste por escrito e busque orientação antes de simplesmente parar de pagar.',
+    '',
+    'AVISO: este kit é um modelo informativo preparado a partir dos seus dados, não é consultoria jurídica nem documento oficial, e não promete cancelamento nem reembolso — quem decide é a empresa, o Procon ou o Judiciário, conforme o caso concreto. O CartasApp não é escritório de advocacia. Em caso de negativa, valor alto ou qualquer dúvida, procure o Procon da sua cidade ou um advogado.',
+  ];
+  return linhas.join('\n');
+}
+async function acaoMulti(corpo, event, email) {
+  if (corpo.acao === 'multi-pix') {
+    if (poetaLimpar(corpo.site, 50)) return resp(400, { erro: 'DADOS' });
+    if (!(Number(corpo.tempo_ms) >= 2500)) return resp(400, { erro: 'DADOS' });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resp(400, { erro: 'DADOS' });
+    const v = multiValidar(corpo);
+    if (v.erro) return resp(v.erro === 'TRIAGEM' ? 422 : 400, { erro: v.erro, caso: v.caso || null });
+    if (poetaLimite(chaveTentativa(event, 'multi-pix', email), 5)) return resp(429, { erro: 'TENTATIVAS' });
+    if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+    const d = v.d;
+    const ref = 'multi-' + crypto.randomUUID();
+    const r = await mpFetch('/v1/payments', {
+      method: 'POST',
+      headers: { 'X-Idempotency-Key': ref },
+      body: JSON.stringify({
+        transaction_amount: PRECO_MULTI,
+        description: 'Kit Arrependimento Multipropriedade — carta + roteiro de envio',
+        payment_method_id: 'pix',
+        payer: { email },
+        external_reference: ref,
+        notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+        metadata: {
+          multi_email: email, multi_tipo: d.tipo, multi_onde: d.onde, multi_onde_texto: d.ondeTexto,
+          multi_assinatura: d.assinatura, multi_criado: multiHojeBR(),
+          multi_forma: d.forma, multi_valor: String(d.valor),
+          multi_nome: d.nome, multi_cpf: d.cpf, multi_nome2: d.nome2,
+          multi_endereco: d.endereco, multi_cidade: d.cidade,
+          multi_empresa: d.empresa, multi_empresa_doc: d.empresaDoc,
+          multi_empresa_endereco: d.empresaEndereco, multi_empresa_email: d.empresaEmail,
+          multi_contrato: d.contrato, multi_empreendimento: d.empreendimento,
+          multi_cota: d.cota, multi_reembolso: d.reembolso,
+        },
+        date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
+      }),
+    });
+    const tx = r && r.dados && r.dados.point_of_interaction && r.dados.point_of_interaction.transaction_data;
+    if (!r || !r.ok || !tx || !tx.qr_code) {
+      console.error('[multi] Pix MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+      return resp(502, { erro: 'PAGAMENTO' });
+    }
+    return resp(200, { ok: true, preco: PRECO_MULTI, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code, expiraEm: Date.now() + 30 * 60 * 1000 });
+  }
+  if (corpo.acao === 'multi-status') {
+    const id = String(corpo.pagamento_id || '');
+    if (!/^\d+$/.test(id) || !email) return resp(400, { erro: 'DADOS' });
+    if (poetaLimite(chaveTentativa(event, 'multi-status', email), 60)) return resp(429, { erro: 'TENTATIVAS' });
+    const r = await mpFetch('/v1/payments/' + id, { method: 'GET' });
+    const md = (r && r.dados && r.dados.metadata) || {};
+    if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('multi-')
+      || String(md.multi_email || '').toLowerCase() !== email
+      || Math.round(Number(r.dados.transaction_amount) * 100) !== Math.round(PRECO_MULTI * 100)) {
+      return resp(404, { erro: 'PAGAMENTO' });
+    }
+    if (r.dados.status !== 'approved') { const exp = r.dados.date_of_expiration ? Date.parse(r.dados.date_of_expiration) : 0; return resp(200, { ok: true, status: r.dados.status, expirado: !!(exp && exp < Date.now() && r.dados.status === 'pending'), expiraEm: exp || null }); }
+    if (poetaLimite(chaveTentativa(event, 'multi-kit', id), 10)) return resp(429, { erro: 'TENTATIVAS' });
+    // Prazo conferido contra a data de CRIAÇÃO do Pix (validada na compra),
+    // não contra hoje: quem comprou no 7º dia recebe o kit mesmo se o Pix
+    // aprovar depois da meia-noite.
+    const v = multiValidar({
+      tipo: md.multi_tipo, onde: md.multi_onde, onde_texto: md.multi_onde_texto,
+      assinatura: md.multi_assinatura, forma: md.multi_forma, valor_pago: md.multi_valor,
+      nome: md.multi_nome, cpf: md.multi_cpf, nome2: md.multi_nome2,
+      endereco: md.multi_endereco, cidade: md.multi_cidade,
+      empresa: md.multi_empresa, empresa_doc: md.multi_empresa_doc,
+      empresa_endereco: md.multi_empresa_endereco, empresa_email: md.multi_empresa_email,
+      contrato: md.multi_contrato, empreendimento: md.multi_empreendimento,
+      cota: md.multi_cota, reembolso: md.multi_reembolso,
+      usou: false, escritura: false, ja_notificou: false,
+    }, String(md.multi_criado || multiHojeBR()));
+    if (v.erro) return resp(500, { erro: 'DADOS' });
+    return resp(200, { ok: true, status: 'approved', kit: multiKitTexto(v.d) });
+  }
+  return null;
+}
+
 async function handler(event) {
   if (event.httpMethod !== 'POST') return resp(405, { erro: 'METODO' });
   let corpo = {};
@@ -763,6 +1006,8 @@ async function handler(event) {
     if (corpo.acao === 'poeta-pix' || corpo.acao === 'poeta-status') return await acaoPoeta(corpo, event, email);
     // Kit Mercosul: automático e sem banco (antes do bloqueio de config).
     if (corpo.acao === 'mercosul-pix' || corpo.acao === 'mercosul-status') return await acaoMercosul(corpo, event, email);
+    // Kit Arrependimento Multipropriedade: automático e sem banco (antes do bloqueio de config).
+    if (corpo.acao === 'multi-pix' || corpo.acao === 'multi-status') return await acaoMulti(corpo, event, email);
     if (!db) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     // ---- webhook da vitrine (Hotmart/Kiwify/Greenn via ponte com segredo) ----
     // Idempotente e sem travar o comprador, SEM SQL novo:
