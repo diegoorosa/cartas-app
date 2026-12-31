@@ -6,7 +6,7 @@
 <link rel="canonical" href="https://www.cartasapp.com.br/kit-mercosul.html">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="icon" type="image/png" href="/logo.png">
-<meta name="description" content="Triagem em 1 minuto: qual papel levar se o carro não está no seu nome. Minuta de procuração pública para o cartório + checklist de fronteira + prazos, por R$ 39,90 no Pix.">
+<meta name="description" content="Triagem em 1 minuto: qual papel levar se o carro não está no seu nome. Minuta de procuração pública para o cartório + checklist de fronteira + prazos, por R$ 39,90 no Pix ou cartão.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.cartasapp.com.br/kit-mercosul.html">
 <meta property="og:title" content="Kit Mercosul — carro de terceiro sem travar na fronteira">
@@ -48,6 +48,24 @@
 .km .oculto{display:none}
 .km .aviso-pe{font-size:14px;color:var(--text-secondary);line-height:1.55}
 .km .armadilha{position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden}
+
+.km{padding-bottom:130px}
+.km .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.km .passo{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--bg-secondary);line-height:1.4}
+.km .passo strong{display:block;font-size:17px;margin-bottom:4px}
+@media(max-width:640px){.km .passos{grid-template-columns:1fr}}
+.km .comprar-box{border:3px solid #16a34a;border-radius:18px;padding:22px;margin:24px 0;background:var(--bg-secondary);scroll-margin-top:90px}
+.km .comprar-box h2{margin:0 0 8px;font-size:28px}
+.km .comprar-box .preco-compra{font-size:30px;font-weight:900;color:#15803d;margin:6px 0}
+.km .abas-pagamento{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.km .abas-pagamento button{margin:0;background:transparent;color:var(--text-primary);border:2px solid var(--border);font-size:18px;padding:15px 8px}
+.km .abas-pagamento button[aria-selected=true]{background:#16a34a;color:#fff;border-color:#16a34a}
+.km #cardBrick_container{min-height:320px;background:#fff;border-radius:14px;padding:10px}
+.km .cartao-status{font-weight:700;line-height:1.5;min-height:24px}
+.cta-fixo-kit{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:999;max-width:760px;margin:0 auto;display:block;width:calc(100% - 24px);border:0;border-radius:16px;padding:18px 16px;background:#16a34a;color:#fff;font-size:20px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
+.cta-fixo-kit.barra{background:#92400e}
+.cta-fixo-kit.oculto{display:none}
+@media print{.cta-fixo-kit,.km .comprar-box{display:none!important}}
 @media print{nav,footer,.km button,.km fieldset,.km .previa{display:none!important}.km pre.kit{border:0}}
 </style>
 </head>
@@ -63,7 +81,8 @@
 <p><a href="/guias/carro-de-terceiro-mercosul.html">← Guia: carro de outra pessoa no Mercosul</a></p>
 <h1>Kit Mercosul: carro de outra pessoa sem travar na fronteira</h1>
 <p class="sub">Se o carro não está no nome de quem dirige, o papel seguro é a <strong>procuração pública do dono, lavrada em cartório de notas, com Apostila da Haia</strong> — com placa, chassi, condutores, países e datas. Este kit prepara a <strong>minuta-base pronta para levar ao cartório</strong> (o tabelião pode adaptar o texto ao padrão do cartório), o <strong>checklist de fronteira</strong> e os <strong>prazos</strong>, a partir dos seus dados.</p>
-<p class="preco">R$ 39,90 no Pix, aqui na página</p>
+<p class="preco">R$ 39,90 no Pix ou cartão de crédito, aqui na página</p>
+<div class="passos" aria-label="Como comprar"><div class="passo"><strong>1 · Faça a triagem</strong>Responda e veja na hora se o kit serve.</div><div class="passo"><strong>2 · Preencha os dados</strong>Só aparece se o seu caso for elegível.</div><div class="passo"><strong>3 · Compre aqui</strong>Pix ou cartão de crédito, sem sair da página.</div></div>
 <p class="sub">Antes de pagar, a triagem confere o seu caso. <strong>Se o papel certo tiver que vir do banco ou da locadora, a gente barra a venda e te orienta</strong> — modelo nenhum substitui a autorização deles.</p>
 
 <div id="formulario">
@@ -120,30 +139,40 @@
 <div><label for="placa">Placa</label><input type="text" id="placa" maxlength="12" autocomplete="off" placeholder="ABC1D23"></div>
 <div><label for="chassi">Chassi (como no CRLV)</label><input type="text" id="chassi" maxlength="25" autocomplete="off"></div>
 </div>
-<label for="email">Seu e-mail (só para o recibo do Pix)</label>
+<label for="email">Seu e-mail (só para o recibo do pagamento)</label>
 <input type="email" id="email" maxlength="80" autocomplete="email" placeholder="Ex.: voce@email.com">
 <div class="armadilha" aria-hidden="true"><label>Não preencha este campo<input id="site" tabindex="-1" autocomplete="off"></label></div>
 </fieldset>
 
 <div class="previa" id="previa">
 <span class="selo">PRÉVIA</span>
-<p id="previaTexto">Preencha a triagem e os dados: aqui você confere o resumo do kit antes de pagar. O texto completo (minuta + checklist + prazos) aparece nesta página logo após o Pix aprovado, pronto para baixar e imprimir.</p>
+<p id="previaTexto">Preencha a triagem e os dados: aqui você confere o resumo do kit antes de pagar. O texto completo (minuta + checklist + prazos) aparece nesta página logo após o pagamento aprovado, pronto para baixar e imprimir.</p>
 </div>
 
-<button id="pagar">Pagar R$ 39,90 no Pix e receber o kit</button>
+<section class="comprar-box" id="comprarBox" aria-label="Comprar agora">
+<h2>✅ Comprar agora</h2>
+<p>Seu caso passou na triagem. Confira os dados acima e escolha como pagar:</p>
+<p class="preco-compra">R$ 39,90</p>
+<div class="abas-pagamento" role="tablist" aria-label="Forma de pagamento">
+<button type="button" id="tabPix" role="tab" aria-selected="true">Pix</button>
+<button type="button" id="tabCartao" role="tab" aria-selected="false">Cartão de crédito</button>
+</div>
+<div id="painelFormaPix"><button id="pagar" type="button">Comprar por R$ 39,90 no Pix</button></div>
+<div id="painelFormaCartao" class="oculto"><p class="cartao-status" id="cartaoStatus">Pagamento seguro pelo Mercado Pago, sem sair desta página.</p><div id="cardBrick_container"></div></div>
+</section>
 <p class="aviso-pe" id="erro" role="alert"></p>
-<p class="aviso-pe">Produto digital, entregue aqui na página logo após o Pix — baixe o kit assim que ele aparecer. Confira placa, chassi, nomes e datas antes de pagar. <strong>Custos externos não incluídos:</strong> cartório, apostila, eventual tradução juramentada e Carta Verde são pagos à parte, aos respectivos prestadores. Se a viagem é em menos de 10 dias úteis, confirme antes com o cartório se ele lavra e apostila a tempo. O CartasApp prepara a minuta e o checklist; quem lavra a procuração é o cartório de notas, e quem decide a entrada é a autoridade de fronteira de cada país. <strong>Sem promessa de travessia.</strong> Este kit é um modelo informativo, não é consultoria jurídica.</p>
+<p class="aviso-pe">Produto digital, entregue aqui na página logo após o pagamento — baixe o kit assim que ele aparecer. Confira placa, chassi, nomes e datas antes de pagar. <strong>Custos externos não incluídos:</strong> cartório, apostila, eventual tradução juramentada e Carta Verde são pagos à parte, aos respectivos prestadores. Se a viagem é em menos de 10 dias úteis, confirme antes com o cartório se ele lavra e apostila a tempo. O CartasApp prepara a minuta e o checklist; quem lavra a procuração é o cartório de notas, e quem decide a entrada é a autoridade de fronteira de cada país. <strong>Sem promessa de travessia.</strong> Este kit é um modelo informativo, não é consultoria jurídica.</p>
 </div>
 
 <div id="painelPix" class="painel oculto">
-<h2>Pague com Pix</h2>
-<p>Aponte a câmera do celular para o código ou copie o código e cole no aplicativo do seu banco.</p>
+<h2 id="tituloPagamento">Pague com Pix</h2>
+<div id="pixDetalhes"><p>Aponte a câmera do celular para o código ou copie o código e cole no aplicativo do seu banco.</p>
 <img class="qr oculto" id="qrImg" alt="Código Pix para pagar R$ 39,90">
 <div class="copia" id="copiaCola"></div>
 <button id="copiar" class="secundario">Copiar código Pix</button>
-<p class="aviso-pe" id="validade"></p>
+<p class="aviso-pe" id="validade"></p></div>
 <button id="cancelar" class="cancelar">Cancelar e fazer de novo</button>
-<p id="aguardando"><strong>Esperando o pagamento…</strong><br>Assim que o Pix cair, seu kit aparece aqui sozinho. Não feche esta página.</p>
+<p id="aguardando"><strong>Esperando o pagamento…</strong><br>Assim que o pagamento for aprovado, seu kit aparece aqui sozinho. Não feche esta página.</p>
 </div>
 
 <div id="painelKit" class="painel oculto">
@@ -157,6 +186,7 @@
 <p class="aviso-pe">Vai com menor no carro, com só um dos pais ou com terceiro? Isso é outro documento, com regra própria: veja o <a href="/guia-definitivo-viagem-menor.html">guia de autorização de viagem de menor</a>. Dúvidas sobre o seu caso: leia o <a href="/guias/carro-de-terceiro-mercosul.html">guia completo</a> antes de pagar.</p>
 </main>
 
+<button type="button" class="cta-fixo-kit" id="ctaFixo">Fazer a triagem para comprar — R$ 39,90</button>
 <footer class="footer"><div class="container"><div class="footer-content">
 <p>Este site não presta aconselhamento jurídico. O CartasApp é uma ferramenta tecnológica privada para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos documentos oficiais e não possuímos vínculo com Governo, Polícia Federal, aduanas ou cartórios.</p>
 <p>CartasApp &copy; 2026 &middot; <a href="/termos.html" class="footer-link">Termos de Uso</a> &middot; <a href="/privacidade.html" class="footer-link">Política de Privacidade</a> &middot; <a href="/sobre.html" class="footer-link">Sobre</a></p>
@@ -190,49 +220,129 @@ function atualizar(){
  else if(caso==='parente'){box.className='resultado aviso';box.innerHTML='<strong>Você pode estar dispensado da autorização — leia antes de pagar.</strong> Cônjuge e parentes de sangue do dono até o 2º grau (pais, filhos, irmãos, avós, netos), como turistas e com o parentesco comprovado por certidão, são dispensados pela regra do Mercosul. O kit é <strong>opcional</strong>, para quem escolhe preparar também a procuração como reforço documental — sem garantia de aceitação na fronteira. E atenção ao custo total: cartório + apostila custam bem mais que os R$ 39,90 do kit. Se comprar, leve certidão + procuração apostilada.';}
  else if(caso==='amigo'){box.className='resultado ok';box.innerHTML='<strong>Seu caso pede procuração pública do dono, apostilada.</strong> Carta particular com firma reconhecida é o erro clássico e pode não ser aceita. O kit monta a minuta com placa, chassi, condutores, países e datas para o dono levar ao cartório de notas.';}
  else if(caso==='empresa'){box.className='resultado ok';box.innerHTML='<strong>Carro de empresa pede autorização do representante legal.</strong> O kit monta a minuta da procuração pública apostilada; leve também o contrato social que comprova quem assina pela empresa.';}
+ if(vendavel())box.innerHTML+='<br><strong>Próximo passo:</strong> preencha os dados abaixo e toque no botão verde <strong>“Comprar agora”</strong> — Pix ou cartão de crédito.';
+ else if(box.innerHTML)box.innerHTML+='<br><strong>Por isso o botão de comprar não aparece neste caso.</strong>';
  else{box.className='resultado';box.innerHTML='';}
  $('dados').style.display=vendavel()?'':'none';
  $('previa').style.display=vendavel()?'':'none';
- $('pagar').style.display=vendavel()?'':'none';
+ $('comprarBox').style.display=vendavel()?'':'none';atualizarCtaFixo();
  const paises=paisesAtuais().map(p=>NOMES[p]).join(', ');
  const dono=$('dono').value.trim(),condutor=$('condutor').value.trim(),veiculo=$('veiculo').value.trim(),placa=$('placa').value.trim().toUpperCase();
- $('previaTexto').innerHTML='Resumo do seu kit: minuta de procuração pública de <strong>'+esc(dono||'(dono)')+'</strong> para <strong>'+esc(condutor||'(condutor)')+'</strong> conduzir <strong>'+esc(veiculo||'(veículo)')+'</strong>'+(placa?', placa <strong>'+esc(placa)+'</strong>':'')+', em viagem para <strong>'+(paises||'(países)')+'</strong>'+($('ida').value&&$('volta').value?', de <strong>'+fmtData($('ida').value)+'</strong> a <strong>'+fmtData($('volta').value)+'</strong>':'')+'. Junto vão o checklist de fronteira (documentos, Carta Verde, itens do carro) e os prazos do cartório/apostila. O texto completo aparece aqui após o Pix aprovado.';
+ $('previaTexto').innerHTML='Resumo do seu kit: minuta de procuração pública de <strong>'+esc(dono||'(dono)')+'</strong> para <strong>'+esc(condutor||'(condutor)')+'</strong> conduzir <strong>'+esc(veiculo||'(veículo)')+'</strong>'+(placa?', placa <strong>'+esc(placa)+'</strong>':'')+', em viagem para <strong>'+(paises||'(países)')+'</strong>'+($('ida').value&&$('volta').value?', de <strong>'+fmtData($('ida').value)+'</strong> a <strong>'+fmtData($('volta').value)+'</strong>':'')+'. Junto vão o checklist de fronteira (documentos, Carta Verde, itens do carro) e os prazos do cartório/apostila. O texto completo aparece aqui após o pagamento aprovado.';
 }
 document.querySelectorAll('input').forEach(el=>el.addEventListener('input',atualizar));
 atualizar();
+
+function atualizarCtaFixo(){
+ const cta=$('ctaFixo');if(!cta)return;
+ const barra=typeof barraAtual==='function'?barraAtual():(resideAtual()==='nao'||!!BARRAS[casoAtual()]);
+ if(!$('painelKit').classList.contains('oculto')||!$('painelPix').classList.contains('oculto')){cta.classList.add('oculto');return;}
+ cta.classList.remove('oculto');cta.classList.toggle('barra',!!barra);
+ cta.textContent=vendavel()?'✅ Comprar agora — Pix ou cartão':(barra?'Ver por que este kit não serve':'Fazer a triagem para comprar — R$ 39,90');
+}
+$('ctaFixo').onclick=()=>{
+ if(vendavel()){$('comprarBox').scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const barra=typeof barraAtual==='function'?barraAtual():(resideAtual()==='nao'||!!BARRAS[casoAtual()]);
+ (barra?$('resultado'):document.querySelector('#formulario fieldset')).scrollIntoView({behavior:'smooth',block:'start'});
+};
+let brickCartao=null,montandoBrick=false;
+function mostrarFormaPagamento(cartao){
+ $('tabPix').setAttribute('aria-selected',String(!cartao));
+ $('tabCartao').setAttribute('aria-selected',String(!!cartao));
+ $('painelFormaPix').classList.toggle('oculto',!!cartao);
+ $('painelFormaCartao').classList.toggle('oculto',!cartao);
+ if(cartao)montarBrickCartao();
+}
+$('tabPix').onclick=()=>mostrarFormaPagamento(false);
+$('tabCartao').onclick=()=>mostrarFormaPagamento(true);
+function carregarSdkMP(){
+ if(window.MercadoPago)return Promise.resolve();
+ return new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://sdk.mercadopago.com/js/v2';sc.async=true;sc.onload=resolve;sc.onerror=()=>{sc.remove();reject(new Error('sdk'));};document.head.appendChild(sc);});
+}
+const MOTIVOS_CARTAO={cc_rejected_insufficient_amount:'Saldo/limite insuficiente neste cartão. Tente outro cartão ou pague no Pix.',cc_rejected_bad_filled_card_number:'Confira o número do cartão e tente de novo.',cc_rejected_bad_filled_date:'Confira a data de validade do cartão.',cc_rejected_bad_filled_security_code:'Confira o código de segurança (CVV).',cc_rejected_call_for_authorize:'O banco pediu autorização: ligue para o banco liberando a compra e tente de novo, ou pague no Pix.',cc_rejected_card_disabled:'Este cartão está desabilitado para compras online. Tente outro cartão ou pague no Pix.',cc_rejected_high_risk:'O Mercado Pago não aprovou por segurança. Tente outro cartão ou pague no Pix.',cc_rejected_max_attempts:'Muitas tentativas neste cartão. Aguarde um pouco ou pague no Pix.'};
+async function montarBrickCartao(){
+ if(brickCartao||montandoBrick)return;montandoBrick=true;
+ $('cartaoStatus').textContent='Carregando pagamento seguro do Mercado Pago…';
+ try{
+  const cfg=await fetch('/api/get-mp-config').then(r=>r.json());
+  if(!cfg||!cfg.public_key)throw new Error('config');
+  await carregarSdkMP();
+  const mp=new window.MercadoPago(cfg.public_key,{locale:'pt-BR'});
+  $('cardBrick_container').innerHTML='';
+  brickCartao=await mp.bricks().create('cardPayment','cardBrick_container',{
+   initialization:{amount:39.90,payer:{email:$('email').value.trim().toLowerCase()||undefined}},
+   customization:{paymentMethods:{maxInstallments:12,types:{excluded:['debit_card']}},visual:{style:{theme:document.documentElement.dataset.theme==='dark'?'dark':'default'}}},
+   callbacks:{
+    onReady:()=>{$('cartaoStatus').textContent='Pagamento seguro pelo Mercado Pago, sem sair desta página.';},
+    onSubmit:(formData)=>new Promise(async(resolve,reject)=>{
+     const pedido=coletarPedido();
+     if(!pedido){$('erro').scrollIntoView({behavior:'smooth',block:'center'});reject();return;}
+     $('cartaoStatus').textContent='Processando pagamento no Mercado Pago…';
+     try{
+      const{status,dados}=await chamar(Object.assign({},pedido,{acao:'mercosul-cartao',token:formData.token,payment_method_id:formData.payment_method_id,issuer_id:formData.issuer_id||'',installments:formData.installments,device_id:window.MP_DEVICE_SESSION_ID||'',payer:formData.payer||{}}));
+      if(status===422){$('cartaoStatus').textContent='A triagem barrou esta venda: confira o resultado da triagem acima.';reject();return;}
+      if(status===429){$('cartaoStatus').textContent='Muitas tentativas. Aguarde alguns minutos e tente de novo.';reject();return;}
+      if(status!==200||!dados.pagamentoId){$('cartaoStatus').textContent='Não consegui processar o cartão agora. Tente de novo ou pague no Pix.';reject();return;}
+      if(['approved','in_process','pending','authorized'].includes(dados.status)){
+       pagamentoId=dados.pagamentoId;emailPago=pedido.email;
+       salvarPix({pagamentoId,email:emailPago,tipo:'cartao'});
+       mostrarPagamentoCartao();acompanhar();resolve();return;
+      }
+      $('cartaoStatus').textContent=MOTIVOS_CARTAO[dados.statusDetail]||'Pagamento não aprovado. Confira os dados, tente outro cartão ou pague no Pix.';
+      reject();
+     }catch(e){$('cartaoStatus').textContent='Não consegui falar com o servidor agora. Tente de novo com internet.';reject();}
+    }),
+    onError:(erro)=>{console.warn('[kit] brick cartão',erro);if(!$('cartaoStatus').textContent)$('cartaoStatus').textContent='Confira os dados do cartão destacados acima.';}
+   }
+  });
+ }catch(e){$('cartaoStatus').textContent='Não consegui carregar o pagamento no cartão agora. Tente de novo em instantes ou pague no Pix.';}
+ finally{montandoBrick=false;}
+}
+function mostrarPagamentoCartao(){
+ $('tituloPagamento').textContent='Pagamento no cartão';
+ $('pixDetalhes').classList.add('oculto');
+ $('formulario').classList.add('oculto');$('painelPix').classList.remove('oculto');
+ $('aguardando').innerHTML='<strong>Conferindo seu pagamento…</strong><br>Assim que o Mercado Pago aprovar, seu kit aparece aqui sozinho. Não feche esta página.';
+ $('painelPix').scrollIntoView({behavior:'smooth'});atualizarCtaFixo();
+}
 async function chamar(corpo){
  const r=await fetch('/api/voo-divertido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});
  const dados=await r.json().catch(()=>({}));
  return {status:r.status,dados};
 }
 let pagamentoId=null,emailPago='',timerStatus=null,kitAtual='';
-$('pagar').onclick=async()=>{
+function coletarPedido(){
  $('erro').textContent='';
  const paises=paisesAtuais();
- if(!paises.length){$('erro').textContent='Marque pelo menos um país da viagem.';return;}
- if(!$('ida').value||!$('volta').value||$('volta').value<$('ida').value){$('erro').textContent='Confira as datas de ida e volta.';return;}
+ if(!paises.length){$('erro').textContent='Marque pelo menos um país da viagem.';return null;}
+ if(!$('ida').value||!$('volta').value||$('volta').value<$('ida').value){$('erro').textContent='Confira as datas de ida e volta.';return null;}
  const obrig=[['dono','o nome do dono'],['donoDoc','o documento do dono'],['condutor','quem vai dirigir'],['condutorDoc','o documento do condutor'],['veiculo','o veículo'],['placa','a placa'],['chassi','o chassi']];
- for(const[id,rotulo]of obrig){if(!$(''+id).value.trim()){$('erro').textContent='Falta preencher '+rotulo+'.';$(id).focus();return;}}
- if(casoAtual()==='empresa'&&!$('representante').value.trim()){$('erro').textContent='Falta quem assina pela empresa.';$('representante').focus();return;}
+ for(const[id,rotulo]of obrig){if(!$(id).value.trim()){$('erro').textContent='Falta preencher '+rotulo+'.';$(id).focus();return null;}}
+ if(casoAtual()==='empresa'&&!$('representante').value.trim()){$('erro').textContent='Falta quem assina pela empresa.';$('representante').focus();return null;}
  const email=$('email').value.trim();
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('erro').textContent='Confira seu e-mail, é só para o recibo do Pix.';$('email').focus();return;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('erro').textContent='Confira seu e-mail, é só para o recibo do pagamento.';$('email').focus();return null;}
+ return {caso:casoAtual(),reside_brasil:true,paises,ida:$('ida').value,volta:$('volta').value,
+  dono:$('dono').value.trim(),dono_doc:$('donoDoc').value.trim(),representante:$('representante').value.trim(),
+  relacao:$('relacao').value.trim(),condutor:$('condutor').value.trim(),condutor_doc:$('condutorDoc').value.trim(),
+  condutor2:$('condutor2').value.trim(),veiculo:$('veiculo').value.trim(),placa:$('placa').value.trim(),
+  chassi:$('chassi').value.trim(),email,site:$('site').value,tempo_ms:Date.now()-inicioPagina};
+}
+$('pagar').onclick=async()=>{
+ const pedido=coletarPedido();if(!pedido)return;
+ const email=pedido.email;
  $('pagar').disabled=true;$('pagar').textContent='Gerando seu Pix…';
  try{
-  const{status,dados}=await chamar({acao:'mercosul-pix',caso:casoAtual(),reside_brasil:true,paises,
-   ida:$('ida').value,volta:$('volta').value,dono:$('dono').value.trim(),dono_doc:$('donoDoc').value.trim(),
-   representante:$('representante').value.trim(),relacao:$('relacao').value.trim(),
-   condutor:$('condutor').value.trim(),condutor_doc:$('condutorDoc').value.trim(),condutor2:$('condutor2').value.trim(),
-   veiculo:$('veiculo').value.trim(),placa:$('placa').value.trim(),chassi:$('chassi').value.trim(),
-   email,site:$('site').value,tempo_ms:Date.now()-inicioPagina});
+  const{status,dados}=await chamar(Object.assign({},pedido,{acao:'mercosul-pix'}));
   if(status===422)throw new Error('TRIAGEM');
   if(status!==200||!dados.ok)throw new Error(dados.erro||'PAGAMENTO');
   pagamentoId=dados.pagamentoId;emailPago=email;
-  salvarPix({pagamentoId,email,copiaCola:dados.copiaCola,qrBase64:dados.qrBase64||null,expiraEm:dados.expiraEm||(Date.now()+30*60*1000)});
+  salvarPix({pagamentoId,email,tipo:'pix',copiaCola:dados.copiaCola,qrBase64:dados.qrBase64||null,expiraEm:dados.expiraEm||(Date.now()+30*60*1000)});
   mostrarPix(dados.copiaCola,dados.qrBase64,dados.expiraEm);
+  $('tituloPagamento').textContent='Pague com Pix';$('pixDetalhes').classList.remove('oculto');
   $('formulario').classList.add('oculto');$('painelPix').classList.remove('oculto');
-  $('painelPix').scrollIntoView({behavior:'smooth'});acompanhar();
+  $('painelPix').scrollIntoView({behavior:'smooth'});atualizarCtaFixo();acompanhar();
  }catch(e){
-  $('pagar').disabled=false;$('pagar').textContent='Pagar R$ 39,90 no Pix e receber o kit';
+  $('pagar').disabled=false;$('pagar').textContent='Comprar por R$ 39,90 no Pix';
   $('erro').textContent=e.message==='TRIAGEM'?'A triagem barrou esta venda: confira o resultado da triagem acima.':'Não consegui gerar o Pix agora. Espere um pouquinho e toque de novo.';
  }
 };
@@ -252,8 +362,8 @@ function resetar(){
  try{localStorage.removeItem('mercosul-pagamento');}catch(e){}
  $('painelPix').classList.add('oculto');$('painelKit').classList.add('oculto');$('formulario').classList.remove('oculto');
  $('copiaCola').textContent='';$('qrImg').removeAttribute('src');$('qrImg').classList.add('oculto');$('validade').textContent='';
- $('pagar').disabled=false;$('pagar').textContent='Pagar R$ 39,90 no Pix e receber o kit';
- $('aguardando').innerHTML='<strong>Esperando o pagamento…</strong><br>Assim que o Pix cair, seu kit aparece aqui sozinho. Não feche esta página.';
+ $('pagar').disabled=false;$('pagar').textContent='Comprar por R$ 39,90 no Pix';$('tituloPagamento').textContent='Pague com Pix';$('pixDetalhes').classList.remove('oculto');mostrarFormaPagamento(false);
+ $('aguardando').innerHTML='<strong>Esperando o pagamento…</strong><br>Assim que o pagamento for aprovado, seu kit aparece aqui sozinho. Não feche esta página.';atualizarCtaFixo();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('cancelar').onclick=resetar;
@@ -265,7 +375,7 @@ function acompanhar(){
    if(dados.status==='approved'&&dados.kit){clearInterval(timerStatus);try{localStorage.removeItem('mercosul-pagamento');}catch(e){}mostrarKit(dados.kit);}
    else if(['rejected','cancelled','refunded','charged_back'].includes(dados.status)||dados.expirado){
     clearInterval(timerStatus);
-    $('aguardando').innerHTML='Este Pix expirou ou não foi concluído. Toque em “Cancelar e fazer de novo” para gerar outro.';
+    $('aguardando').innerHTML='Este pagamento expirou ou não foi concluído. Toque em “Cancelar e fazer de novo” para tentar outra vez.';
     try{localStorage.removeItem('mercosul-pagamento');}catch(e){}
    }
   }catch(e){}
@@ -275,7 +385,7 @@ function acompanhar(){
 function mostrarKit(kit){
  kitAtual=kit;$('kitTexto').textContent=kit;
  $('painelPix').classList.add('oculto');$('formulario').classList.add('oculto');
- $('painelKit').classList.remove('oculto');$('painelKit').scrollIntoView({behavior:'smooth'});
+ $('painelKit').classList.remove('oculto');$('painelKit').scrollIntoView({behavior:'smooth'});atualizarCtaFixo();
 }
 $('baixar').onclick=()=>{
  const a=document.createElement('a');
@@ -286,12 +396,15 @@ $('baixar').onclick=()=>{
 $('imprimir').onclick=()=>window.print();
 try{
  const salvo=JSON.parse(localStorage.getItem('mercosul-pagamento')||'null');
- if(salvo&&salvo.pagamentoId&&salvo.email&&salvo.copiaCola&&(!salvo.expiraEm||salvo.expiraEm>Date.now())){
+ if(salvo&&salvo.pagamentoId&&salvo.email&&salvo.tipo==='cartao'){
+  pagamentoId=salvo.pagamentoId;emailPago=salvo.email;
+  mostrarPagamentoCartao();acompanhar();
+ }else if(salvo&&salvo.pagamentoId&&salvo.email&&salvo.copiaCola&&(!salvo.expiraEm||salvo.expiraEm>Date.now())){
   pagamentoId=salvo.pagamentoId;emailPago=salvo.email;
   mostrarPix(salvo.copiaCola,salvo.qrBase64,salvo.expiraEm);
   $('formulario').classList.add('oculto');$('painelPix').classList.remove('oculto');
   $('aguardando').innerHTML='<strong>Conferindo seu pagamento…</strong><br>Se você já pagou, seu kit aparece aqui sozinho. Se não pagou, o código continua aqui em cima.';
-  acompanhar();
+  atualizarCtaFixo();acompanhar();
  }else if(salvo){try{localStorage.removeItem('mercosul-pagamento');}catch(e){}}
 }catch(e){try{localStorage.removeItem('mercosul-pagamento');}catch(_){}}
 </script>

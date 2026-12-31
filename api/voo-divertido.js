@@ -583,8 +583,8 @@ async function acaoPoeta(corpo, event, email) {
 // ---- Kit Mercosul (carro de terceiro: minuta p/ cartório + checklist) ----
 // Piggyback nesta função (teto de 12 Serverless Functions, sem api/ nova).
 // Sem tabela nova: dados viajam no metadata do pagamento MP e o kit final
-// SÓ é gerado depois do Pix aprovado. Triagem no servidor barra venda
-// errada (leasing/locadora/carro próprio/financiado no próprio nome):
+// SÓ é gerado depois do pagamento aprovado (Pix ou cartão). Triagem
+// no servidor barra venda errada (leasing/locadora/carro próprio/financiado):
 // nesses casos o papel certo vem do banco/locadora, não de um modelo.
 // Página: public/kit-mercosul.html · Guia: public/guias/carro-de-terceiro-mercosul.html
 const PRECO_MERCOSUL = 39.90;
@@ -685,17 +685,67 @@ function mercKitTexto(d) {
   linhas.push('', 'AVISO: este kit é um modelo informativo preparado a partir dos seus dados, não é consultoria jurídica nem documento oficial. Quem lavra a procuração é o cartório de notas; quem decide a entrada é a autoridade de fronteira de cada país. O CartasApp não promete nem garante a travessia. Em caso concreto ou dúvida, procure o cartório, o consulado do país de destino ou um advogado.');
   return linhas.join('\n');
 }
+
+function dadosCartaoMP(corpo) {
+  const token = String(corpo.token || '');
+  const metodo = String(corpo.payment_method_id || '');
+  const parcelas = Number(corpo.installments);
+  if (!/^[A-Za-z0-9_-]{16,}$/.test(token) || !/^[a-z0-9_]{2,30}$/.test(metodo)
+    || !Number.isInteger(parcelas) || parcelas < 1 || parcelas > 12) return null;
+  const ident = (corpo.payer && corpo.payer.identification) || {};
+  const identTipo = String(ident.type || '').slice(0, 10);
+  const identNum = String(ident.number || '').replace(/\D/g, '').slice(0, 14);
+  return {
+    token, metodo, parcelas,
+    emissor: /^\d{1,12}$/.test(String(corpo.issuer_id || '')) ? String(corpo.issuer_id) : null,
+    deviceId: /^[A-Za-z0-9_-]{8,128}$/.test(String(corpo.device_id || '')) ? String(corpo.device_id) : null,
+    identTipo, identNum,
+  };
+}
+async function cobrarCartaoMP({ preco, descricao, ref, email, metadata, cartao }) {
+  const corpoMP = {
+    transaction_amount: preco, token: cartao.token, description: descricao,
+    installments: cartao.parcelas, payment_method_id: cartao.metodo,
+    payer: { email }, external_reference: ref,
+    notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+    statement_descriptor: 'CARTASAPP', metadata,
+  };
+  if (cartao.emissor) corpoMP.issuer_id = cartao.emissor;
+  if (cartao.identTipo && cartao.identNum) corpoMP.payer.identification = { type: cartao.identTipo, number: cartao.identNum };
+  return mpFetch('/v1/payments', {
+    method: 'POST',
+    headers: { 'X-Idempotency-Key': ref, ...(cartao.deviceId ? { 'X-meli-session-id': cartao.deviceId } : {}) },
+    body: JSON.stringify(corpoMP),
+  });
+}
 async function acaoMercosul(corpo, event, email) {
-  if (corpo.acao === 'mercosul-pix') {
+  if (corpo.acao === 'mercosul-pix' || corpo.acao === 'mercosul-cartao') {
     if (poetaLimpar(corpo.site, 50)) return resp(400, { erro: 'DADOS' });
     if (!(Number(corpo.tempo_ms) >= 2500)) return resp(400, { erro: 'DADOS' });
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resp(400, { erro: 'DADOS' });
     const v = mercValidar(corpo);
     if (v.erro) return resp(v.erro === 'TRIAGEM' ? 422 : 400, { erro: v.erro, caso: v.caso || null });
-    if (poetaLimite(chaveTentativa(event, 'mercosul-pix', email), 5)) return resp(429, { erro: 'TENTATIVAS' });
+    if (poetaLimite(chaveTentativa(event, corpo.acao, email), 5)) return resp(429, { erro: 'TENTATIVAS' });
     if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     const d = v.d;
     const ref = 'mercosul-' + crypto.randomUUID();
+    const metadata = {
+      merc_email: email, merc_caso: d.caso, merc_paises: d.paises, merc_dono: d.dono,
+      merc_dono_doc: d.donoDoc, merc_representante: d.representante, merc_condutor: d.condutor,
+      merc_condutor_doc: d.condutorDoc, merc_condutor2: d.condutor2, merc_veiculo: d.veiculo,
+      merc_placa: d.placa, merc_chassi: d.chassi, merc_ida: d.ida, merc_volta: d.volta,
+      merc_relacao: d.relacao,
+    };
+    if (corpo.acao === 'mercosul-cartao') {
+      const cartao = dadosCartaoMP(corpo);
+      if (!cartao) return resp(400, { erro: 'DADOS' });
+      const r = await cobrarCartaoMP({ preco: PRECO_MERCOSUL, descricao: 'Kit Mercosul — carro de terceiro (minuta + checklist)', ref, email, metadata, cartao });
+      if (!r || !r.dados || !r.dados.id) {
+        console.error('[mercosul] Cartão MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+        return resp(502, { erro: 'PAGAMENTO' });
+      }
+      return resp(200, { ok: true, preco: PRECO_MERCOSUL, pagamentoId: r.dados.id, status: r.dados.status, statusDetail: r.dados.status_detail || null });
+    }
     const r = await mpFetch('/v1/payments', {
       method: 'POST',
       headers: { 'X-Idempotency-Key': ref },
@@ -706,13 +756,7 @@ async function acaoMercosul(corpo, event, email) {
         payer: { email },
         external_reference: ref,
         notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
-        metadata: {
-          merc_email: email, merc_caso: d.caso, merc_paises: d.paises, merc_dono: d.dono,
-          merc_dono_doc: d.donoDoc, merc_representante: d.representante, merc_condutor: d.condutor,
-          merc_condutor_doc: d.condutorDoc, merc_condutor2: d.condutor2, merc_veiculo: d.veiculo,
-          merc_placa: d.placa, merc_chassi: d.chassi, merc_ida: d.ida, merc_volta: d.volta,
-          merc_relacao: d.relacao,
-        },
+        metadata,
         date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
       }),
     });
@@ -753,7 +797,7 @@ async function acaoMercosul(corpo, event, email) {
 // ---- Kit Arrependimento Multipropriedade/cota resort (7 dias) ----
 // Piggyback nesta função (teto de 12 Serverless Functions, sem api/ nova).
 // Sem tabela nova: dados viajam no metadata do pagamento MP e o kit final
-// SÓ é gerado depois do Pix aprovado. Triagem no servidor barra venda
+// SÓ é gerado depois do pagamento aprovado (Pix ou cartão). Triagem no servidor barra venda
 // errada: fora dos 7 dias, assinatura na sede/loja permanente, cota já
 // usada, escritura registrada ou cancelamento já notificado — nesses
 // casos o caminho é distrato/Procon/advogado, não este modelo.
@@ -918,16 +962,37 @@ function multiKitTexto(d) {
   return linhas.join('\n');
 }
 async function acaoMulti(corpo, event, email) {
-  if (corpo.acao === 'multi-pix') {
+  if (corpo.acao === 'multi-pix' || corpo.acao === 'multi-cartao') {
     if (poetaLimpar(corpo.site, 50)) return resp(400, { erro: 'DADOS' });
     if (!(Number(corpo.tempo_ms) >= 2500)) return resp(400, { erro: 'DADOS' });
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resp(400, { erro: 'DADOS' });
     const v = multiValidar(corpo);
     if (v.erro) return resp(v.erro === 'TRIAGEM' ? 422 : 400, { erro: v.erro, caso: v.caso || null });
-    if (poetaLimite(chaveTentativa(event, 'multi-pix', email), 5)) return resp(429, { erro: 'TENTATIVAS' });
+    if (poetaLimite(chaveTentativa(event, corpo.acao, email), 5)) return resp(429, { erro: 'TENTATIVAS' });
     if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     const d = v.d;
     const ref = 'multi-' + crypto.randomUUID();
+    const metadata = {
+          multi_email: email, multi_tipo: d.tipo, multi_onde: d.onde, multi_onde_texto: d.ondeTexto,
+          multi_assinatura: d.assinatura, multi_criado: multiHojeBR(),
+          multi_forma: d.forma, multi_valor: String(d.valor),
+          multi_nome: d.nome, multi_cpf: d.cpf, multi_nome2: d.nome2,
+          multi_endereco: d.endereco, multi_cidade: d.cidade,
+          multi_empresa: d.empresa, multi_empresa_doc: d.empresaDoc,
+          multi_empresa_endereco: d.empresaEndereco, multi_empresa_email: d.empresaEmail,
+          multi_contrato: d.contrato, multi_empreendimento: d.empreendimento,
+          multi_cota: d.cota, multi_reembolso: d.reembolso,
+        };
+    if (corpo.acao === 'multi-cartao') {
+      const cartao = dadosCartaoMP(corpo);
+      if (!cartao) return resp(400, { erro: 'DADOS' });
+      const r = await cobrarCartaoMP({ preco: PRECO_MULTI, descricao: 'Kit Arrependimento Multipropriedade — carta + roteiro de envio', ref, email, metadata, cartao });
+      if (!r || !r.dados || !r.dados.id) {
+        console.error('[multi] Cartão MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+        return resp(502, { erro: 'PAGAMENTO' });
+      }
+      return resp(200, { ok: true, preco: PRECO_MULTI, pagamentoId: r.dados.id, status: r.dados.status, statusDetail: r.dados.status_detail || null });
+    }
     const r = await mpFetch('/v1/payments', {
       method: 'POST',
       headers: { 'X-Idempotency-Key': ref },
@@ -938,17 +1003,7 @@ async function acaoMulti(corpo, event, email) {
         payer: { email },
         external_reference: ref,
         notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
-        metadata: {
-          multi_email: email, multi_tipo: d.tipo, multi_onde: d.onde, multi_onde_texto: d.ondeTexto,
-          multi_assinatura: d.assinatura, multi_criado: multiHojeBR(),
-          multi_forma: d.forma, multi_valor: String(d.valor),
-          multi_nome: d.nome, multi_cpf: d.cpf, multi_nome2: d.nome2,
-          multi_endereco: d.endereco, multi_cidade: d.cidade,
-          multi_empresa: d.empresa, multi_empresa_doc: d.empresaDoc,
-          multi_empresa_endereco: d.empresaEndereco, multi_empresa_email: d.empresaEmail,
-          multi_contrato: d.contrato, multi_empreendimento: d.empreendimento,
-          multi_cota: d.cota, multi_reembolso: d.reembolso,
-        },
+        metadata,
         date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
       }),
     });
@@ -1005,9 +1060,9 @@ async function handler(event) {
     // Poeta da Família: automático e sem banco (antes do bloqueio de config).
     if (corpo.acao === 'poeta-pix' || corpo.acao === 'poeta-status') return await acaoPoeta(corpo, event, email);
     // Kit Mercosul: automático e sem banco (antes do bloqueio de config).
-    if (corpo.acao === 'mercosul-pix' || corpo.acao === 'mercosul-status') return await acaoMercosul(corpo, event, email);
+    if (corpo.acao === 'mercosul-pix' || corpo.acao === 'mercosul-cartao' || corpo.acao === 'mercosul-status') return await acaoMercosul(corpo, event, email);
     // Kit Arrependimento Multipropriedade: automático e sem banco (antes do bloqueio de config).
-    if (corpo.acao === 'multi-pix' || corpo.acao === 'multi-status') return await acaoMulti(corpo, event, email);
+    if (corpo.acao === 'multi-pix' || corpo.acao === 'multi-cartao' || corpo.acao === 'multi-status') return await acaoMulti(corpo, event, email);
     if (!db) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     // ---- webhook da vitrine (Hotmart/Kiwify/Greenn via ponte com segredo) ----
     // Idempotente e sem travar o comprador, SEM SQL novo:

@@ -36,6 +36,21 @@
 .km-tabela table{border-collapse:collapse;width:100%;min-width:640px}
 .km-tabela th,.km-tabela td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.45}
 .km-tabela th{background:var(--bg-secondary)}
+body{padding-bottom:110px}
+.cta-fixo-kit{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:999;max-width:760px;margin:0 auto;display:block;text-align:center;border-radius:16px;padding:18px 16px;background:#16a34a;color:#fff!important;font-size:19px;font-weight:900;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+@media(max-width:700px){
+ .cta-fixo-kit{font-size:17px;padding:16px 12px}
+ .km-tabela{overflow:visible}
+ .km-tabela table{min-width:0;width:100%}
+ .km-tabela thead{display:none}
+ .km-tabela table,.km-tabela tbody,.km-tabela tr,.km-tabela td{display:block;width:100%;box-sizing:border-box}
+ .km-tabela tr{border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 0 14px;background:var(--bg-secondary)}
+ .km-tabela td{border:0;padding:7px 0;overflow-wrap:break-word}
+ .km-tabela td::before{content:attr(data-rotulo);display:block;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:3px}
+ .km-tabela td:first-child{font-size:18px;font-weight:800}
+}
+@media print{.cta-fixo-kit{display:none!important}body{padding-bottom:0}}
+
 </style>
 </head>
 <body>
@@ -70,18 +85,18 @@
 <div class="km-tabela"><table>
 <thead><tr><th>Onde você assinou</th><th>7 dias?</th><th>Fundamento e efeito</th></tr></thead>
 <tbody>
-<tr><td>Estande ou sala de vendas fora da sede (resort, hotel, shopping, feira, apresentação com brinde)</td><td>Sim, na triagem</td><td>CDC, art. 49; e, quando aplicável à incorporação, Lei 4.591/1964, art. 67-A, § 10: devolução de todos os valores antecipados, <strong>inclusive a corretagem</strong>. Prova tempestiva por carta registrada com AR (§ 11)</td></tr>
-<tr><td>Fora do estabelecimento: casa, online, telefone, WhatsApp</td><td>Sim, na triagem</td><td>CDC, art. 49: desistir em 7 dias da assinatura; valores pagos devolvidos <strong>de imediato, monetariamente atualizados</strong> (parágrafo único)</td></tr>
-<tr><td>Sede, escritório ou loja permanente da empresa, indo por conta própria</td><td>Em regra, não</td><td>Não é contratação fora do estabelecimento nem estande/fora da sede. Caminho: distrato ou outra fundamentação (promessa enganosa, falha da empresa) via Procon/advogado</td></tr>
-<tr><td>Já usou a cota/clube ou já tem escritura registrada</td><td>Caso muda</td><td>Uso gera discussão de fruição/benefício; escritura registrada envolve cartório de imóveis e distrato formal. Procure advogado/Defensoria antes de qualquer carta</td></tr>
-<tr><td>Passaram os 7 dias</td><td>Não é arrependimento</td><td>É <strong>distrato</strong>, com possíveis retenções (ver abaixo). Não assine distrato com retenção sem ler e comparar</td></tr>
+<tr><td data-rotulo="Onde você assinou">Estande ou sala de vendas fora da sede (resort, hotel, shopping, feira, apresentação com brinde)</td><td data-rotulo="7 dias?">Sim, na triagem</td><td data-rotulo="Fundamento e efeito">CDC, art. 49; e, quando aplicável à incorporação, Lei 4.591/1964, art. 67-A, § 10: devolução de todos os valores antecipados, <strong>inclusive a corretagem</strong>. Prova tempestiva por carta registrada com AR (§ 11)</td></tr>
+<tr><td data-rotulo="Onde você assinou">Fora do estabelecimento: casa, online, telefone, WhatsApp</td><td data-rotulo="7 dias?">Sim, na triagem</td><td data-rotulo="Fundamento e efeito">CDC, art. 49: desistir em 7 dias da assinatura; valores pagos devolvidos <strong>de imediato, monetariamente atualizados</strong> (parágrafo único)</td></tr>
+<tr><td data-rotulo="Onde você assinou">Sede, escritório ou loja permanente da empresa, indo por conta própria</td><td data-rotulo="7 dias?">Em regra, não</td><td data-rotulo="Fundamento e efeito">Não é contratação fora do estabelecimento nem estande/fora da sede. Caminho: distrato ou outra fundamentação (promessa enganosa, falha da empresa) via Procon/advogado</td></tr>
+<tr><td data-rotulo="Onde você assinou">Já usou a cota/clube ou já tem escritura registrada</td><td data-rotulo="7 dias?">Caso muda</td><td data-rotulo="Fundamento e efeito">Uso gera discussão de fruição/benefício; escritura registrada envolve cartório de imóveis e distrato formal. Procure advogado/Defensoria antes de qualquer carta</td></tr>
+<tr><td data-rotulo="Onde você assinou">Passaram os 7 dias</td><td data-rotulo="7 dias?">Não é arrependimento</td><td data-rotulo="Fundamento e efeito">É <strong>distrato</strong>, com possíveis retenções (ver abaixo). Não assine distrato com retenção sem ler e comparar</td></tr>
 </tbody></table></div>
 <p>Dois cuidados honestos: <strong>(1)</strong> o art. 67-A foi escrito para <strong>incorporações imobiliárias</strong> e a Lei 4.591/1964 se aplica à multipropriedade de forma supletiva/subsidiária — a incidência depende da estrutura do empreendimento (fração vendida pelo incorporador numa incorporação registrada ou não); por isso a carta invoca o dispositivo <em>quando aplicável</em>, junto do CDC, art. 49. <strong>(2)</strong> Sala de vendas dentro do próprio resort é o ponto que as empresas mais contestam (“era nosso estabelecimento”): guarde convite, brinde, mensagens e prints da abordagem para mostrar como a venda aconteceu.</p>
 
 <aside class="ca-doc" aria-label="Kit Arrependimento Multipropriedade">
 <div class="ca-doc-head"><span class="ca-eyebrow">CartasApp · Kit Arrependimento</span></div>
 <h3 class="ca-title">Triagem do prazo + carta preenchida + roteiro de prova</h3>
-<p class="ca-text">Informe a data e o local da assinatura, o que comprou, se já usou e como pagou. Se o caso se enquadrar, o kit monta a <strong>notificação de arrependimento com os seus dados</strong>, o <strong>roteiro de envio com prova</strong> (e-mail, carta registrada com AR, Consumidor.gov.br/Procon e contestação no cartão) e o <strong>checklist de prazos</strong> — <strong>R$ 59,90 no Pix</strong>, entregue na página. Fora do prazo ou fora do arrependimento, a triagem <strong>barra a venda</strong> e orienta o caminho certo.</p>
+<p class="ca-text">Informe a data e o local da assinatura, o que comprou, se já usou e como pagou. Se o caso se enquadrar, o kit monta a <strong>notificação de arrependimento com os seus dados</strong>, o <strong>roteiro de envio com prova</strong> (e-mail, carta registrada com AR, Consumidor.gov.br/Procon e contestação no cartão) e o <strong>checklist de prazos</strong> — <strong>R$ 59,90 no Pix ou cartão de crédito</strong>, entregue na página. Fora do prazo ou fora do arrependimento, a triagem <strong>barra a venda</strong> e orienta o caminho certo.</p>
 <div class="ca-doc-actions"><a class="ca-btn" href="/kit-arrependimento-multipropriedade.html">Fazer a triagem grátis</a><span class="ca-doc-price">R$ 59,90 se o kit servir para você</span></div>
 <p class="ca-meta">Sem promessa de cancelamento ou reembolso · Modelo informativo, não consultoria jurídica</p>
 </aside>
@@ -144,7 +159,7 @@
 <h3 class="ca-title">Confira em 1 minuto se você ainda está no prazo</h3>
 <p class="ca-text">A triagem calcula o 7º dia a partir da assinatura e barra a venda se o caso não for de arrependimento — com orientação para distrato, Procon ou advogado. Se enquadrar, a carta sai preenchida com os seus dados, com o roteiro completo de envio com prova.</p>
 <div class="ca-doc-actions"><a class="ca-btn" href="/kit-arrependimento-multipropriedade.html">Fazer a triagem — Kit Arrependimento</a></div>
-<p class="ca-meta">R$ 59,90 no Pix, só se o kit servir · Entrega na página após o pagamento · Envie a carta no mesmo dia</p>
+<p class="ca-meta">R$ 59,90 no Pix ou cartão de crédito, só se o kit servir · Entrega na página após o pagamento · Envie a carta no mesmo dia</p>
 </aside>
 
 <h2>Fontes e aviso</h2>
@@ -170,5 +185,6 @@
 <p>Este site não presta aconselhamento jurídico. O CartasApp é uma ferramenta tecnológica privada para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos documentos oficiais e não possuímos vínculo com Governo, Procons, Correios ou cartórios.</p>
 <p>CartasApp &copy; 2026 &middot; <a href="/termos.html" class="footer-link">Termos de Uso</a> &middot; <a href="/privacidade.html" class="footer-link">Política de Privacidade</a> &middot; <a href="/sobre.html" class="footer-link">Sobre</a> &middot; <a href="/blog.html" class="footer-link">Central de Ajuda</a></p>
 </div></div></footer>
+<a class="cta-fixo-kit" href="/kit-arrependimento-multipropriedade.html">Fazer triagem e comprar o kit — R$ 59,90</a>
 </body>
 </html>

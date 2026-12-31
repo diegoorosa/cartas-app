@@ -41,6 +41,21 @@
 .km-tabela table{border-collapse:collapse;width:100%;min-width:640px}
 .km-tabela th,.km-tabela td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.45}
 .km-tabela th{background:var(--bg-secondary)}
+body{padding-bottom:110px}
+.cta-fixo-kit{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:999;max-width:760px;margin:0 auto;display:block;text-align:center;border-radius:16px;padding:18px 16px;background:#16a34a;color:#fff!important;font-size:19px;font-weight:900;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+@media(max-width:700px){
+ .cta-fixo-kit{font-size:17px;padding:16px 12px}
+ .km-tabela{overflow:visible}
+ .km-tabela table{min-width:0;width:100%}
+ .km-tabela thead{display:none}
+ .km-tabela table,.km-tabela tbody,.km-tabela tr,.km-tabela td{display:block;width:100%;box-sizing:border-box}
+ .km-tabela tr{border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 0 14px;background:var(--bg-secondary)}
+ .km-tabela td{border:0;padding:7px 0;overflow-wrap:break-word}
+ .km-tabela td::before{content:attr(data-rotulo);display:block;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:3px}
+ .km-tabela td:first-child{font-size:18px;font-weight:800}
+}
+@media print{.cta-fixo-kit{display:none!important}body{padding-bottom:0}}
+
 </style>
 </head>
 <body>
@@ -71,21 +86,21 @@
 <div class="km-tabela"><table>
 <thead><tr><th>Caso</th><th>Papel exigido</th><th>Recomendação</th></tr></thead>
 <tbody>
-<tr><td>Carro no nome de quem dirige, quitado</td><td>Nenhuma autorização</td><td>CRLV impresso + Carta Verde</td></tr>
-<tr><td>Financiado CDC/consórcio, CRLV no seu nome</td><td>Carta do banco/administradora (consulados do Uruguai pedem; a aduana nem sempre)</td><td>Carta com firma reconhecida + apostila, por precaução</td></tr>
-<tr><td>Leasing (CRLV no nome do banco)</td><td>Autorização apostilada do banco proprietário — é veículo de terceiro</td><td>Pedir ao banco com antecedência; modelo nenhum substitui</td></tr>
-<tr><td>Cônjuge, pai, mãe, filho, irmão, avô ou neto do dono</td><td>Dispensa com prova de parentesco (regra do Mercosul)</td><td>Certidão + procuração pública apostilada mesmo assim</td></tr>
-<tr><td>Amigo, sogro, cunhado ou outra pessoa</td><td>Procuração pública do dono</td><td>Apostilada, com placa, chassi, países e datas</td></tr>
-<tr><td>Empresa</td><td>Autorização do representante legal</td><td>Procuração pública apostilada + contrato social</td></tr>
-<tr><td>Alugado</td><td>Autorização para Circulação no Mercosul (ACM) da locadora, até 90 dias</td><td>Confirmar na reserva, pedir com 3+ dias; conferir a placa do carro entregue</td></tr>
-<tr><td>Outro motorista vai dirigir ou voltar com o carro</td><td>Autorização do dono para essa pessoa também</td><td>Incluir todos os condutores na procuração</td></tr>
+<tr><td data-rotulo="Caso">Carro no nome de quem dirige, quitado</td><td data-rotulo="Papel exigido">Nenhuma autorização</td><td data-rotulo="Recomendação">CRLV impresso + Carta Verde</td></tr>
+<tr><td data-rotulo="Caso">Financiado CDC/consórcio, CRLV no seu nome</td><td data-rotulo="Papel exigido">Carta do banco/administradora (consulados do Uruguai pedem; a aduana nem sempre)</td><td data-rotulo="Recomendação">Carta com firma reconhecida + apostila, por precaução</td></tr>
+<tr><td data-rotulo="Caso">Leasing (CRLV no nome do banco)</td><td data-rotulo="Papel exigido">Autorização apostilada do banco proprietário — é veículo de terceiro</td><td data-rotulo="Recomendação">Pedir ao banco com antecedência; modelo nenhum substitui</td></tr>
+<tr><td data-rotulo="Caso">Cônjuge, pai, mãe, filho, irmão, avô ou neto do dono</td><td data-rotulo="Papel exigido">Dispensa com prova de parentesco (regra do Mercosul)</td><td data-rotulo="Recomendação">Certidão + procuração pública apostilada mesmo assim</td></tr>
+<tr><td data-rotulo="Caso">Amigo, sogro, cunhado ou outra pessoa</td><td data-rotulo="Papel exigido">Procuração pública do dono</td><td data-rotulo="Recomendação">Apostilada, com placa, chassi, países e datas</td></tr>
+<tr><td data-rotulo="Caso">Empresa</td><td data-rotulo="Papel exigido">Autorização do representante legal</td><td data-rotulo="Recomendação">Procuração pública apostilada + contrato social</td></tr>
+<tr><td data-rotulo="Caso">Alugado</td><td data-rotulo="Papel exigido">Autorização para Circulação no Mercosul (ACM) da locadora, até 90 dias</td><td data-rotulo="Recomendação">Confirmar na reserva, pedir com 3+ dias; conferir a placa do carro entregue</td></tr>
+<tr><td data-rotulo="Caso">Outro motorista vai dirigir ou voltar com o carro</td><td data-rotulo="Papel exigido">Autorização do dono para essa pessoa também</td><td data-rotulo="Recomendação">Incluir todos os condutores na procuração</td></tr>
 </tbody></table></div>
 <p>Dois detalhes que derrubam viagem: <strong>sogro, cunhado, genro, nora, tio e primo não estão na dispensa</strong> (ela é só cônjuge + sangue até o 2º grau), e <strong>quem mora fora do Brasil não pode dirigir veículo brasileiro</strong> nesses países, nem com autorização.</p>
 
 <aside class="ca-doc" aria-label="Kit Mercosul">
 <div class="ca-doc-head"><span class="ca-eyebrow">CartasApp · Kit Mercosul</span></div>
 <h3 class="ca-title">Triagem em 1 minuto + minuta pronta para o cartório</h3>
-<p class="ca-text">Responda de quem é o carro, quem dirige, os países e as datas. Se o seu caso pede procuração, o kit monta a minuta com os seus dados, o checklist de fronteira e os prazos — <strong>R$ 39,90 no Pix</strong>, entregue na página. Se o papel certo tiver que vir do banco ou da locadora, a triagem barra a venda e te orienta.</p>
+<p class="ca-text">Responda de quem é o carro, quem dirige, os países e as datas. Se o seu caso pede procuração, o kit monta a minuta com os seus dados, o checklist de fronteira e os prazos — <strong>R$ 39,90 no Pix ou cartão de crédito</strong>, entregue na página. Se o papel certo tiver que vir do banco ou da locadora, a triagem barra a venda e te orienta.</p>
 <div class="ca-doc-actions"><a class="ca-btn" href="/kit-mercosul.html">Fazer a triagem grátis</a><span class="ca-doc-price">R$ 39,90 se o kit servir para você</span></div>
 <p class="ca-meta">Quem lavra é o cartório · Sem promessa de travessia · Modelo informativo, não consultoria</p>
 </aside>
@@ -143,7 +158,7 @@
 <h3 class="ca-title">Descubra em 1 minuto qual papel o seu caso pede</h3>
 <p class="ca-text">A triagem é grátis e honesta: leasing e locadora são barrados com orientação, parente dispensado vê o aviso antes de pagar, e amigo/empresa recebem a minuta pronta para o cartório.</p>
 <div class="ca-doc-actions"><a class="ca-btn" href="/kit-mercosul.html">Fazer a triagem — Kit Mercosul</a></div>
-<p class="ca-meta">R$ 39,90 no Pix, só se o kit servir · Entrega na página após o pagamento</p>
+<p class="ca-meta">R$ 39,90 no Pix ou cartão de crédito, só se o kit servir · Entrega na página após o pagamento</p>
 </aside>
 
 <h2>Fontes e aviso</h2>
@@ -170,5 +185,6 @@
 <p>Este site não presta aconselhamento jurídico. O CartasApp é uma ferramenta tecnológica privada para geração e formatação de documentos. Não somos advogados nem despachantes, não emitimos documentos oficiais e não possuímos vínculo com Governo, Polícia Federal, aduanas ou cartórios. Formulários oficiais podem ser obtidos gratuitamente nos respectivos órgãos.</p>
 <p>CartasApp &copy; 2026 &middot; <a href="/termos.html" class="footer-link">Termos de Uso</a> &middot; <a href="/privacidade.html" class="footer-link">Política de Privacidade</a> &middot; <a href="/sobre.html" class="footer-link">Sobre</a> &middot; <a href="/blog.html" class="footer-link">Central de Ajuda</a></p>
 </div></div></footer>
+<a class="cta-fixo-kit" href="/kit-mercosul.html">Fazer triagem e comprar o Kit Mercosul — R$ 39,90</a>
 </body>
 </html>
