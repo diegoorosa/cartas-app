@@ -580,6 +580,175 @@ async function acaoPoeta(corpo, event, email) {
   return null;
 }
 
+// ---- Kit Mercosul (carro de terceiro: minuta p/ cartório + checklist) ----
+// Piggyback nesta função (teto de 12 Serverless Functions, sem api/ nova).
+// Sem tabela nova: dados viajam no metadata do pagamento MP e o kit final
+// SÓ é gerado depois do Pix aprovado. Triagem no servidor barra venda
+// errada (leasing/locadora/carro próprio/financiado no próprio nome):
+// nesses casos o papel certo vem do banco/locadora, não de um modelo.
+// Página: public/kit-mercosul.html · Guia: public/guias/carro-de-terceiro-mercosul.html
+const PRECO_MERCOSUL = 39.90;
+const MERCOSUL_PAISES = { AR: 'Argentina', UY: 'Uruguai', PY: 'Paraguai' };
+const MERCOSUL_CASOS = { parente: 1, amigo: 1, empresa: 1 };
+function mercData(v) {
+  const s = String(v || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(s + 'T12:00:00Z');
+  return isNaN(d) ? null : d;
+}
+function mercFmtData(d) {
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+}
+function mercValidar(corpo) {
+  const caso = String(corpo.caso || '');
+  if (['leasing', 'locadora', 'eu', 'financiado'].includes(caso)) return { erro: 'TRIAGEM', caso };
+  if (!MERCOSUL_CASOS[caso]) return { erro: 'DADOS' };
+  if (corpo.reside_brasil !== true) return { erro: 'TRIAGEM', caso: 'residente-fora' };
+  const paises = Array.isArray(corpo.paises) ? [...new Set(corpo.paises.map(p => String(p).toUpperCase()))] : [];
+  if (!paises.length || paises.some(p => !MERCOSUL_PAISES[p])) return { erro: 'DADOS' };
+  const ida = mercData(corpo.ida), volta = mercData(corpo.volta);
+  if (!ida || !volta || volta < ida || (volta - ida) > 120 * 86400000) return { erro: 'DADOS' };
+  const d = {
+    caso, paises: paises.join(','),
+    dono: poetaLimpar(corpo.dono, 70), donoDoc: poetaLimpar(corpo.dono_doc, 25),
+    representante: poetaLimpar(corpo.representante, 70),
+    condutor: poetaLimpar(corpo.condutor, 70), condutorDoc: poetaLimpar(corpo.condutor_doc, 25),
+    condutor2: poetaLimpar(corpo.condutor2, 70),
+    veiculo: poetaLimpar(corpo.veiculo, 70),
+    placa: poetaLimpar(corpo.placa, 12).toUpperCase(), chassi: poetaLimpar(corpo.chassi, 25).toUpperCase(),
+    ida: String(corpo.ida), volta: String(corpo.volta),
+    relacao: poetaLimpar(corpo.relacao, 40),
+  };
+  if (!d.dono || !d.donoDoc || !d.condutor || !d.condutorDoc || !d.veiculo || !d.placa || !d.chassi) return { erro: 'DADOS' };
+  if (caso === 'empresa' && !d.representante) return { erro: 'DADOS' };
+  return { d };
+}
+function mercKitTexto(d) {
+  const paises = d.paises.split(',').map(p => MERCOSUL_PAISES[p]).join(', ');
+  const ida = mercData(d.ida), volta = mercData(d.volta);
+  const folga = new Date(volta.getTime() + 15 * 86400000);
+  const condutores = d.condutor2 ? d.condutor + ' (' + d.condutorDoc + ') e ' + d.condutor2 : d.condutor + ' (' + d.condutorDoc + ')';
+  const outorgante = d.caso === 'empresa'
+    ? d.dono + ', CNPJ ' + d.donoDoc + ', neste ato representada por ' + d.representante
+    : d.dono + ', documento ' + d.donoDoc;
+  const linhas = [
+    'KIT MERCOSUL — CARRO DE TERCEIRO (' + paises + ')',
+    'Gerado pelo CartasApp a partir dos dados informados. Confira cada dado com o CRLV e os documentos antes de ir ao cartório.',
+    '',
+    '============================================================',
+    'PARTE 1 — MINUTA PARA O CARTÓRIO DE NOTAS',
+    '(leve impressa ou no celular; quem lavra a procuração pública é o cartório)',
+    '============================================================',
+    '',
+    'PROCURAÇÃO PÚBLICA — AUTORIZAÇÃO PARA CONDUZIR VEÍCULO NO EXTERIOR',
+    '',
+    'OUTORGANTE (dono do veículo, como consta no CRLV): ' + outorgante + '.',
+    'OUTORGADO(S) (quem vai dirigir): ' + condutores + '.',
+    'VEÍCULO: ' + d.veiculo + ', placa ' + d.placa + ', chassi ' + d.chassi + '.',
+    '',
+    'O outorgante autoriza o(s) outorgado(s) a conduzir o veículo acima, sair do Brasil com ele, circular e retornar, em viagem de turismo para: ' + paises + '.',
+    'Período da viagem: de ' + mercFmtData(ida) + ' a ' + mercFmtData(volta) + ' (vigência sugerida da autorização até ' + mercFmtData(folga) + ' — retorno + 15 dias de margem para imprevistos; prazo maior amplia a exposição dos poderes até eventual revogação em cartório. O tabelião confirma a redação final e pode adaptar a minuta ao padrão do cartório).',
+    'Esta autorização é só para conduzir e circular com o veículo na viagem indicada. Não autoriza vender, alienar, onerar, ceder, alugar, emprestar a terceiros nem substabelecer os poderes em favor de outra pessoa.',
+    '',
+    'No cartório, peça expressamente:',
+    '1) procuração PÚBLICA lavrada pelo tabelião (não é carta particular com firma reconhecida);',
+    '2) Apostila da Haia no documento, para uso no exterior;',
+    '3) placa, chassi, países e datas conferidos na hora, antes de assinar.',
+    d.caso === 'empresa' ? 'Empresa: leve também o contrato social/última alteração que comprove quem representa a empresa.' : 'Leve documento oficial do dono e do(s) condutor(es) e o CRLV do veículo.',
+    '',
+    '============================================================',
+    'PARTE 2 — CHECKLIST DE FRONTEIRA',
+    '============================================================',
+    '[ ] RG físico em bom estado (emitido há menos de 10 anos) ou passaporte de todos os ocupantes — CNH não serve como documento de entrada',
+    '[ ] CNH física e válida de quem dirige (a digital pode não ser aceita)',
+    '[ ] CRLV impresso e em dia, placa e chassi conferidos',
+    '[ ] Procuração pública apostilada (original, em papel)',
+    d.caso === 'parente' ? '[ ] Certidão que comprove o parentesco (casamento ou nascimento; entre irmãos, a dos dois) — mesmo com a procuração' : '[ ] Cópia de documento do dono do veículo',
+    '[ ] Carta Verde válida em TODOS os dias fora do Brasil, com a placa deste carro (seguro obrigatório de responsabilidade civil; cobre danos a terceiros não transportados — não cobre seu carro, você nem passageiros)',
+    '[ ] Argentina: 2 triângulos, extintor carregado e acessível e gravação legível nos vidros (placa/chassi, padrão de fábrica no Brasil — confira antes de sair)',
+    '[ ] Paraguai: extintor válido, kit de primeiros socorros, macaco, estepe e 2 triângulos; confira a exigência de certificado de vacina contra febre amarela para o seu estado',
+    '[ ] Uruguai: guarde os comprovantes de entrada da migração/aduana até a saída',
+    '[ ] Menor viajando com só um dos pais ou com terceiro: autorização de viagem do menor (outro documento, regra própria)',
+    '',
+    '============================================================',
+    'PARTE 3 — PRAZOS (não deixe para a véspera)',
+    '============================================================',
+    '- Cartório + apostila: reserve pelo menos 10 a 15 dias úteis antes da viagem e ligue antes — nem todo cartório apostila, e em alta temporada/feriado o prazo pode ser maior. Custos de cartório e apostila não estão incluídos neste kit.',
+    '- Tradução: a apostila autentica a assinatura do tabelião, não traduz o documento. Confirme se o país de destino exige tradução juramentada para o espanhol.',
+    '- Carta Verde: contrate antes de sair, em seguradora brasileira autorizada, cobrindo todos os dias fora do Brasil com folga no retorno.',
+    '- Confira placa/chassi em todos os papéis (procuração, Carta Verde, CRLV): um dígito trocado pode travar a travessia.',
+    '- Regra de fronteira muda e consulado pode divergir da aduana: na semana da viagem, reconfirme nas fontes oficiais (SUSEP, aduana/consulado do país de destino).',
+  ];
+  if (d.caso === 'parente') {
+    linhas.push('', 'OBSERVAÇÃO DO SEU CASO (parente dispensado): cônjuge e parentes de sangue do dono até o 2º grau (pais, filhos, irmãos, avós, netos), viajando como turistas e comprovando o parentesco com certidão, são dispensados da autorização pela regra do Mercosul (Resolução GMC 35/2002; na Argentina, Resolução Geral AFIP 1419/2003). Este kit é opcional para quem escolhe, por conta própria, preparar também a procuração pública como reforço documental — sem garantia de aceitação na fronteira. A dispensa depende do documento apresentado e de quem atende, e nem toda orientação oficial a menciona. Se for ao cartório, leve certidão + procuração apostilada.');
+  }
+  linhas.push('', 'AVISO: este kit é um modelo informativo preparado a partir dos seus dados, não é consultoria jurídica nem documento oficial. Quem lavra a procuração é o cartório de notas; quem decide a entrada é a autoridade de fronteira de cada país. O CartasApp não promete nem garante a travessia. Em caso concreto ou dúvida, procure o cartório, o consulado do país de destino ou um advogado.');
+  return linhas.join('\n');
+}
+async function acaoMercosul(corpo, event, email) {
+  if (corpo.acao === 'mercosul-pix') {
+    if (poetaLimpar(corpo.site, 50)) return resp(400, { erro: 'DADOS' });
+    if (!(Number(corpo.tempo_ms) >= 2500)) return resp(400, { erro: 'DADOS' });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resp(400, { erro: 'DADOS' });
+    const v = mercValidar(corpo);
+    if (v.erro) return resp(v.erro === 'TRIAGEM' ? 422 : 400, { erro: v.erro, caso: v.caso || null });
+    if (poetaLimite(chaveTentativa(event, 'mercosul-pix', email), 5)) return resp(429, { erro: 'TENTATIVAS' });
+    if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+    const d = v.d;
+    const ref = 'mercosul-' + crypto.randomUUID();
+    const r = await mpFetch('/v1/payments', {
+      method: 'POST',
+      headers: { 'X-Idempotency-Key': ref },
+      body: JSON.stringify({
+        transaction_amount: PRECO_MERCOSUL,
+        description: 'Kit Mercosul — carro de terceiro (minuta + checklist)',
+        payment_method_id: 'pix',
+        payer: { email },
+        external_reference: ref,
+        notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+        metadata: {
+          merc_email: email, merc_caso: d.caso, merc_paises: d.paises, merc_dono: d.dono,
+          merc_dono_doc: d.donoDoc, merc_representante: d.representante, merc_condutor: d.condutor,
+          merc_condutor_doc: d.condutorDoc, merc_condutor2: d.condutor2, merc_veiculo: d.veiculo,
+          merc_placa: d.placa, merc_chassi: d.chassi, merc_ida: d.ida, merc_volta: d.volta,
+          merc_relacao: d.relacao,
+        },
+        date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
+      }),
+    });
+    const tx = r && r.dados && r.dados.point_of_interaction && r.dados.point_of_interaction.transaction_data;
+    if (!r || !r.ok || !tx || !tx.qr_code) {
+      console.error('[mercosul] Pix MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+      return resp(502, { erro: 'PAGAMENTO' });
+    }
+    return resp(200, { ok: true, preco: PRECO_MERCOSUL, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code, expiraEm: Date.now() + 30 * 60 * 1000 });
+  }
+  if (corpo.acao === 'mercosul-status') {
+    const id = String(corpo.pagamento_id || '');
+    if (!/^\d+$/.test(id) || !email) return resp(400, { erro: 'DADOS' });
+    if (poetaLimite(chaveTentativa(event, 'mercosul-status', email), 60)) return resp(429, { erro: 'TENTATIVAS' });
+    const r = await mpFetch('/v1/payments/' + id, { method: 'GET' });
+    const md = (r && r.dados && r.dados.metadata) || {};
+    if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('mercosul-')
+      || String(md.merc_email || '').toLowerCase() !== email
+      || Math.round(Number(r.dados.transaction_amount) * 100) !== Math.round(PRECO_MERCOSUL * 100)) {
+      return resp(404, { erro: 'PAGAMENTO' });
+    }
+    if (r.dados.status !== 'approved') { const exp = r.dados.date_of_expiration ? Date.parse(r.dados.date_of_expiration) : 0; return resp(200, { ok: true, status: r.dados.status, expirado: !!(exp && exp < Date.now() && r.dados.status === 'pending'), expiraEm: exp || null }); }
+    if (poetaLimite(chaveTentativa(event, 'mercosul-kit', id), 10)) return resp(429, { erro: 'TENTATIVAS' });
+    const v = mercValidar({
+      caso: md.merc_caso, reside_brasil: true,
+      paises: String(md.merc_paises || '').split(','), dono: md.merc_dono, dono_doc: md.merc_dono_doc,
+      representante: md.merc_representante, condutor: md.merc_condutor, condutor_doc: md.merc_condutor_doc,
+      condutor2: md.merc_condutor2, veiculo: md.merc_veiculo, placa: md.merc_placa, chassi: md.merc_chassi,
+      ida: md.merc_ida, volta: md.merc_volta, relacao: md.merc_relacao,
+    });
+    if (v.erro) return resp(500, { erro: 'DADOS' });
+    return resp(200, { ok: true, status: 'approved', kit: mercKitTexto(v.d) });
+  }
+  return null;
+}
+
 async function handler(event) {
   if (event.httpMethod !== 'POST') return resp(405, { erro: 'METODO' });
   let corpo = {};
@@ -592,6 +761,8 @@ async function handler(event) {
     if (corpo.acao === 'admin') return await acaoAdmin(corpo, event, db);
     // Poeta da Família: automático e sem banco (antes do bloqueio de config).
     if (corpo.acao === 'poeta-pix' || corpo.acao === 'poeta-status') return await acaoPoeta(corpo, event, email);
+    // Kit Mercosul: automático e sem banco (antes do bloqueio de config).
+    if (corpo.acao === 'mercosul-pix' || corpo.acao === 'mercosul-status') return await acaoMercosul(corpo, event, email);
     if (!db) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     // ---- webhook da vitrine (Hotmart/Kiwify/Greenn via ponte com segredo) ----
     // Idempotente e sem travar o comprador, SEM SQL novo:
