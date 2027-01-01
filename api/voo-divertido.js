@@ -1047,6 +1047,571 @@ async function acaoMulti(corpo, event, email) {
   return null;
 }
 
+// ---- Kit Pet Internacional e-CVI (cronograma + checklist, R$ 49,90) ----
+// SNIPPET para colar em api/voo-divertido.js (piggyback: teto de 12
+// Serverless Functions, NÃO criar api/ nova), logo após acaoMercosul e
+// antes do bloco do Kit Multipropriedade. Reutiliza os helpers que JÁ
+// existem lá: resp, poetaLimpar, poetaLimite, chaveTentativa, mpFetch,
+// dadosCartaoMP e cobrarCartaoMP (não existe "chamarMP" na api atual).
+// No handler, junto das outras ações sem banco, acrescentar:
+//   if (corpo.acao === 'pet-pix' || corpo.acao === 'pet-cartao' || corpo.acao === 'pet-status') return await acaoPet(corpo, event, email);
+// Sem tabela nova: dados viajam no metadata do pagamento MP e o kit final
+// SÓ é gerado depois do pagamento aprovado (Pix ou cartão).
+// Fonte primária: MAPA — Sair do Brasil (janelas de solicitação do e-CVI
+// por destino, vet habilitado no gov.br, chancela):
+// https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/animais-estimacao/sair-do-brasil/sair-do-brasil
+// O CVI oficial é GRATUITO e quem emite é o MAPA/VIGIAGRO (com o vet
+// habilitado solicitando, nos destinos que exigem). Este kit é só
+// organização (cronograma/checklist/roteiro): não emite, não aprova e
+// não promete embarque. A triagem no servidor barra a venda quando o
+// prazo sanitário já não fecha — nesses casos o caminho é remarcar a
+// viagem ou resolver a pendência, não comprar cronograma.
+// Página: public/kit-pet-internacional.html
+// Guia:   public/guias/pet-internacional-ecvi.html
+const PRECO_PET = 49.90;
+const PET_ESPECIES = { cao: 'cão', gato: 'gato' };
+const PET_DESTINOS = {
+  'mercosul-america': 'Mercosul / América Latina',
+  eua: 'Estados Unidos',
+  ue: 'União Europeia / Reino Unido / Japão',
+  outro: 'Outro destino',
+};
+// Prazo crítico mínimo (dias de hoje até a viagem) por grupo de destino.
+// Base: janelas de solicitação do e-CVI do MAPA (Mercosul/América, UE,
+// GB e Japão: 9 a 3 dias antes; EUA cão 5 a 2, gato 10 a 3) e, para
+// destino fora do e-CVI, a recomendação do MAPA de contatar a unidade
+// VIGIAGRO com no mínimo 60 dias para emissão presencial.
+function petPrazoMinimo(destino, especie) {
+  if (destino === 'eua') return especie === 'gato' ? 3 : 2;
+  if (destino === 'ue') return 4; // janela 9–3 + eventual chancela física
+  if (destino === 'outro') return 60;
+  return 3; // mercosul-america
+}
+function petData(v) {
+  const s = String(v || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(s + 'T12:00:00Z');
+  return isNaN(d) ? null : d;
+}
+function petFmtData(d) {
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+}
+function petHojeBR() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function petDias(de, ate) { return Math.round((ate - de) / 86400000); }
+function petMaisMeses(d, meses) {
+  const r = new Date(d.getTime());
+  r.setUTCMonth(r.getUTCMonth() + meses);
+  return r;
+}
+// referencia: data "de hoje" para o prazo crítico. Na criação do pagamento
+// é hoje; na entrega (status) é a data gravada no metadata (pet_criado),
+// para o kit não ser barrado só porque a viagem se aproximou depois da compra.
+function petValidar(corpo, referencia) {
+  const especie = String(corpo.especie || '');
+  if (especie === 'outra') return { erro: 'TRIAGEM', caso: 'outra-especie' };
+  if (!PET_ESPECIES[especie]) return { erro: 'DADOS' };
+  const destino = String(corpo.destino_grupo || '');
+  if (!PET_DESTINOS[destino]) return { erro: 'DADOS' };
+  const viagem = petData(corpo.viagem);
+  const hoje = petData(referencia) || petData(petHojeBR());
+  if (!viagem || !hoje) return { erro: 'DADOS' };
+  const faltam = petDias(hoje, viagem);
+  if (faltam < petPrazoMinimo(destino, especie)) return { erro: 'TRIAGEM', caso: 'prazo-critico' };
+
+  const vacina = String(corpo.vacina || '');
+  if (!['primeira', 'valida', 'vencida'].includes(vacina)) return { erro: 'DADOS' };
+  if (vacina === 'vencida') return { erro: 'TRIAGEM', caso: 'vacina-vencida' };
+  const vacinaData = petData(corpo.vacina_data); // aplicação (primeira) ou validade (válida)
+  if (!vacinaData) return { erro: 'DADOS' };
+  if (vacina === 'primeira' && petDias(vacinaData, viagem) < 21) return { erro: 'TRIAGEM', caso: 'vacina-21-dias' };
+  if (vacina === 'valida' && vacinaData < viagem) return { erro: 'TRIAGEM', caso: 'vacina-vence-antes' };
+
+  const microchip = String(corpo.microchip || '');
+  if (!['sim', 'nao'].includes(microchip)) return { erro: 'DADOS' };
+  const sorologia = String(corpo.sorologia || '');
+  const sorologiaData = petData(corpo.sorologia_data);
+  if (destino === 'ue') {
+    if (microchip !== 'sim') return { erro: 'TRIAGEM', caso: 'ue-sem-microchip' };
+    if (sorologia !== 'feita') return { erro: 'TRIAGEM', caso: 'ue-sem-sorologia' };
+    if (!sorologiaData) return { erro: 'DADOS' };
+    if (petMaisMeses(sorologiaData, 3) > viagem) return { erro: 'TRIAGEM', caso: 'ue-sorologia-3-meses' };
+  }
+
+  const atestado = String(corpo.atestado || '');
+  if (!['tenho', 'vou-fazer', 'nao-sei'].includes(atestado)) return { erro: 'DADOS' };
+
+  const d = {
+    especie, destino, viagem: String(corpo.viagem),
+    vacina, vacinaData: String(corpo.vacina_data),
+    microchip, sorologia: destino === 'ue' ? sorologia : '',
+    sorologiaData: destino === 'ue' ? String(corpo.sorologia_data) : '',
+    atestado,
+    tutor: poetaLimpar(corpo.tutor, 70),
+    petNome: poetaLimpar(corpo.pet_nome, 40),
+    raca: poetaLimpar(corpo.raca, 40),
+    pais: poetaLimpar(corpo.pais, 40),
+    chipNumero: poetaLimpar(corpo.chip_numero, 25),
+    volta: petData(corpo.volta) ? String(corpo.volta) : '',
+  };
+  if (!d.tutor || !d.petNome || !d.pais) return { erro: 'DADOS' };
+  if (d.volta && petData(d.volta) < viagem) return { erro: 'DADOS' };
+  return { d };
+}
+function petJanelaSolicitacao(d) {
+  // Janela de solicitação do e-CVI (dias antes do embarque), MAPA.
+  if (d.destino === 'eua') return d.especie === 'gato' ? [10, 3] : [5, 2];
+  if (d.destino === 'outro') return null; // pode ser presencial: confirmar
+  return [9, 3];
+}
+function petKitTexto(d) {
+  const viagem = petData(d.viagem);
+  const volta = d.volta ? petData(d.volta) : null;
+  const especie = PET_ESPECIES[d.especie];
+  const janela = petJanelaSolicitacao(d);
+  const menos = dias => petFmtData(new Date(viagem.getTime() - dias * 86400000));
+  const linhas = [
+    'KIT PET INTERNACIONAL — e-CVI (' + d.pais + ')',
+    'Gerado pelo CartasApp a partir dos dados informados. Confira cada dado com a carteira de vacinação e os documentos do animal.',
+    '',
+    'Animal: ' + d.petNome + ' (' + especie + (d.raca ? ', ' + d.raca : '') + ')',
+    'Tutor(a): ' + d.tutor,
+    'Destino: ' + d.pais + ' (' + PET_DESTINOS[d.destino] + ')',
+    'Viagem: ' + petFmtData(viagem) + (volta ? ' · Retorno previsto: ' + petFmtData(volta) : ''),
+    d.chipNumero ? 'Microchip informado: ' + d.chipNumero + ' (confira o número no leitor do veterinário)' : 'Microchip: ' + (d.microchip === 'sim' ? 'sim (anote o número e confira no leitor)' : 'não informado como implantado'),
+    '',
+    'IMPORTANTE: o CVI (Certificado Veterinário Internacional) oficial é GRATUITO e quem emite é o MAPA/VIGIAGRO. Este kit é só organização — cronograma, checklist e roteiro. Ele não emite o CVI, não aprova nada e não promete embarque. A regra que vale é a do Manual do Cidadão do país de destino na página do MAPA:',
+    'https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/animais-estimacao/sair-do-brasil/sair-do-brasil',
+    '',
+    '============================================================',
+    'PARTE 1 — CRONOGRAMA REGRESSIVO (conte a partir da viagem)',
+    '============================================================',
+  ];
+  if (d.destino === 'ue') {
+    linhas.push('- Sorologia antirrábica: coleta em ' + petFmtData(petData(d.sorologiaData)) + ' — os 3 meses de espera terminam em ' + petFmtData(petMaisMeses(petData(d.sorologiaData), 3)) + ', antes da viagem. Guarde o laudo original do laboratório credenciado e confira se o microchip foi implantado antes (ou no mesmo dia) da vacina que gerou a sorologia.');
+    linhas.push('- Japão: espera de 180 dias após a coleta da sorologia e aviso prévio de 40 dias — confirme no Manual do Cidadão do Japão antes de fechar passagem. Sorologia: resultado ≥ 0,5 UI/mL em laboratório aprovado; cães p/ GB/Irlanda do Norte/Noruega têm tratamento contra tênia 24h–120h antes da entrada; cão p/ EUA em geral precisa ter 6 meses (CDC).');
+  }
+  if (d.destino === 'outro') {
+    linhas.push('- Até ' + menos(60) + ' (60 dias antes): confirme na página do MAPA se o seu destino já está no e-CVI ou se a emissão é presencial; sendo presencial, contate a unidade VIGIAGRO com no mínimo 60 dias de antecedência para agendar.');
+    linhas.push('- Até ' + menos(30) + ' (30 dias antes): feche os requisitos específicos do país (vacinas, tratamentos, microchip, sorologia, quarentena) com o órgão oficial/embaixada do destino — sem requisito oficial confirmado, o MAPA não emite o CVI.');
+  } else {
+    linhas.push('- Até ' + menos(30) + ' (30 dias antes): leia o Manual do Cidadão do destino na página do MAPA e confirme com a companhia aérea as regras de transporte (cabine/porão, caixa, peso, reserva do pet). Documento certo sem reserva do pet na companhia não embarca.');
+  }
+  linhas.push('- Vacina antirrábica: ' + (d.vacina === 'primeira'
+    ? 'primeira dose em ' + petFmtData(petData(d.vacinaData)) + ' — o embarque (' + petFmtData(viagem) + ') está depois dos 21 dias mínimos. Não deixe vencer antes do retorno.'
+    : 'válida até ' + petFmtData(petData(d.vacinaData)) + '. Confira se a validade cobre a viagem inteira e o retorno; se vencer no meio, revacine com antecedência e guarde o comprovante.'));
+  if (janela) {
+    linhas.push('- De ' + menos(janela[0]) + ' a ' + menos(janela[1]) + ' (' + janela[0] + ' a ' + janela[1] + ' dias antes do embarque): janela de solicitação do e-CVI para o seu destino. Não adianta pedir antes da janela, e pedir depois dela pode não dar tempo de corrigir exigência.');
+    linhas.push('- No início da janela: consulta com o veterinário para o exame clínico e o Atestado de Saúde (o modelo do e-CVI é gerado dentro da própria solicitação, na etapa de informações sanitárias — não use modelo antigo).');
+  } else {
+    linhas.push('- Atestado de Saúde: emita perto da viagem, dentro da validade que o destino aceita (em muitos países, 10 dias). Atestado velho é exigência certa.');
+  }
+  if (d.atestado === 'tenho') linhas.push('- Você disse que já tem atestado: confira a data dele. Se foi emitido fora da janela/validade do destino, ele terá que ser refeito — atestado de saúde tem validade curta.');
+  linhas.push('- Assim que o e-CVI sair: confira nome do tutor, nome/raça/sexo do animal, número do microchip, vacina e datas. Erro de um dígito no chip pode barrar o embarque.');
+  if (d.destino === 'ue') linhas.push('- Chancela: Grã-Bretanha e alguns destinos da UE/Noruega/Suíça/Irlanda do Norte ainda exigem chancela física do MAPA no e-CVI impresso. Confirme na página do MAPA e, se exigir, providencie logo que o CVI sair — não deixe para a unidade de saída nem para o dia do embarque.');
+  if (d.destino === 'mercosul-america') linhas.push('- Chancela: Argentina, Chile, Paraguai e Uruguai não exigem mais chancela; Bolívia, Canadá, Colômbia, México e Venezuela ainda exigem chancela física em unidade VIGIAGRO. Confirme o seu país na página do MAPA.');
+  if (d.destino === 'eua') linhas.push('- EUA: para cão, além do e-CVI, confira as exigências do CDC (idade mínima, microchip, vacina e formulário de entrada) — elas mudam e são conferidas na chegada. Gato tem janela própria de solicitação (10 a 3 dias).');
+  linhas.push('- Dia da viagem: chegue cedo, com originais em papel (e-CVI impresso, atestado, carteira/comprovante de vacina, laudo de sorologia se houver) + cópias no celular.');
+  linhas.push(
+    '',
+    '============================================================',
+    'PARTE 2 — CHECKLIST DE DOCUMENTOS',
+    '============================================================',
+    '[ ] Carteira/comprovante de vacinação antirrábica válido, com identificação do animal (e do microchip, se houver)',
+    d.microchip === 'sim' ? '[ ] Comprovante do microchip + leitura conferida no veterinário (número igual em todos os papéis)' : '[ ] Microchip: confirme se o destino/companhia exige; se implantar, guarde o comprovante com o número',
+  );
+  if (d.destino === 'ue') linhas.push('[ ] Laudo original da sorologia antirrábica de laboratório credenciado, com coleta há pelo menos 3 meses do embarque');
+  linhas.push(
+    '[ ] Atestado de Saúde emitido na janela do destino, assinado pelo veterinário após exame clínico',
+    '[ ] e-CVI emitido pelo MAPA (impresso) — e chancela física, se o destino exigir',
+    '[ ] Documento do tutor igual ao nome nos papéis do animal (se o animal não estiver no seu nome, leve a autorização do MAPA para viajar com animal de outra pessoa)',
+    '[ ] Reserva do pet confirmada com a companhia aérea + caixa de transporte no padrão exigido',
+    '[ ] Requisitos específicos do país conferidos no Manual do Cidadão (tratamentos antiparasitários, outras vacinas, quarentena)',
+    '',
+    '============================================================',
+    'PARTE 3 — ROTEIRO gov.br / e-CVI E VETERINÁRIO HABILITADO',
+    '============================================================',
+    '1) Entre na página do MAPA "Sair do Brasil" e abra o Manual do Cidadão do país de destino:',
+    '   https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/animais-estimacao/sair-do-brasil/sair-do-brasil',
+    '2) Para Japão, EUA, União Europeia, Grã-Bretanha, Mercosul, Bolívia, Venezuela (e Canadá), a solicitação do e-CVI é EXCLUSIVA do médico veterinário habilitado no gov.br: quem pede é o seu veterinário, não você. Confirme com a clínica se o profissional já é habilitado para o destino — se não for, troque de clínica a tempo, não na véspera.',
+    '3) Na janela de solicitação, o veterinário habilitado envia eletronicamente o Atestado de Saúde, o comprovante de vacina e os demais requisitos assinados eletronicamente.',
+    '4) Acompanhe a solicitação no Portal gov.br e o e-mail de notificação; se cair em exigência (correção), responda pelo link "Solicitação já feita" — não abra solicitação nova.',
+    '5) Com o e-CVI emitido e assinado digitalmente pelo veterinário oficial, imprima, confira todos os dados e providencie a chancela física se o destino exigir.',
+    'Dúvida pontual fora do Manual: cvi.vigiagro@agro.gov.br (não envie documentação por e-mail; a análise é só pela plataforma).',
+    '',
+    '============================================================',
+    'PARTE 4 — ERROS FATAIS',
+    '============================================================',
+    '1) Comprar a passagem antes de fechar o prazo sanitário (sorologia, 21 dias da primeira vacina, janela do e-CVI).',
+    '2) Microchip implantado DEPOIS da vacina/sorologia que o destino exige vinculada a ele — a sequência importa.',
+    '3) Atestado de saúde fora da validade, ou modelo antigo fora do sistema do e-CVI.',
+    '4) Veterinário não habilitado no gov.br para destino que exige solicitação exclusiva dele.',
+    '5) Número do microchip divergente entre carteira, laudo, atestado e e-CVI.',
+    '6) Esquecer a chancela física quando o destino ainda exige, ou deixar para o aeroporto.',
+    '7) Não reservar o pet na companhia aérea (documento não garante lugar no voo).',
+    '8) Achar que o CVI do Brasil serve para voltar: o retorno tem regra própria (Parte 5).',
+    '',
+    '============================================================',
+    'PARTE 5 — RETORNO AO BRASIL',
+    '============================================================',
+    '- O e-CVI da ida não é documento de volta. Para reingressar, o animal precisa atender aos requisitos brasileiros de entrada (página "Entrar no Brasil" do MAPA): em geral, certificado/atestado sanitário emitido no país de origem dentro da validade, vacina antirrábica válida e identificação conferida.',
+    '- Antes de sair do Brasil, já deixe mapeado onde você emitirá o documento de retorno no destino (autoridade veterinária local) e quanto tempo leva — em viagem curta, isso se resolve na primeira semana, não no último dia.',
+    volta ? '- Seu retorno previsto é ' + petFmtData(volta) + ': conte a validade do atestado de retorno a partir dessa data e confirme se a vacina antirrábica continua válida na volta (validade informada: ' + (d.vacina === 'valida' ? petFmtData(petData(d.vacinaData)) : 'confira na carteira') + ').' : '- Informe a data de volta na próxima viagem: a validade do atestado de retorno se conta a partir dela.',
+    '- Guarde todos os papéis da ida (e-CVI, laudo, carteira): eles provam o histórico sanitário e facilitam o retorno.',
+    '',
+    'AVISO: este kit é organização informativa a partir dos seus dados, não é consultoria veterinária nem documento oficial. O CVI oficial é gratuito, quem emite é o MAPA/VIGIAGRO, e quem decide o embarque é a companhia aérea e a autoridade do destino. Regra sanitária muda: reconfirme no Manual do Cidadão do destino na página do MAPA antes de comprar passagem e de novo na semana da viagem. O CartasApp não promete emissão, aprovação nem embarque.',
+  );
+  return linhas.join('\n');
+}
+async function acaoPet(corpo, event, email) {
+  if (corpo.acao === 'pet-pix' || corpo.acao === 'pet-cartao') {
+    if (poetaLimpar(corpo.site, 50)) return resp(400, { erro: 'DADOS' });
+    if (!(Number(corpo.tempo_ms) >= 2500)) return resp(400, { erro: 'DADOS' });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resp(400, { erro: 'DADOS' });
+    const hoje = petHojeBR();
+    const v = petValidar(corpo, hoje);
+    if (v.erro) return resp(v.erro === 'TRIAGEM' ? 422 : 400, { erro: v.erro, caso: v.caso || null });
+    if (poetaLimite(chaveTentativa(event, corpo.acao, email), 5)) return resp(429, { erro: 'TENTATIVAS' });
+    if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+    const d = v.d;
+    const ref = 'pet-' + crypto.randomUUID();
+    const metadata = {
+      pet_email: email, pet_criado: hoje, pet_especie: d.especie, pet_destino: d.destino,
+      pet_viagem: d.viagem, pet_volta: d.volta, pet_vacina: d.vacina, pet_vacina_data: d.vacinaData,
+      pet_microchip: d.microchip, pet_sorologia: d.sorologia, pet_sorologia_data: d.sorologiaData,
+      pet_atestado: d.atestado, pet_tutor: d.tutor, pet_nome: d.petNome, pet_raca: d.raca,
+      pet_pais: d.pais, pet_chip_numero: d.chipNumero,
+    };
+    if (corpo.acao === 'pet-cartao') {
+      const cartao = dadosCartaoMP(corpo);
+      if (!cartao) return resp(400, { erro: 'DADOS' });
+      const r = await cobrarCartaoMP({ preco: PRECO_PET, descricao: 'Kit Pet Internacional e-CVI — cronograma + checklist', ref, email, metadata, cartao });
+      if (!r || !r.dados || !r.dados.id) {
+        console.error('[pet] Cartão MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+        return resp(502, { erro: 'PAGAMENTO' });
+      }
+      return resp(200, { ok: true, preco: PRECO_PET, pagamentoId: r.dados.id, status: r.dados.status, statusDetail: r.dados.status_detail || null });
+    }
+    const r = await mpFetch('/v1/payments', {
+      method: 'POST',
+      headers: { 'X-Idempotency-Key': ref },
+      body: JSON.stringify({
+        transaction_amount: PRECO_PET,
+        description: 'Kit Pet Internacional e-CVI — cronograma + checklist',
+        payment_method_id: 'pix',
+        payer: { email },
+        external_reference: ref,
+        notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+        metadata,
+        date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
+      }),
+    });
+    const tx = r && r.dados && r.dados.point_of_interaction && r.dados.point_of_interaction.transaction_data;
+    if (!r || !r.ok || !tx || !tx.qr_code) {
+      console.error('[pet] Pix MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+      return resp(502, { erro: 'PAGAMENTO' });
+    }
+    return resp(200, { ok: true, preco: PRECO_PET, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code, expiraEm: Date.now() + 30 * 60 * 1000 });
+  }
+  if (corpo.acao === 'pet-status') {
+    const id = String(corpo.pagamento_id || '');
+    if (!/^\d+$/.test(id) || !email) return resp(400, { erro: 'DADOS' });
+    if (poetaLimite(chaveTentativa(event, 'pet-status', email), 60)) return resp(429, { erro: 'TENTATIVAS' });
+    const r = await mpFetch('/v1/payments/' + id, { method: 'GET' });
+    const md = (r && r.dados && r.dados.metadata) || {};
+    if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('pet-')
+      || String(md.pet_email || '').toLowerCase() !== email
+      || Math.round(Number(r.dados.transaction_amount) * 100) !== Math.round(PRECO_PET * 100)) {
+      return resp(404, { erro: 'PAGAMENTO' });
+    }
+    if (r.dados.status !== 'approved') { const exp = r.dados.date_of_expiration ? Date.parse(r.dados.date_of_expiration) : 0; return resp(200, { ok: true, status: r.dados.status, expirado: !!(exp && exp < Date.now() && r.dados.status === 'pending'), expiraEm: exp || null }); }
+    if (poetaLimite(chaveTentativa(event, 'pet-kit', id), 10)) return resp(429, { erro: 'TENTATIVAS' });
+    const v = petValidar({
+      especie: md.pet_especie, destino_grupo: md.pet_destino, viagem: md.pet_viagem, volta: md.pet_volta,
+      vacina: md.pet_vacina, vacina_data: md.pet_vacina_data, microchip: md.pet_microchip,
+      sorologia: md.pet_sorologia, sorologia_data: md.pet_sorologia_data, atestado: md.pet_atestado,
+      tutor: md.pet_tutor, pet_nome: md.pet_nome, raca: md.pet_raca, pais: md.pet_pais,
+      chip_numero: md.pet_chip_numero,
+    }, md.pet_criado);
+    if (v.erro) return resp(500, { erro: 'DADOS' });
+    return resp(200, { ok: true, status: 'approved', kit: petKitTexto(v.d) });
+  }
+  return null;
+}
+
+// ---- Kit Drone RBAC100 (plano de regularização ANAC/SISANT/ANATEL/SARPAS) ----
+// Piggyback em api/voo-divertido.js (teto de 12 Serverless Functions, sem
+// api/ nova). Colar este bloco no arquivo, junto dos demais kits, e somar
+// ao handler (antes do bloqueio de config, como mercosul/multi):
+//   if (corpo.acao === 'drone-pix' || corpo.acao === 'drone-cartao' || corpo.acao === 'drone-status') return await acaoDrone(corpo, event, email);
+// Sem tabela nova: dados viajam no metadata do pagamento MP e o kit final
+// SÓ é gerado depois do pagamento aprovado (Pix ou cartão). Triagem no
+// servidor barra venda errada: BVLOS, acima de 120 m, acima de 25 kg,
+// perto de aeroporto, multidão (categoria Específica/Certificada, exige
+// autorização prévia) e quem já está regularizado completo.
+// Regras (fontes primárias conferidas em 31/12/2026):
+// - RBAC nº 100 aprovado pela Resolução ANAC nº 805/2026: categorias
+//   Aberta/Específica/Certificada; exame teórico dispensado só até
+//   31/12/2026 e exigido desde 01/01/2027 p/ piloto sob o RBAC 100;
+//   Aberta: até 25 kg, VLOS/EVLOS, até 120 m, área distante de terceiros,
+//   cadastro/registro + avaliação de risco + seguro danos a terceiros.
+// - Resolução ANAC nº 806/2026: até 250 g e aeromodelo recreativo em
+//   VLOS/EVLOS até 120 m fora do RBAC 100 (sem exame; até 250 g sem
+//   SISANT/seguro por essa regra; aeromodelo >250 g com SISANT, 30 m).
+// - DECEA ICA 100-40: SARPAS em todo voo, inclusive <=250 g (exceção:
+//   recreativo em espaço condicionado destinado à recreação); recreativo
+//   até 60 m/300 m VLOS; BVLOS Específica, SARPAS com 8 dias corridos.
+// Página: public/kit-drone-rbac100.html · Guia: public/guias/drone-rbac-100.html
+// Sem promessa de autorização: quem cadastra é a ANAC, quem autoriza o
+// acesso ao espaço aéreo é o DECEA (SARPAS).
+const PRECO_DRONE = 49.90;
+const DRONE_ENUMS = {
+  peso: { ate250: 1, '250a25kg': 1, acima25kg: 1 },
+  uso: { recreativo: 1, trabalho: 1 },
+  visao: { vlos: 1, bvlos: 1 },
+  altura: { ate60: 1, '61a120': 1, acima120: 1 },
+  pessoas: { longe: 1, perto: 1, multidao: 1 },
+  aeroporto: { longe: 1, perto: 1, naosei: 1 },
+  sisant: { sim: 1, nao: 1 },
+  seguro: { sim: 1, nao: 1 },
+  exame: { sim: 1, nao: 1 },
+  anatel: { sim: 1, nao: 1 },
+  sarpas: { sim: 1, nao: 1 },
+};
+function droneRbac100(d) { return d.peso === '250a25kg' && d.uso === 'trabalho'; }
+function droneCompleto(d) {
+  if (d.anatel !== 'sim' || d.sarpas !== 'sim') return false;
+  if (d.peso === 'ate250') return true;
+  if (d.uso === 'recreativo') return d.sisant === 'sim';
+  return d.sisant === 'sim' && d.seguro === 'sim' && d.exame === 'sim';
+}
+function droneValidar(corpo) {
+  const d = {};
+  for (const campo of Object.keys(DRONE_ENUMS)) {
+    const v = String(corpo[campo] || '');
+    if (!DRONE_ENUMS[campo][v]) return { erro: 'DADOS' };
+    d[campo] = v;
+  }
+  if (d.visao === 'bvlos') return { erro: 'TRIAGEM', caso: 'bvlos' };
+  if (d.altura === 'acima120') return { erro: 'TRIAGEM', caso: 'acima120' };
+  if (d.peso === 'acima25kg') return { erro: 'TRIAGEM', caso: 'acima25kg' };
+  if (d.aeroporto === 'perto') return { erro: 'TRIAGEM', caso: 'aeroporto' };
+  if (d.pessoas === 'multidao') return { erro: 'TRIAGEM', caso: 'multidao' };
+  if (droneCompleto(d)) return { erro: 'TRIAGEM', caso: 'regularizado' };
+  d.nome = poetaLimpar(corpo.nome, 70);
+  d.modelo = poetaLimpar(corpo.modelo, 70);
+  d.pesoExato = poetaLimpar(corpo.peso_exato, 20);
+  d.cidade = poetaLimpar(corpo.cidade, 60);
+  d.finalidade = poetaLimpar(corpo.finalidade, 80);
+  if (!d.nome || !d.modelo) return { erro: 'DADOS' };
+  return { d };
+}
+function droneKitTexto(d) {
+  const rbac = droneRbac100(d);
+  const lazer = d.uso === 'recreativo';
+  const perfil = rbac
+    ? 'RBAC nº 100, categoria Aberta (trabalho, acima de 250 g até 25 kg, VLOS/EVLOS, até 120 m, área distante de terceiros)'
+    : (d.peso === 'ate250'
+      ? 'Resolução ANAC nº 806/2026 (até 250 g em voo, VLOS/EVLOS até 120 m, fora do RBAC 100)'
+      : 'Resolução ANAC nº 806/2026 (aeromodelo recreativo acima de 250 g, VLOS/EVLOS, fora do RBAC 100)');
+  const teto = lazer ? '60 m acima do solo e 300 m de distância horizontal, sempre VLOS (limite recreativo da ICA 100-40 do DECEA)' : '120 m acima do solo, VLOS/EVLOS (teto da categoria Aberta)';
+  const passos = [];
+  let n = 0;
+  const passo = (titulo, linhas) => { n += 1; passos.push(n + ') ' + titulo); linhas.forEach(l => passos.push('   ' + l)); passos.push(''); };
+  passo('CONFIRME O ENQUADRAMENTO (antes de gastar qualquer real)', [
+    'Seu perfil pelas respostas: ' + perfil + '.',
+    'Teto operacional do seu perfil: ' + teto + '.',
+    'Peso que vale é o peso REAL em voo (drone + bateria + acessórios). Pese na balança: se cruzar 250 g ou 25 kg, o enquadramento muda.',
+    'Se mudar uso (lazer -> trabalho), altura, local ou peso, refaça o enquadramento. BVLOS, acima de 120 m, acima de 25 kg, multidão e perto de aeroporto saem da regularização simples e exigem autorização específica.',
+  ]);
+  if (d.anatel !== 'sim') passo('ANATEL — HOMOLOGAÇÃO DO RÁDIO (drone + controle)', [
+    'Procure o selo/identificação de homologação ANATEL no drone e no controle e confira o número nos canais oficiais da ANATEL.',
+    'Comprado no Brasil de loja regular, normalmente já vem homologado: guarde nota e foto do selo.',
+    'Importado sem homologação: regularize pelos canais oficiais da ANATEL antes de operar; equipamento de radiofrequência sem homologação é problema separado do cadastro ANAC.',
+  ]);
+  else passo('ANATEL — JÁ HOMOLOGADO', ['Guarde nota/foto do selo de homologação junto dos documentos do voo. Trocou de drone ou de controle, confira de novo.']);
+  if (d.peso === 'ate250') passo('ANAC/SISANT — CADASTRO DISPENSADO ATÉ 250 g', [
+    'Pela Resolução nº 806/2026, até 250 g em VLOS/EVLOS até 120 m não exige cadastro no SISANT, seguro por essa regra nem exame teórico.',
+    'Isso NÃO dispensa o SARPAS (passo do DECEA abaixo) nem a homologação ANATEL.',
+    'Se um acessório empurrar o peso em voo para acima de 250 g, cadastre no SISANT antes de voar nessa configuração.',
+  ]);
+  else if (d.sisant !== 'sim') passo('ANAC/SISANT — CADASTRE O DRONE (gratuito, sistema oficial)', [
+    'Entre na página oficial de drones da ANAC (gov.br/anac) e acesse o SISANT com sua conta gov.br.',
+    'Cadastre a aeronave vinculada ao seu CPF' + (rbac ? ' ou ao CNPJ do operador' : '') + ', com os dados do equipamento (fabricante, modelo, número de série).',
+    'Aplique a identificação do cadastro de forma legível na aeronave e guarde a certidão (porte obrigatório; aceite em formato digital conforme orientação da ANAC).',
+    'Confira a validade da certidão e agende a revalidação antes do vencimento. Não pague intermediário por "cadastro ANAC": o sistema oficial é gratuito.',
+  ]);
+  else passo('ANAC/SISANT — CADASTRO EM DIA', ['Confira validade da certidão e se a identificação continua legível na aeronave. Vendeu/trocou o drone, atualize o cadastro.']);
+  if (rbac && d.seguro !== 'sim') passo('SEGURO CONTRA DANOS A TERCEIROS (RETA)', [
+    'Contrate seguro de responsabilidade civil por danos a terceiros válido para a operação, com vigência cobrindo todos os dias de voo.',
+    'Confira na apólice: aeronave/operador identificados, cobertura de danos a terceiros e período. Seguro de casco (do próprio drone) é opcional e não substitui o de terceiros.',
+    'Guarde a apólice/comprovante junto dos documentos de voo e agende a renovação antes do vencimento.',
+  ]);
+  else if (rbac) passo('SEGURO — JÁ CONTRATADO', ['Confira vigência, aeronave e operador na apólice antes de cada trabalho e agende a renovação.']);
+  else passo('SEGURO — NÃO EXIGIDO NO SEU PERFIL', ['Pela Resolução nº 806/2026, ' + (d.peso === 'ate250' ? 'até 250 g' : 'aeromodelo recreativo') + ' não tem seguro obrigatório por essa regra. Isso não elimina sua responsabilidade por danos: voe longe de pessoas e bens, e considere seguro voluntário se voar com frequência.']);
+  if (rbac) passo('AVALIAÇÃO DE RISCO OPERACIONAL (categoria Aberta)', [
+    'Monte e mantenha atualizada a avaliação de risco do cenário (referência: IS E94-003 da ANAC): local, obstáculos, pessoas, aeródromos próximos, clima, rotas de fuga e ponto de pouso alternativo.',
+    'Área distante de terceiros: se o local tiver pessoas não envolvidas, mude o ponto de decolagem/horário ou trate como outro enquadramento — não sobrevoe quem não participa nem consentiu.',
+    'Guarde a avaliação com os documentos do voo e revise quando mudar o cenário.',
+  ]);
+  if (rbac && d.exame !== 'sim') passo('EXAME TEÓRICO DA ANAC — EXIGIDO DESDE 01/01/2027', [
+    'A dispensa transitória da Resolução nº 805/2026 terminou em 31/12/2026. Sem aprovação, não opere sob o RBAC 100.',
+    'Inscreva-se pelos canais oficiais da ANAC (página de drones / portal de capacitação) e siga as instruções vigentes lá: formato, critérios e prazos são os do portal no dia.',
+    'Use o roteiro de estudo da Parte 4 deste kit. Curso de pilotagem ajuda, mas não substitui o exame.',
+    'Aprovado, guarde o comprovante junto dos documentos de voo.',
+  ]);
+  else if (rbac) passo('EXAME TEÓRICO — JÁ APROVADO', ['Guarde o comprovante de aprovação junto dos documentos de voo e confira se há revalidação exigida na regra vigente.']);
+  else passo('EXAME TEÓRICO — NÃO EXIGIDO NO SEU PERFIL', ['Até 250 g e aeromodelo recreativo, dentro da Resolução nº 806/2026, não fazem o exame do RBAC 100. Se passar a trabalhar com drone acima de 250 g, o exame passa a ser exigido (roteiro na Parte 4).']);
+  passo('DECEA/SARPAS — PEDIDO DE ACESSO AO ESPAÇO AÉREO EM TODO VOO', [
+    'Antes de CADA voo, solicite o acesso pelo SARPAS (portal Drone/UAS do DECEA: decea.mil.br/drone), inclusive com drone até 250 g. Exceção: voo recreativo em espaço aéreo condicionado destinado exclusivamente à recreação.',
+    'Informe local/área, altura máxima do seu perfil (' + (lazer ? 'até 60 m no lazer' : 'até 120 m na Aberta') + '), janela de horário e dados da aeronave/operador. Só decole com o pedido aprovado e dentro das condições aprovadas.',
+    d.aeroporto === 'naosei' ? 'Você não sabia se há aeródromo/heliponto perto: confira o ponto no SARPAS antes do primeiro voo. Se cair em zona de restrição (FRZ), a altura permitida cai e pode exigir coordenação com o administrador do aeródromo/autorização específica — não voe no chute.' : 'Confira no SARPAS se o ponto intersecta zona de restrição de aeródromo/heliponto, área restrita ou proibida; intersectou, siga a condição que o sistema/DECEA indicar.',
+    'Mudou local, altura ou horário de forma relevante: novo pedido. Guarde o protocolo/aprovação de cada voo no log (Parte 3).',
+  ]);
+  passo('DOCUMENTOS À MÃO EM TODO VOO', [
+    (d.peso === 'ate250' ? '[ ] Identificação do operador e dados do equipamento (modelo/série)' : '[ ] Certidão SISANT válida + identificação legível na aeronave'),
+    '[ ] Homologação ANATEL (selo/foto) do drone e do controle',
+    rbac ? '[ ] Seguro contra danos a terceiros vigente + avaliação de risco atualizada' : '[ ] (Seu perfil: sem seguro/exame obrigatórios pela Res. 806 — responsabilidade por danos continua sua)',
+    rbac ? '[ ] Comprovante de aprovação no exame teórico da ANAC' : '[ ] Conhecimento dos limites do perfil: ' + teto,
+    '[ ] Aprovação/protocolo SARPAS do voo do dia',
+  ]);
+  const linhas = [
+    'KIT DRONE RBAC100 — PLANO DE REGULARIZAÇÃO PERSONALIZADO',
+    'Piloto/operador: ' + d.nome + ' · Drone: ' + d.modelo + (d.pesoExato ? ' · Peso em voo informado: ' + d.pesoExato : '') + (d.cidade ? ' · Base: ' + d.cidade : ''),
+    d.finalidade ? 'Finalidade informada: ' + d.finalidade : '',
+    'Gerado pelo CartasApp a partir das suas respostas na triagem. Confira cada dado e reconfirme as regras nas fontes oficiais (ANAC/DECEA) antes de voar.',
+    '',
+    '============================================================',
+    'PARTE 1 — PLANO PASSO A PASSO (ANAC/SISANT · ANATEL · DECEA/SARPAS)',
+    '============================================================',
+    '',
+    ...passos,
+    '============================================================',
+    'PARTE 2 — CHECKLIST PRÉ-VOO (toda decolagem)',
+    '============================================================',
+    '[ ] SARPAS aprovado para este local, altura e janela de horário',
+    '[ ] Clima: vento, chuva e visibilidade dentro do limite do manual do drone',
+    '[ ] Área livre: ' + (lazer && d.peso !== 'ate250' ? '30 m horizontais de pessoas não envolvidas/não anuentes' : rbac ? 'área distante de terceiros, sem sobrevoo de quem não participa' : 'longe de pessoas, animais e bens de terceiros'),
+    '[ ] Teto do perfil respeitado: ' + teto,
+    '[ ] Baterias carregadas e íntegras (sem inchaço/dano), hélices e travas conferidas',
+    '[ ] GPS/compass/IMU calibrados quando o manual pedir; home point registrado',
+    '[ ] Altura máxima e distância máxima configuradas no app dentro do perfil',
+    '[ ] Documentos à mão (Parte 1, último passo) e celular com bateria',
+    '[ ] Plano de emergência: ponto de pouso alternativo e o que fazer em perda de sinal',
+    '[ ] Depois do pouso: registrar o voo no log (Parte 3) e guardar o protocolo SARPAS',
+    '',
+    '============================================================',
+    'PARTE 3 — LOG DE VOOS (copie a linha a cada voo)',
+    '============================================================',
+    'Data | Hora início/fim | Local (cidade/coordenada) | Altura máx. (m) | Distância máx. (m) | Finalidade | Protocolo SARPAS | Bateria(s) | Incidente/observação',
+    '____/____/____ | ____:____-____:____ | ______________________ | ______ | ______ | ______________________ | ______________________ | __________ | ______________________',
+    '____/____/____ | ____:____-____:____ | ______________________ | ______ | ______ | ______________________ | ______________________ | __________ | ______________________',
+    '____/____/____ | ____:____-____:____ | ______________________ | ______ | ______ | ______________________ | ______________________ | __________ | ______________________',
+    '____/____/____ | ____:____-____:____ | ______________________ | ______ | ______ | ______________________ | ______________________ | __________ | ______________________',
+    '____/____/____ | ____:____-____:____ | ______________________ | ______ | ______ | ______________________ | ______________________ | __________ | ______________________',
+    'Guarde o log com os protocolos: ele prova rotina regular em fiscalização, cliente e seguradora.',
+    '',
+    '============================================================',
+    'PARTE 4 — ROTEIRO DO EXAME TEÓRICO DA ANAC',
+    '============================================================',
+    rbac && d.exame !== 'sim'
+      ? 'Você precisa da aprovação para operar sob o RBAC 100 desde 01/01/2027. Roteiro enxuto de estudo (confira edital/formato vigentes no portal oficial da ANAC):'
+      : rbac
+        ? 'Você já declarou aprovação. Use como revisão periódica (confira se há revalidação na regra vigente):'
+        : 'Seu perfil atual não exige o exame. Guarde o roteiro para quando migrar para trabalho acima de 250 g (RBAC 100):',
+    '1) RBAC nº 100: categorias Aberta/Específica/Certificada, limites da Aberta (25 kg, VLOS/EVLOS, 120 m, área distante de terceiros) e o que tira a operação dela.',
+    '2) Resolução nº 806/2026: até 250 g e aeromodelo, cadastro, 30 m e limites do recreativo.',
+    '3) Espaço aéreo e DECEA/ICA 100-40: SARPAS em todo voo, zonas de restrição perto de aeródromos, recreativo 60 m/300 m VLOS, BVLOS na Específica com 8 dias.',
+    '4) Responsabilidades: cadastro SISANT, seguro contra danos a terceiros, avaliação de risco, documentos de porte obrigatório e papel de ANAC x DECEA x ANATEL.',
+    '5) Segurança operacional: meteorologia básica, bateria, perda de enlace, emergência, privacidade e não sobrevoo de pessoas não envolvidas.',
+    'Método: leia a página oficial de drones da ANAC e o portal Drone/UAS do DECEA, faça um resumo de 1 página por tema e só se inscreva quando conseguir explicar, sem consultar, os limites do seu perfil e quando a operação vira Específica.',
+    '',
+    'FONTES OFICIAIS (reconfirme antes de voar):',
+    '- ANAC — Drones: https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones',
+    '- ANAC — Categorias sob o RBAC nº 100: https://www.gov.br/anac/pt-br/assuntos/regulados/aviacao-geral/drones/categorias-de-operacoes',
+    '- DECEA — Portal Drone/UAS (ICA 100-40 e SARPAS): http://www.decea.mil.br/drone/',
+    '',
+    'AVISO: este kit é um modelo informativo preparado a partir das suas respostas, não é consultoria jurídica nem técnica e não promete autorização. Quem cadastra é a ANAC, quem autoriza o acesso ao espaço aéreo é o DECEA pelo SARPAS, e operação Específica/Certificada depende de análise prévia. Norma muda e o enquadramento depende da operação concreta: em dúvida, procure ANAC, DECEA ou profissional habilitado antes de voar.',
+  ];
+  return linhas.filter((l, i) => l !== '' || linhas[i - 1] !== '').join('\n');
+}
+async function acaoDrone(corpo, event, email) {
+  if (corpo.acao === 'drone-pix' || corpo.acao === 'drone-cartao') {
+    if (poetaLimpar(corpo.site, 50)) return resp(400, { erro: 'DADOS' });
+    if (!(Number(corpo.tempo_ms) >= 2500)) return resp(400, { erro: 'DADOS' });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resp(400, { erro: 'DADOS' });
+    const v = droneValidar(corpo);
+    if (v.erro) return resp(v.erro === 'TRIAGEM' ? 422 : 400, { erro: v.erro, caso: v.caso || null });
+    if (poetaLimite(chaveTentativa(event, corpo.acao, email), 5)) return resp(429, { erro: 'TENTATIVAS' });
+    if (!process.env.MP_ACCESS_TOKEN) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
+    const d = v.d;
+    const ref = 'drone-' + crypto.randomUUID();
+    const metadata = {
+      drone_email: email, drone_peso: d.peso, drone_uso: d.uso, drone_visao: d.visao,
+      drone_altura: d.altura, drone_pessoas: d.pessoas, drone_aeroporto: d.aeroporto,
+      drone_sisant: d.sisant, drone_seguro: d.seguro, drone_exame: d.exame,
+      drone_anatel: d.anatel, drone_sarpas: d.sarpas, drone_nome: d.nome,
+      drone_modelo: d.modelo, drone_peso_exato: d.pesoExato, drone_cidade: d.cidade,
+      drone_finalidade: d.finalidade,
+    };
+    if (corpo.acao === 'drone-cartao') {
+      const cartao = dadosCartaoMP(corpo);
+      if (!cartao) return resp(400, { erro: 'DADOS' });
+      const r = await cobrarCartaoMP({ preco: PRECO_DRONE, descricao: 'Kit Drone RBAC100 — plano de regularização + checklist + log + roteiro do exame', ref, email, metadata, cartao });
+      if (!r || !r.dados || !r.dados.id) {
+        console.error('[drone] Cartão MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+        return resp(502, { erro: 'PAGAMENTO' });
+      }
+      return resp(200, { ok: true, preco: PRECO_DRONE, pagamentoId: r.dados.id, status: r.dados.status, statusDetail: r.dados.status_detail || null });
+    }
+    const r = await mpFetch('/v1/payments', {
+      method: 'POST',
+      headers: { 'X-Idempotency-Key': ref },
+      body: JSON.stringify({
+        transaction_amount: PRECO_DRONE,
+        description: 'Kit Drone RBAC100 — plano de regularização + checklist + log + roteiro do exame',
+        payment_method_id: 'pix',
+        payer: { email },
+        external_reference: ref,
+        notification_url: 'https://www.cartasapp.com.br/api/voo-divertido',
+        metadata,
+        date_of_expiration: new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00'),
+      }),
+    });
+    const tx = r && r.dados && r.dados.point_of_interaction && r.dados.point_of_interaction.transaction_data;
+    if (!r || !r.ok || !tx || !tx.qr_code) {
+      console.error('[drone] Pix MP falhou:', r && r.status, r && r.dados && (r.dados.message || r.dados.error));
+      return resp(502, { erro: 'PAGAMENTO' });
+    }
+    return resp(200, { ok: true, preco: PRECO_DRONE, pagamentoId: r.dados.id, qrBase64: tx.qr_code_base64 || null, copiaCola: tx.qr_code, expiraEm: Date.now() + 30 * 60 * 1000 });
+  }
+  if (corpo.acao === 'drone-status') {
+    const id = String(corpo.pagamento_id || '');
+    if (!/^\d+$/.test(id) || !email) return resp(400, { erro: 'DADOS' });
+    if (poetaLimite(chaveTentativa(event, 'drone-status', email), 60)) return resp(429, { erro: 'TENTATIVAS' });
+    const r = await mpFetch('/v1/payments/' + id, { method: 'GET' });
+    const md = (r && r.dados && r.dados.metadata) || {};
+    if (!r || !r.ok || !r.dados || !String(r.dados.external_reference || '').startsWith('drone-')
+      || String(md.drone_email || '').toLowerCase() !== email
+      || Math.round(Number(r.dados.transaction_amount) * 100) !== Math.round(PRECO_DRONE * 100)) {
+      return resp(404, { erro: 'PAGAMENTO' });
+    }
+    if (r.dados.status !== 'approved') { const exp = r.dados.date_of_expiration ? Date.parse(r.dados.date_of_expiration) : 0; return resp(200, { ok: true, status: r.dados.status, expirado: !!(exp && exp < Date.now() && r.dados.status === 'pending'), expiraEm: exp || null }); }
+    if (poetaLimite(chaveTentativa(event, 'drone-kit', id), 10)) return resp(429, { erro: 'TENTATIVAS' });
+    const v = droneValidar({
+      peso: md.drone_peso, uso: md.drone_uso, visao: md.drone_visao, altura: md.drone_altura,
+      pessoas: md.drone_pessoas, aeroporto: md.drone_aeroporto, sisant: md.drone_sisant,
+      seguro: md.drone_seguro, exame: md.drone_exame, anatel: md.drone_anatel, sarpas: md.drone_sarpas,
+      nome: md.drone_nome, modelo: md.drone_modelo, peso_exato: md.drone_peso_exato,
+      cidade: md.drone_cidade, finalidade: md.drone_finalidade,
+    });
+    if (v.erro) return resp(500, { erro: 'DADOS' });
+    return resp(200, { ok: true, status: 'approved', kit: droneKitTexto(v.d) });
+  }
+  return null;
+}
+
 async function handler(event) {
   if (event.httpMethod !== 'POST') return resp(405, { erro: 'METODO' });
   let corpo = {};
@@ -1063,6 +1628,8 @@ async function handler(event) {
     if (corpo.acao === 'mercosul-pix' || corpo.acao === 'mercosul-cartao' || corpo.acao === 'mercosul-status') return await acaoMercosul(corpo, event, email);
     // Kit Arrependimento Multipropriedade: automático e sem banco (antes do bloqueio de config).
     if (corpo.acao === 'multi-pix' || corpo.acao === 'multi-cartao' || corpo.acao === 'multi-status') return await acaoMulti(corpo, event, email);
+    if (corpo.acao === 'pet-pix' || corpo.acao === 'pet-cartao' || corpo.acao === 'pet-status') return await acaoPet(corpo, event, email);
+    if (corpo.acao === 'drone-pix' || corpo.acao === 'drone-cartao' || corpo.acao === 'drone-status') return await acaoDrone(corpo, event, email);
     if (!db) return resp(503, { erro: 'CONFIGURACAO_PENDENTE' });
     // ---- webhook da vitrine (Hotmart/Kiwify/Greenn via ponte com segredo) ----
     // Idempotente e sem travar o comprador, SEM SQL novo:
