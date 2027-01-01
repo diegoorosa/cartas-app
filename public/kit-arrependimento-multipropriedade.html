@@ -70,6 +70,10 @@
 
 .km input[type=number]{width:100%;font-size:17px;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--bg-primary,#fff);color:var(--text-primary)}
 .km .urgente{font-weight:800;color:#b91c1c}
+
+/* Banner de cookies (theme.js) acima do CTA fixo, sem cobrir o botão de comprar */
+body #cookie-banner{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+@media(max-width:640px){body #cookie-banner{bottom:calc(108px + env(safe-area-inset-bottom))!important}}
 </style>
 </head>
 <body>
