@@ -56,6 +56,10 @@ body{padding-bottom:110px}
 }
 @media print{.cta-fixo-kit{display:none!important}body{padding-bottom:0}}
 
+
+/* Banner de cookies (theme.js) acima do CTA fixo, sem cobrir o botão de comprar */
+body #cookie-banner{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+@media(max-width:640px){body #cookie-banner{bottom:calc(108px + env(safe-area-inset-bottom))!important}}
 </style>
 </head>
 <body>
